@@ -1834,8 +1834,18 @@ function renderCustomGoalsStrip() {
   const strip = document.getElementById('customGoalsStrip');
   const sel = document.getElementById('priorityGoalSelect');
   if (!state) return;
+  if (!Array.isArray(state.goals) || !state.goals.length) {
+    state.goals = [{
+      id: 'goal-default',
+      title: state.user.goalName || 'Dream Goal 2026',
+      target: Number(state.user.goalTarget) || 25000,
+      days: 365,
+      saved: getTotalSaved(),
+      createdAt: Date.now()
+    }];
+  }
   const pg = getPriorityGoal();
-  const goals = state.goals || [];
+  const goals = state.goals;
   if (strip) {
     strip.innerHTML = goals.map(g =>
       `<button type="button" class="goal-pill ${pg && g.id === pg.id ? 'active' : ''}" onclick="setPriorityGoal('${esc(g.id)}')">${esc(g.title)} • ₹${Number(g.saved||0)}/${Number(g.target||0)} (${Number(g.days||365)}d)</button>`
@@ -1843,7 +1853,7 @@ function renderCustomGoalsStrip() {
   }
   if (sel) {
     sel.innerHTML = goals.map(g =>
-      `<option value="${esc(g.id)}" ${pg && g.id === pg.id ? 'selected' : ''}>${esc(g.title)} — ${Number(g.days||365)} days (₹${Number(g.saved||0)}/₹${Number(g.target||0)})</option>`
+      `<option value="${esc(g.id)}" ${pg && g.id === pg.id ? 'selected' : ''}>${esc(g.title)} — ${Number(g.days||365)}d (₹${Number(g.saved||0)}/₹${Number(g.target||0)})</option>`
     ).join('');
   }
 }
@@ -1908,13 +1918,18 @@ function runExpenseOptimizer() {
 
 function renderAll() {
   if (!state) return;
-  const tot = getTotalSaved(), b = getTotalBachaya(), t = Math.max(1, Number(state.user.goalTarget) || 25000), pct = Math.min(100, Math.round((tot/t)*100));
+  const pg = getPriorityGoal();
+  const tot = getTotalSaved(), b = getTotalBachaya();
+  const activeSaved = pg ? Number(pg.saved || 0) : tot;
+  const t = Math.max(1, Number((pg && pg.target) || state.user.goalTarget) || 25000);
+  const gDays = Math.max(1, Number((pg && pg.days) || 365));
+  const pct = Math.min(100, Math.round((activeSaved / t) * 100));
   document.getElementById('topUserMeta').textContent = `${state.user.name} • ${state.user.city}`;
   document.getElementById('topStreak').textContent = `🔥 ${state.streak} Day Streak`;
-  document.getElementById('goalTitleDisplay').textContent = state.user.goalName;
-  document.getElementById('totalSavedDisplay').textContent = '₹' + tot.toLocaleString('en-IN');
+  document.getElementById('goalTitleDisplay').textContent = pg ? `${pg.title} (Priority)` : state.user.goalName;
+  document.getElementById('totalSavedDisplay').textContent = '₹' + activeSaved.toLocaleString('en-IN');
   document.getElementById('goalPctBadge').textContent = pct + '%'; document.getElementById('goalProgressBar').style.width = pct + '%';
-  document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / 365`;
+  document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / ${gDays}`;
   document.getElementById('goalTargetDisplay').textContent = `Target: ₹${t.toLocaleString('en-IN')}`;
   document.getElementById('entryCountLabel').textContent = `${state.entries.length} entries`;
   document.getElementById('gullakHistoryList').innerHTML = state.entries.length ? state.entries.slice(0,25).map(e => `<div class="list-item"><div class="list-left"><strong>${esc(e.note)}</strong><small>${esc(e.date)}</small></div><div class="entry-actions"><span class="amt-plus">+₹${Number(e.amount||0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn" onclick="openEditEntryModal(${Number(e.id)})" title="Edit">✏️</button><button type="button" class="entry-act-btn del" onclick="deleteGullakEntry(${Number(e.id)})" title="Remove">🗑️</button></div></div>`).join('') : '<p class="muted">No drops yet. Unlock today\'s tag above to start!</p>';
@@ -1930,7 +1945,7 @@ function renderAll() {
   try { applySettingsToDOM(); } catch (e) {} try { renderSubscriptionUI(); } catch (e) {}
   try { renderDailyTagStrip(); } catch (e) {} try { renderScratchCard(); } catch (e) {}
   try { renderSquad(); } catch (e) {} try { renderCalendar(); } catch (e) {}
-  try { renderStore(); } catch (e) {} try { renderMyTickets(); } catch (e) {} try { updateCartBadges(); } catch (e) {}
+  try { renderStore(); } catch (e) {} try { renderCustomGoalsStrip(); } catch (e) {} try { renderExpenses(); } catch (e) {} try { renderMyTickets(); } catch (e) {} try { updateCartBadges(); } catch (e) {}
 }
 function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2600); }
 
