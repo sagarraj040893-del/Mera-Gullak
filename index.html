@@ -152,6 +152,41 @@
     .insight-box { background:#FFF9EC; border:1.5px solid rgba(217,155,38,0.45); border-radius:14px; padding:12px; margin-top:10px; font-size:12px; color:#4A3206; }
     .insight-item { padding:7px 0; border-bottom:1px dashed rgba(44,62,53,0.14); }
     .insight-item:last-child { border-bottom:none; }
+    .health-hero {
+      background: linear-gradient(145deg, #1E2E26 0%, #2C3E35 55%, #8E3B21 155%);
+      color: #fff; border-radius: 22px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(28,41,35,0.22); position: relative; overflow: hidden;
+    }
+    .health-hero::after {
+      content: ""; position: absolute; right: -45px; top: -45px; width: 150px; height: 150px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(247,212,122,0.28), transparent 70%);
+      pointer-events: none;
+    }
+    .health-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .score-ring {
+      min-width: 68px; height: 68px; border-radius: 50%;
+      background: rgba(255,255,255,0.12); border: 2.5px solid #F7D47A;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      font-weight:900; line-height:1.05;
+    }
+    .score-ring span { font-size:20px; color:#F7D47A; }
+    .score-ring small { font-size:9px; letter-spacing:0.4px; opacity:0.85; }
+    .cat-bar-row { margin: 9px 0; }
+    .cat-bar-head { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--forest); margin-bottom:4px; }
+    .cat-bar-track { height:8px; border-radius:999px; background:#EFE7DE; overflow:hidden; }
+    .cat-bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--terracotta), var(--marigold)); transition:width 0.35s ease; }
+    .cut-action-card {
+      background:#FFFFFF; border:1px solid rgba(46,125,79,0.22); border-radius:13px;
+      padding:10px 12px; margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .cut-action-card strong { display:block; font-size:12px; color:var(--forest); }
+    .cut-action-card small { display:block; font-size:11px; color:var(--muted); }
+    .safe-pill-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .safe-pill { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; background:#E8F6EE; color:#1E5A37; }
+    @media (min-width: 640px) {
+      .app-shell, .bottom-nav { max-width: 540px; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
     .amt-minus { font-weight:800; color:var(--danger); font-size:14px; white-space:nowrap; }
 
     .tag-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
@@ -235,7 +270,14 @@
 
     .toast { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background: var(--forest); color: #fff; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; z-index: 12000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.22); max-width: 92vw; text-align: center; }
     .toast.show { opacity: 1; }
-  </style>
+  
+    .toast-undo { margin-left:10px; background:var(--marigold); color:#241E1B; border:none; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:900; cursor:pointer; }
+    .search-input-sm { margin-bottom:0 !important; padding:7px 10px !important; font-size:12px !important; }
+    .budget-strip { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .budget-stat { background:#FBF8F3; border:1px solid var(--border); border-radius:12px; padding:9px 11px; }
+    .budget-stat small { display:block; font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .budget-stat strong { font-size:15px; color:var(--forest); font-weight:900; }
+</style>
 </head>
 <body>
 <noscript><div style="padding:24px;text-align:center;font-family:sans-serif;color:#2C3E35;"><h2>Please enable JavaScript to use Mera Gullak.</h2></div></noscript>
@@ -478,21 +520,46 @@
           <span>📜 Gullak History</span>
           <span class="muted" id="entryCountLabel">0 entries</span>
         </div>
-        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
           <select id="historyGoalFilter" onchange="renderHistory()" style="margin:0; flex:1; padding:7px 10px; font-size:12px;">
             <option value="all">All Gullaks</option>
           </select>
           <button type="button" class="btn btn-outline btn-sm" id="btnToggleAllHistory" onclick="toggleFullHistory()">Show All</button>
         </div>
+        <input id="historySearch" type="text" class="search-input-sm" placeholder="Search drops by note or date..." oninput="renderHistory()" style="margin-bottom:10px !important;" />
         <div id="gullakHistoryList"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="smartCoachCard">
+        <div class="health-hero" style="margin-bottom:12px;">
+          <div class="health-top">
+            <div>
+              <span class="badge badge-gold" style="margin-bottom:6px;">✨ AI MONEY COACH • ZERO JUDGMENT</span>
+              <div style="font-size:18px; font-weight:900;" id="coachHeadline">Your Savings Radar is Ready</div>
+              <p style="font-size:12px; opacity:0.88; margin-top:3px;" id="coachSubline">Log 2–3 expenses and I will pinpoint your biggest money leaks &amp; realistic cuts.</p>
+            </div>
+            <div class="score-ring" id="moneyScoreRing">
+              <span id="moneyScoreVal">--</span>
+              <small>SCORE</small>
+            </div>
+          </div>
+          <div class="safe-pill-row" id="coachPills"></div>
+        </div>
         <div class="section-title">
           <span>💸 Kharcha Tracker &amp; Smart Cut</span>
           <span class="badge badge-gold" id="expenseTotalBadge">₹0 spent</span>
         </div>
-        <p class="muted" style="margin-bottom:10px;">Track daily expenses by category, then tap <strong>Kharcha Kam Karo!</strong> to see where you can save more.</p>
+        <p class="muted" style="margin-bottom:10px;">Log what you spent, see where money actually leaks, and tap <strong>Kharcha Kam Karo!</strong> for 1-tap rescue actions.</p>
+        <div class="budget-strip">
+          <div class="budget-stat">
+            <small>Monthly Income (₹)</small>
+            <input id="monthlyIncomeInput" type="number" min="0" placeholder="e.g. 25000" onchange="saveBudgetBaseline()" style="margin:4px 0 0; padding:6px 8px; font-size:13px;" />
+          </div>
+          <div class="budget-stat">
+            <small>Fixed Bills / Rent (₹)</small>
+            <input id="fixedBillsInput" type="number" min="0" placeholder="e.g. 8000" onchange="saveBudgetBaseline()" style="margin:4px 0 0; padding:6px 8px; font-size:13px;" />
+          </div>
+        </div>
         <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:8px;">
           <div>
             <label for="expCategory">Category</label>
@@ -615,17 +682,8 @@
         <div id="rewardBanner" style="margin-top:10px; background:rgba(217,155,38,0.22); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700;">
           🔒 Unlock ₹50 OFF: Hit a 3-day streak or log 1 Bachaya! win
         </div>
-        <div class="owner-bar">
-          <span>💼 <strong>Owner Profit View</strong> (Cost &amp; Margin %)</span>
-          <label class="switch">
-            <input type="checkbox" id="ownerToggle" onchange="toggleOwnerView()" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-      <div id="ownerSummaryCard" class="card" style="display:none; background:#F0FAF4; border-color:rgba(46,125,79,0.28);">
-        <div class="section-title" style="color:#1E5A37;">📊 Store Margin Snapshot</div>
-        <p style="font-size:13px; color:#1E5A37;" id="ownerSummaryText"></p>
+</div>
+<p style="font-size:13px; color:#1E5A37;" id="ownerSummaryText"></p>
       </div>
       <div class="product-grid" id="storeProductGrid"></div>
     </section>
@@ -839,7 +897,7 @@
   </div>
 </div>
 
-<div id="toast" class="toast">Saved!</div>
+<div id="toast" class="toast"><span id="toastMsg">Saved!</span><button type="button" id="toastUndoBtn" class="toast-undo" style="display:none;" onclick="triggerUndoToast()">Undo</button></div>
 
 <script>
 const STORAGE_KEY = 'mera_gullak_v2_state';
@@ -1631,7 +1689,7 @@ function drawStudioMockup(canvas, product, side = 'front') {
 
 function renderStore() {
   const grid = document.getElementById('storeProductGrid'); if (!grid) return;
-  const show = document.getElementById('ownerToggle').checked;
+  const show = false;
   document.getElementById('ownerSummaryCard').style.display = show ? 'block' : 'none';
   if (show && PRODUCTS.length) {
     const am = Math.round(PRODUCTS.reduce((s,p)=>s+((p.price-p.cost)/Math.max(1,p.price))*100,0)/PRODUCTS.length);
@@ -1741,7 +1799,7 @@ function deleteGullakEntry(entryId) {
   const idxEntry = (state.entries || []).findIndex(e => Number(e.id) === Number(entryId));
   if (idxEntry === -1) return showToast('Entry not found');
   const target = state.entries[idxEntry];
-  if (!confirm(`Remove ₹${target.amount} (${target.note || 'Gullak Drop'})?`)) return;
+  const _snap = JSON.stringify(state);
   state.entries.splice(idxEntry, 1);
   if (target.note && String(target.note).startsWith('Bachaya:')) {
     const reason = String(target.note).replace(/^Bachaya:\s*/, '');
@@ -1757,7 +1815,7 @@ function deleteGullakEntry(entryId) {
   }
   syncEntriesMutationToCloud();
   renderAll();
-  showToast('🗑️ Transaction removed & balance updated');
+  showToast('🗑️ Removed — tap Undo to restore', _snap);
 }
 function openEditEntryModal(entryId) {
   const e = (state.entries || []).find(x => Number(x.id) === Number(entryId));
@@ -1895,7 +1953,7 @@ function deleteCreatedGoal(goalId) {
   const idxG = state.goals.findIndex(x => x.id === goalId);
   if (idxG === -1) return showToast('Goal not found');
   const g = state.goals[idxG];
-  if (!confirm(`Delete "${g.title}" gullak? Existing transaction history will stay safe under "All Gullaks".`)) return;
+  const _gSnap = JSON.stringify(state);
   state.goals.splice(idxG, 1);
   if (state.priorityGoalId === goalId) state.priorityGoalId = state.goals[0].id;
   if (state.activeGoalId === goalId) state.activeGoalId = state.goals[0].id;
@@ -1906,7 +1964,7 @@ function deleteCreatedGoal(goalId) {
   }
   saveState(true);
   renderAll();
-  showToast(`🗑️ Deleted "${g.title}"`);
+  showToast(`🗑️ Deleted "${g.title}"`, _gSnap);
 }
 function renderCreatedGoalsList() {
   const el = document.getElementById('createdGoalsList');
@@ -1947,9 +2005,12 @@ function renderHistory() {
   }
   const activeFilter = filterEl ? filterEl.value : 'all';
   const allEntries = state.entries || [];
-  const filtered = activeFilter === 'all'
-    ? allEntries
-    : allEntries.filter(e => e.goalId === activeFilter);
+  const q = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+  const filtered = allEntries.filter(e => {
+    const matchGoal = activeFilter === 'all' || e.goalId === activeFilter;
+    const matchQuery = !q || `${e.note || ''} ${e.date || ''} ${e.amount || ''}`.toLowerCase().includes(q);
+    return matchGoal && matchQuery;
+  });
 
   if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
   if (toggleBtn) {
@@ -2029,31 +2090,117 @@ function renderExpenses() {
     ? rows.map(x => `<div class="list-item"><div class="list-left"><strong>${esc(x.category)}${x.note ? ' — ' + esc(x.note) : ''}</strong><small>${esc(x.date)}</small></div><div class="entry-actions"><span class="amt-minus">−₹${Number(x.amount || 0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn del" onclick="deleteExpenseLog(${Number(x.id)})">🗑️</button></div></div>`).join('')
     : '<p class="muted" style="font-size:12px;">No expenses logged yet.</p>';
 }
+function computeExpenseBreakdown() {
+  const exps = (state && state.expenses) || [];
+  const byCat = {};
+  let total = 0;
+  exps.forEach(x => {
+    const amt = Number(x.amount || 0);
+    if (amt <= 0) return;
+    total += amt;
+    byCat[x.category || 'Bills / Other'] = (byCat[x.category || 'Bills / Other'] || 0) + amt;
+  });
+  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  return { total, byCat, sorted };
+}
+function getCategoryAdvice(cat, amt) {
+  const map = {
+    'Food & Delivery': { rate: 0.30, tip: 'Swap 2 delivery meals/wk for ghar ka khana or batch tiffin.' },
+    'Shopping': { rate: 0.35, tip: 'Apply a 48-hour cart rule before checkout to skip impulse buys.' },
+    'Tea & Coffee': { rate: 0.40, tip: 'Switch cafe runs to home chai/coffee on weekdays.' },
+    'Subscriptions': { rate: 0.25, tip: 'Pause unused OTT/app plans for 1 billing cycle.' },
+    'Travel / Auto': { rate: 0.20, tip: 'Combine errands or use metro/shared rides on short trips.' },
+    'Bills / Other': { rate: 0.10, tip: 'Set auto-alerts on utility caps & negotiate plan renewals.' }
+  };
+  const cfg = map[cat] || { rate: 0.15, tip: 'Trim 15% from non-essential add-ons this week.' };
+  const rescue = Math.max(10, Math.round(amt * cfg.rate));
+  return { rate: cfg.rate, rescue, tip: cfg.tip };
+}
+function rescueLeakToGullak(cat, amt) {
+  const val = Math.max(1, Number(amt) || 0);
+  if (!val) return;
+  addDeposit(val, `Smart Cut (${cat})`);
+  runExpenseOptimizer();
+}
+function saveBudgetBaseline() {
+  if (!state) return;
+  const inc = Math.max(0, Number(document.getElementById('monthlyIncomeInput')?.value) || 0);
+  const bills = Math.max(0, Number(document.getElementById('fixedBillsInput')?.value) || 0);
+  state.monthlyIncome = inc;
+  state.fixedBills = bills;
+  saveState(false);
+  renderMoneyCoach();
+}
+function renderMoneyCoach() {
+  if (!state) return;
+  const { total, sorted } = computeExpenseBreakdown();
+  const saved = getTotalSaved();
+  const activeGoal = getPriorityGoal() || getActiveGoal();
+  const target = Math.max(1, Number(activeGoal && activeGoal.target) || 25000);
+  const goalPct = Math.min(100, Math.round((saved / target) * 100));
+  const ratio = (saved + total) > 0 ? saved / (saved + total) : 0.5;
+  const score = Math.max(15, Math.min(99, Math.round(ratio * 65 + Math.min(25, (state.streak || 0) * 3) + (goalPct * 0.15))));
+
+  const scoreEl = document.getElementById('moneyScoreVal');
+  const headEl = document.getElementById('coachHeadline');
+  const subEl = document.getElementById('coachSubline');
+  const pillsEl = document.getElementById('coachPills');
+  if (scoreEl) scoreEl.textContent = String(score);
+
+  if (!sorted.length) {
+    if (headEl) headEl.textContent = saved > 0 ? 'Great Start — Now Spot Your Leaks' : 'Your Savings Radar is Ready';
+    if (subEl) subEl.textContent = `Goal progress: ${goalPct}% on ${activeGoal ? activeGoal.title : 'Dream Goal'}. Log expenses to unlock AI cut plans.`;
+  } else {
+    const [topCat, topAmt] = sorted[0];
+    const adv = getCategoryAdvice(topCat, topAmt);
+    const share = Math.round((topAmt / Math.max(1, total)) * 100);
+    if (headEl) headEl.textContent = `Top Leak: ${topCat} (${share}% of spend)`;
+    if (subEl) subEl.textContent = `${adv.tip} Realistic rescue: ~₹${adv.rescue.toLocaleString('en-IN')}.`;
+  }
+  if (pillsEl) {
+    const days = Math.max(1, Number(activeGoal && activeGoal.days) || 365);
+    const pace = Math.ceil(Math.max(0, target - saved) / days);
+    const flexLeft = Math.max(0, (Number(state.monthlyIncome || 0) - Number(state.fixedBills || 0)) - total);
+    const flexPill = (Number(state.monthlyIncome || 0) > 0) ? `<span class="safe-pill">💵 Flex Left: ₹${flexLeft.toLocaleString('en-IN')}</span>` : '';
+    pillsEl.innerHTML = `<span class="safe-pill">🎯 Pace: ₹${pace}/day</span>${flexPill}<span class="safe-pill">🔥 Streak: ${state.streak || 0}d</span><span class="safe-pill">💰 Saved: ₹${saved.toLocaleString('en-IN')}</span>`;
+  }
+}
 function runExpenseOptimizer() {
   const box = document.getElementById('expenseInsightBox');
   if (!box || !state) return;
-  const exps = state.expenses || [];
-  const activeGoal = getActiveGoal();
-  const remaining = Math.max(0, Number(activeGoal.target || 25000) - getTotalSaved());
-  const daysLeft = Math.max(1, Number(activeGoal.days || 365));
+  const { total, sorted } = computeExpenseBreakdown();
+  const activeGoal = getPriorityGoal() || getActiveGoal();
+  const remaining = Math.max(0, Number(activeGoal && activeGoal.target || 25000) - getTotalSaved());
+  const daysLeft = Math.max(1, Number(activeGoal && activeGoal.days || 365));
   const neededPerDay = Math.ceil(remaining / daysLeft);
 
-  if (!exps.length) {
+  if (!sorted.length) {
     box.style.display = 'block';
-    box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Analyzer:</strong> Log 2–3 expenses first. To hit <strong>${esc(activeGoal.title)}</strong> in <strong>${daysLeft} days</strong>, you need about <strong>₹${neededPerDay}/day</strong>.`;
+    box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Analyzer:</strong> Add a few expenses above to spot real spending leaks. To finish <strong>${esc(activeGoal.title)}</strong> in <strong>${daysLeft} days</strong>, aim for ~<strong>₹${neededPerDay}/day</strong>.`;
     return;
   }
-  const byCat = {};
-  exps.forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount || 0); });
-  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  const tips = sorted.slice(0, 3).map(([cat, amt]) => {
-    const cutRate = (cat === 'Food & Delivery' || cat === 'Shopping' || cat === 'Tea & Coffee') ? 0.30 : 0.15;
-    const estSave = Math.round(amt * cutRate);
-    return `<div class="insight-item">• Cut <strong>${esc(cat)}</strong> (₹${amt.toLocaleString('en-IN')}) by <strong>${Math.round(cutRate*100)}%</strong> → save ~<strong>₹${estSave.toLocaleString('en-IN')}</strong>.</div>`;
-  });
-  const totalEst = sorted.slice(0, 3).reduce((s, [cat, amt]) => s + Math.round(amt * ((cat === 'Food & Delivery' || cat === 'Shopping' || cat === 'Tea & Coffee') ? 0.30 : 0.15)), 0);
+
+  const barsHtml = sorted.map(([cat, amt]) => {
+    const pct = Math.max(6, Math.round((amt / Math.max(1, total)) * 100));
+    return `<div class="cat-bar-row"><div class="cat-bar-head"><span>${esc(cat)}</span><span>₹${amt.toLocaleString('en-IN')} (${pct}%)</span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;"></div></div></div>`;
+  }).join('');
+
+  let totalRescue = 0;
+  const cardsHtml = sorted.slice(0, 3).map(([cat, amt]) => {
+    const adv = getCategoryAdvice(cat, amt);
+    totalRescue += adv.rescue;
+    return `<div class="cut-action-card">
+      <div>
+        <strong>Cut ${esc(cat)} by ${Math.round(adv.rate * 100)}% → Save ~₹${adv.rescue.toLocaleString('en-IN')}</strong>
+        <small>${esc(adv.tip)}</small>
+      </div>
+      <button type="button" class="btn btn-green btn-sm" onclick="rescueLeakToGullak('${esc(cat)}', ${adv.rescue})">+₹${adv.rescue} Gullak</button>
+    </div>`;
+  }).join('');
+
   box.style.display = 'block';
-  box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Smart Plan:</strong> Potential savings ~<strong>₹${totalEst.toLocaleString('en-IN')}</strong> (Goal pace: <strong>₹${neededPerDay}/day</strong> for ${daysLeft}d).${tips.join('')}`;
+  box.innerHTML = `<div style="margin-bottom:8px;"><strong>🧠 Kharcha Kam Karo! Action Plan:</strong> You can realistically rescue ~<strong>₹${totalRescue.toLocaleString('en-IN')}</strong> (Goal pace: <strong>₹${neededPerDay}/day</strong> for ${daysLeft}d).</div>${barsHtml}${cardsHtml}`;
+  renderMoneyCoach();
 }
 
 function renderAll() {
@@ -2079,15 +2226,52 @@ function renderAll() {
   document.getElementById('parentBachaya').textContent = '₹' + b.toLocaleString('en-IN');
   document.getElementById('parentStreak').textContent = `${state.streak} Days`; document.getElementById('parentPct').textContent = pct + '%';
   document.getElementById('parentPhone').value = state.parentPhone || '';
+  const incEl = document.getElementById('monthlyIncomeInput');
+  const billEl = document.getElementById('fixedBillsInput');
+  if (incEl && document.activeElement !== incEl) incEl.value = state.monthlyIncome || '';
+  if (billEl && document.activeElement !== billEl) billEl.value = state.fixedBills || '';
   document.getElementById('profPhoneBadge').textContent = state.user.phone || 'Local';
   document.getElementById('profName').value = state.user.name; document.getElementById('profCity').value = state.user.city;
   document.getElementById('profGoalName').value = state.user.goalName; document.getElementById('profGoalTarget').value = state.user.goalTarget;
   try { applySettingsToDOM(); } catch (e) {} try { renderSubscriptionUI(); } catch (e) {}
   try { renderDailyTagStrip(); } catch (e) {} try { renderScratchCard(); } catch (e) {}
   try { renderSquad(); } catch (e) {} try { renderCalendar(); } catch (e) {}
-  try { renderStore(); } catch (e) {} try { renderCustomGoalsStrip(); } catch (e) {} try { renderExpenses(); } catch (e) {} try { renderMyTickets(); } catch (e) {} try { updateCartBadges(); } catch (e) {}
+  try { renderStore(); } catch (e) {} try { renderCustomGoalsStrip(); } catch (e) {} try { renderExpenses(); renderMoneyCoach(); } catch (e) {} try { renderMyTickets(); } catch (e) {} try { updateCartBadges(); } catch (e) {}
 }
-function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2600); }
+let _undoSnapshot = null;
+function triggerUndoToast() {
+  if (!_undoSnapshot || !state) return;
+  try {
+    state = JSON.parse(_undoSnapshot);
+    _undoSnapshot = null;
+    saveState(true);
+    renderAll();
+    showToast('↩️ Action undone');
+  } catch (e) {}
+}
+function showToast(msg, undoStateJson = null) {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toastMsg');
+  const u = document.getElementById('toastUndoBtn');
+  if (!t || !m) return;
+  m.textContent = msg;
+  if (u) {
+    if (undoStateJson) {
+      _undoSnapshot = undoStateJson;
+      u.style.display = 'inline-block';
+    } else {
+      _undoSnapshot = null;
+      u.style.display = 'none';
+    }
+  }
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => {
+    t.classList.remove('show');
+    if (u) u.style.display = 'none';
+    _undoSnapshot = null;
+  }, undoStateJson ? 5200 : 2600);
+}
 
 try { loadState(); } catch (e) { console.error(e); showAuthScreen('signup'); }
 setInterval(() => { try { if (state && !state.loggedOut) enforceSubscriptionLock(); } catch (e) {} }, 60000);
