@@ -9,9 +9,21 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Prevent sign-in flash for returning users, while keeping fallback visible if JS fails
+    try {
+      var _mgRaw = localStorage.getItem('mera_gullak_v2_state');
+      if (_mgRaw) {
+        var _mgS = JSON.parse(_mgRaw);
+        if (_mgS && _mgS.user && _mgS.loggedOut !== true) {
+          document.documentElement.classList.add('mg-skip-auth');
+        }
+      }
+    } catch (_e) {}
+
+    // Safe Service Worker registration (only on http/https, never on file://)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
       });
     }
   </script>
@@ -57,13 +69,17 @@
     /* Auth Screen */
     .auth-screen {
       min-height: 100vh;
-      display: none;
+      display: flex;
       flex-direction: column;
       justify-content: center;
       padding: 28px 20px;
       background: linear-gradient(165deg, #2C3E35 0%, #1E2C25 55%, #C65D3B 160%);
       color: #fff;
     }
+    html.mg-skip-auth .auth-screen { display: none !important; }
+    html.mg-skip-auth .app-shell { display: block; }
+    html.mg-locked .app-shell { display: none !important; }
+    html.mg-locked .paywall-screen { display: flex !important; }
     .auth-card {
       background: var(--cream);
       color: var(--text);
@@ -253,6 +269,16 @@
       100% { opacity: 0; top: 90px; transform: translateX(-50%) scale(0.5); }
     }
 
+    .surprise-box {
+      background: #FFF9EE;
+      border: 2px dashed var(--marigold);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0 12px;
+    }
+    .surprise-amount { font-size: 32px; font-weight: 900; color: var(--terracotta); margin: 4px 0; }
+
     /* Chip presets */
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
@@ -281,196 +307,26 @@
     .list-left small { font-size: 12px; color: var(--muted); }
     .amt-plus { font-weight: 800; color: var(--success); font-size: 14px; white-space: nowrap; }
 
-    /* Monthly Calendar Locked Surprise Cards */
+    /* Monthly Calendar */
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
     .cal-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
     .cal-day {
-      aspect-ratio: 1 / 1.08;
-      border-radius: 12px;
-      background: #ECE5DC;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: #F4EFE9;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--forest);
-      cursor: pointer;
-      border: 1.5px solid rgba(44, 62, 53, 0.12);
-      position: relative;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-      user-select: none;
-    }
-    .cal-day.locked-future {
-      background: linear-gradient(145deg, #EFE9E2, #E3DAD0);
-      color: #8A7F77;
-      opacity: 0.78;
-    }
-    .cal-day.locked-past {
-      background: #EAE4DE;
-      color: #9A9089;
-      opacity: 0.62;
-    }
-    .cal-day.today-open {
-      background: linear-gradient(145deg, #FFE8A8, #F3B941);
-      border: 2px solid var(--terracotta);
-      color: #2C1E05;
-      box-shadow: 0 5px 14px rgba(198, 93, 59, 0.3);
-      animation: pulseCard 1.8s infinite;
-    }
-    @keyframes pulseCard {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-    .cal-day.saved {
-      background: linear-gradient(145deg, #2E7D4F, #23643E);
-      color: #fff;
-      border-color: #1D5635;
-      box-shadow: 0 4px 10px rgba(46, 125, 79, 0.22);
-      animation: none;
-    }
-    .cal-day .cal-sub {
-      font-size: 9px;
-      font-weight: 800;
-      margin-top: 2px;
-      line-height: 1;
-    }
-    .cal-day.shake, .day-tag.shake { animation: tagShake 0.36s ease; }
-    @keyframes tagShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
-    }
-    .cal-legend {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    /* Daily Scratchable Surprise Tags (Gullak Tab + Modal) */
-    .tag-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-    .day-tag {
-      background: #EFE7DE;
-      border: 1.5px solid rgba(44, 62, 53, 0.14);
-      border-radius: 12px;
-      padding: 7px 2px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-      user-select: none;
-    }
-    .day-tag .dt-day { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .day-tag .dt-num { font-size: 13px; font-weight: 900; color: var(--forest); margin: 1px 0; }
-    .day-tag .dt-st { font-size: 11px; line-height: 1.1; }
-    .day-tag.is-today {
-      background: linear-gradient(145deg, #FFF5E0, #FBE2AE);
-      border-color: var(--terracotta);
-      box-shadow: 0 4px 12px rgba(198, 93, 59, 0.22);
-      transform: translateY(-2px);
-    }
-    .day-tag.is-today .dt-day { color: var(--terracotta); }
-    .day-tag.is-claimed {
-      background: #E6F6EC;
-      border-color: var(--success);
-    }
-    .day-tag.is-claimed .dt-num { color: var(--success); }
-    .day-tag.is-locked {
-      opacity: 0.62;
-      background: #EAE4DD;
-    }
-
-    .scratch-card-box {
-      position: relative;
-      width: 100%;
-      height: 164px;
-      border-radius: 18px;
-      overflow: hidden;
-      background: linear-gradient(135deg, #FFFDF8, #F7E8D0);
-      border: 2px dashed var(--marigold);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 8px 0 12px;
-      box-shadow: inset 0 2px 10px rgba(217, 155, 38, 0.14);
-      touch-action: none;
-      user-select: none;
-    }
-    .scratch-under {
-      text-align: center;
-      padding: 12px;
-      z-index: 1;
-    }
-    .scratch-under .sc-label {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--forest);
-      text-transform: uppercase;
-    }
-    .scratch-under .sc-amt {
-      font-size: 40px;
-      font-weight: 900;
-      color: var(--terracotta);
-      line-height: 1.15;
-      margin: 4px 0;
-    }
-    .scratch-under .sc-sub {
       font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .scratch-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
+      font-weight: 700;
+      color: var(--forest);
       cursor: pointer;
-      transition: opacity 0.35s ease;
+      border: 1.5px solid transparent;
     }
-    .scratch-canvas.revealed {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .scratch-lock-cover {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      background: linear-gradient(135deg, rgba(44, 62, 53, 0.94), rgba(198, 93, 59, 0.92));
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 14px;
-      cursor: pointer;
-      transition: opacity 0.25s ease;
-    }
-    .scratch-lock-cover.unlocked {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .return-user-box {
-      background: #FFF6E8;
-      border: 1.5px solid rgba(217, 155, 38, 0.4);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-      display: none;
-    }
+    .cal-day.saved { background: var(--success); color: #fff; }
+    .cal-day.today { border-color: var(--terracotta); }
+    .cal-day small { font-size: 9px; font-weight: 600; opacity: 0.9; }
 
     /* Store Marketplace */
     .store-banner {
@@ -660,7 +516,7 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; }
-
+  
     /* Trial Banner */
     .trial-bar {
       background: #FFF3D6;
@@ -762,9 +618,201 @@
       padding: 12px;
       margin-top: 12px;
     }
+
+  
+    /* Monthly Calendar Locked Surprise Cards */
+    .cal-day {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 12px;
+      background: #ECE5DC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--forest);
+      cursor: pointer;
+      border: 1.5px solid rgba(44, 62, 53, 0.12);
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+    .cal-day.locked-future {
+      background: linear-gradient(145deg, #EFE9E2, #E3DAD0);
+      color: #8A7F77;
+      opacity: 0.78;
+    }
+    .cal-day.locked-past {
+      background: #EAE4DE;
+      color: #9A9089;
+      opacity: 0.62;
+    }
+    .cal-day.today-open {
+      background: linear-gradient(145deg, #FFE8A8, #F3B941);
+      border: 2px solid var(--terracotta);
+      color: #2C1E05;
+      box-shadow: 0 5px 14px rgba(198, 93, 59, 0.3);
+      animation: pulseCard 1.8s infinite;
+    }
+    @keyframes pulseCard {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .cal-day.saved {
+      background: linear-gradient(145deg, #2E7D4F, #23643E);
+      color: #fff;
+      border-color: #1D5635;
+      box-shadow: 0 4px 10px rgba(46, 125, 79, 0.22);
+      animation: none;
+    }
+    .cal-day .cal-sub {
+      font-size: 9px;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1;
+    }
+    .cal-day.shake, .day-tag.shake { animation: tagShake 0.36s ease; }
+    @keyframes tagShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Daily Scratchable Surprise Tags (Gullak Tab + Modal) */
+    .tag-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .day-tag {
+      background: #EFE7DE;
+      border: 1.5px solid rgba(44, 62, 53, 0.14);
+      border-radius: 12px;
+      padding: 7px 2px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+    .day-tag .dt-day { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .day-tag .dt-num { font-size: 13px; font-weight: 900; color: var(--forest); margin: 1px 0; }
+    .day-tag .dt-st { font-size: 11px; line-height: 1.1; }
+    .day-tag.is-today {
+      background: linear-gradient(145deg, #FFF5E0, #FBE2AE);
+      border-color: var(--terracotta);
+      box-shadow: 0 4px 12px rgba(198, 93, 59, 0.22);
+      transform: translateY(-2px);
+    }
+    .day-tag.is-today .dt-day { color: var(--terracotta); }
+    .day-tag.is-claimed {
+      background: #E6F6EC;
+      border-color: var(--success);
+    }
+    .day-tag.is-claimed .dt-num { color: var(--success); }
+    .day-tag.is-locked {
+      opacity: 0.62;
+      background: #EAE4DD;
+    }
+
+    .scratch-card-box {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFFDF8, #F7E8D0);
+      border: 2px dashed var(--marigold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 12px;
+      box-shadow: inset 0 2px 10px rgba(217, 155, 38, 0.14);
+      touch-action: none;
+      user-select: none;
+    }
+    .scratch-under {
+      text-align: center;
+      padding: 12px;
+      z-index: 1;
+    }
+    .scratch-under .sc-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--forest);
+      text-transform: uppercase;
+    }
+    .scratch-under .sc-amt {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--terracotta);
+      line-height: 1.15;
+      margin: 4px 0;
+    }
+    .scratch-under .sc-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+    .scratch-canvas.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scratch-lock-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(135deg, rgba(44, 62, 53, 0.94), rgba(198, 93, 59, 0.92));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .scratch-lock-cover.unlocked {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .return-user-box {
+      background: #FFF6E8;
+      border: 1.5px solid rgba(217, 155, 38, 0.4);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .cal-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
   </style>
 </head>
 <body>
+<noscript><div style="padding:24px;text-align:center;font-family:sans-serif;color:#2C3E35;"><h2>Please enable JavaScript to use Mera Gullak.</h2></div></noscript>
 
 <!-- ==================== AUTH SCREEN ==================== -->
 <div id="authScreen" class="auth-screen">
@@ -855,7 +903,7 @@
             <circle cx="110" cy="148" r="22" fill="#F5EFE6" stroke="#D99B26" stroke-width="2.5"/>
             <text x="110" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#2C3E35">₹</text>
           </svg>
-          <p class="muted" style="margin-top:4px;">Unlock today's tag below &amp; scratch the gold foil to reveal!</p>
+          <p class="muted" style="margin-top:4px;">Unlock today's tag below & scratch the gold foil to reveal!</p>
         </div>
 
         <div style="font-size:11px; font-weight:800; color:var(--forest); text-transform:uppercase; letter-spacing:0.4px; margin-top:6px;">
@@ -1185,3 +1233,1486 @@ const PRODUCTS = [
     id: 'kalawa-tag',
     name: 'Kalawa / Moli Smart-QR Coin Tag',
     price: 79, mrp: 149, cost: 12,
+    tag: 'NEW • REUSABLE',
+    desc: '350 GSM waterproof matte-laminated circular QR coin tag tied with sacred red-gold Kalawa thread & brass bead. Move it to your next gullak anytime.',
+    hasBack: true,
+    type: 'kalawa'
+  },
+  {
+    id: 'card-skins',
+    name: 'Anti-Impulse Card Skins (Pack of 3)',
+    price: 149, mrp: 299, cost: 25,
+    tag: 'VIRAL BESTSELLER',
+    desc: '3 matte waterproof vinyl debit/credit card skins with EMV chip cutout: "Mummy Dekh Rahi Hai 👀", "Soch Lo Ek Baar", and "Paisa Ped Par Nahi Ugta".',
+    hasBack: false,
+    type: 'cards'
+  },
+  {
+    id: 'smart-gullak',
+    name: 'Smart-QR Terracotta Gullak',
+    price: 299, mrp: 499, cost: 88,
+    tag: 'FLAGSHIP',
+    desc: 'Handcrafted Indian earthen clay gullak with marigold folk trim + Kalawa Smart-QR Coin Tag to log daily savings in 1 second.',
+    hasBack: false,
+    type: 'gullak'
+  },
+  {
+    id: 'wooden-box',
+    name: '₹1 Lakh Wooden Cash Challenge Box',
+    price: 499, mrp: 799, cost: 165,
+    tag: 'GIFT PICK',
+    desc: 'Laser-engraved Sheesham-finish wooden saving box with tick-off ₹50 to ₹500 grid & dry-erase marker.',
+    hasBack: false,
+    type: 'wood'
+  },
+  {
+    id: 'scratch-poster',
+    name: '365-Day Scratch-Off Saving Poster',
+    price: 249, mrp: 399, cost: 55,
+    tag: 'HOSTEL FAVORITE',
+    desc: 'A3 matte gold-foil scratch-off wall tracker. Scratch one terracotta coin every day you drop cash.',
+    hasBack: false,
+    type: 'poster'
+  },
+  {
+    id: 'cash-binder',
+    name: 'Desi Cash-Stuffing Budget Binder',
+    price: 599, mrp: 999, cost: 210,
+    tag: 'PRO SAVER',
+    desc: 'A6 vegan leather binder with 8 waterproof zipper cash envelopes (Rent, Chai, Travel, Emergency, Gullak).',
+    hasBack: false,
+    type: 'binder'
+  },
+  {
+    id: 'chai-mug',
+    name: '"Ghar Ki Chai > ₹300 Coffee" Mug',
+    price: 299, mrp: 449, cost: 95,
+    tag: 'BACHAYA! MERCH',
+    desc: 'Matte terracotta ceramic kulhad-style mug that reminds you every morning how much you save by skipping café coffee.',
+    hasBack: false,
+    type: 'mug'
+  },
+  {
+    id: 'hostel-kit',
+    name: 'New City / Hostel Starter Kit',
+    price: 899, mrp: 1399, cost: 280,
+    tag: 'PARENTS LOVE THIS',
+    desc: 'Smart-QR Terracotta Gullak + Pack of 3 Anti-Impulse Card Skins + 365-Day Poster + Kalawa Coin Tag in a gift box.',
+    hasBack: false,
+    type: 'kit'
+  },
+  {
+    id: 'squad-pack',
+    name: 'Squad Challenge Pack (4 Gullaks + 4 Tags)',
+    price: 999, mrp: 1599, cost: 340,
+    tag: 'GOA TRIP PACK',
+    desc: '4 handcrafted terracotta gullaks + 4 Kalawa Smart-QR tags for roommates, college squads, or siblings.',
+    hasBack: false,
+    type: 'squad'
+  }
+];
+
+// Safe localStorage wrapper (never crashes in incognito / blocked WebView / quota full)
+const _memStore = {};
+function lsGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return _memStore[key] || null; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) { _memStore[key] = String(val); }
+}
+function lsRemove(key) {
+  try { localStorage.removeItem(key); } catch (e) { delete _memStore[key]; }
+}
+
+let state = null;
+let currentSurprise = null;
+let customPhotos = {};
+try {
+  const _pRaw = lsGet(PHOTO_KEY);
+  customPhotos = _pRaw ? JSON.parse(_pRaw) : {};
+  if (!customPhotos || typeof customPhotos !== 'object') customPhotos = {};
+} catch (e) {
+  customPhotos = {};
+}
+let activeLightboxProduct = null;
+let activeLightboxSide = 'front';
+
+function getOrSetTrialOrigin() {
+  let origin = Number(lsGet(TRIAL_ORIGIN_KEY));
+  if (!origin || isNaN(origin)) {
+    origin = Date.now();
+    lsSet(TRIAL_ORIGIN_KEY, String(origin));
+  }
+  return origin;
+}
+
+function sanitizeState(s) {
+  const origin = getOrSetTrialOrigin();
+  if (!s || typeof s !== 'object') return defaultState('Saver', 'India', 'Dream Goal 2026', 25000);
+  if (!s.user || typeof s.user !== 'object') {
+    s.user = { name: 'Saver', city: 'India', goalName: 'Dream Goal 2026', goalTarget: 25000 };
+  }
+  s.user.name = s.user.name || 'Saver';
+  s.user.city = s.user.city || 'India';
+  s.user.goalName = s.user.goalName || 'Dream Goal 2026';
+  s.user.goalTarget = Math.max(1, Number(s.user.goalTarget) || 25000);
+  if (!Array.isArray(s.entries)) s.entries = [];
+  if (!Array.isArray(s.bachaya)) s.bachaya = [];
+  if (!Array.isArray(s.squad) || s.squad.length === 0) s.squad = [{ name: s.user.name + ' (You)', amount: 0 }];
+  if (!s.calDays || typeof s.calDays !== 'object') s.calDays = {};
+  if (!Array.isArray(s.cart)) s.cart = [];
+  if (!Array.isArray(s.orders)) s.orders = [];
+  if (typeof s.streak !== 'number' || isNaN(s.streak)) s.streak = 0;
+  if (typeof s.parentPhone !== 'string') s.parentPhone = '';
+  if (!s.trialStart || isNaN(Number(s.trialStart))) s.trialStart = origin;
+  if (!s.dailySurprises || typeof s.dailySurprises !== 'object') s.dailySurprises = {};
+  if (!s.sub || typeof s.sub !== 'object') s.sub = { active: false, paidAt: null, expiresAt: null, code: '' };
+  if (typeof s.loggedOut !== 'boolean') s.loggedOut = false;
+  return s;
+}
+
+function defaultState(name, city, goalName, goalTarget) {
+  const origin = getOrSetTrialOrigin();
+  return {
+    user: { name, city, goalName, goalTarget: Number(goalTarget) || 25000 },
+    entries: [],
+    bachaya: [],
+    squad: [{ name: name + ' (You)', amount: 0 }],
+    calDays: {},
+    cart: [],
+    orders: [],
+    streak: 0,
+    parentPhone: '',
+    trialStart: origin,
+    loggedOut: false,
+    dailySurprises: {},
+    sub: { active: false, paidAt: null, expiresAt: null, code: '' }
+  };
+}
+
+function showAuthScreen(isReturning) {
+  document.documentElement.classList.remove('mg-skip-auth', 'mg-locked');
+  const authEl = document.getElementById('authScreen');
+  const shellEl = document.getElementById('appShell');
+  const pwEl = document.getElementById('paywallScreen');
+  const retBox = document.getElementById('returnUserBox');
+  if (pwEl) pwEl.classList.remove('locked');
+  if (shellEl) shellEl.style.display = 'none';
+  if (authEl) authEl.style.display = 'flex';
+  if (retBox) {
+    if (isReturning && state && state.user) {
+      document.getElementById('returnUserName').textContent = state.user.name || 'Saver';
+      retBox.style.display = 'block';
+    } else {
+      retBox.style.display = 'none';
+    }
+  }
+}
+
+function loadState() {
+  try {
+    const raw = lsGet(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state = sanitizeState(parsed);
+        if (state.loggedOut === true) {
+          showAuthScreen(true);
+          return;
+        }
+        showApp();
+        return;
+      }
+    }
+  } catch (e) {
+    console.error('loadState error:', e);
+  }
+  showAuthScreen(false);
+}
+
+function signInExisting() {
+  if (!state) return;
+  state.loggedOut = false;
+  saveState();
+  showApp();
+  showToast('Welcome back to Mera Gullak! 🏺');
+}
+
+function logoutAccount() {
+  if (!confirm('Log out of Mera Gullak? Your data will stay saved on this device until you sign back in.')) return;
+  state.loggedOut = true;
+  saveState();
+  showAuthScreen(true);
+  showToast('Logged out safely');
+}
+
+function saveState() {
+  if (!state) return;
+  lsSet(STORAGE_KEY, JSON.stringify(state));
+}
+
+function createAccount() {
+  const name = document.getElementById('authName').value.trim() || 'Saver';
+  const city = document.getElementById('authCity').value.trim() || 'India';
+  const goalName = document.getElementById('authGoalName').value.trim() || 'My Gullak Goal';
+  const goalTarget = Number(document.getElementById('authGoalTarget').value) || 25000;
+  state = defaultState(name, city, goalName, goalTarget);
+  state.loggedOut = false;
+  saveState();
+  showApp();
+  showToast('Welcome to Mera Gullak! 🏺');
+}
+
+function ensureSubscriptionFields() {
+  if (!state) return;
+  const origin = getOrSetTrialOrigin();
+  if (!state.trialStart || state.trialStart > origin) {
+    state.trialStart = origin;
+  }
+  if (!state.sub) {
+    state.sub = { active: false, paidAt: null, expiresAt: null, code: '' };
+  }
+}
+
+function getSubStatus() {
+  ensureSubscriptionFields();
+  const now = Date.now();
+  if (state.sub && state.sub.active && state.sub.expiresAt && now < state.sub.expiresAt) {
+    const daysLeft = Math.max(1, Math.ceil((state.sub.expiresAt - now) / DAY_MS));
+    return { mode: 'pro', locked: false, daysLeft };
+  }
+  const elapsedMs = now - state.trialStart;
+  const trialEnd = state.trialStart + TRIAL_DAYS * DAY_MS;
+  if (now < trialEnd) {
+    const daysLeft = Math.max(1, Math.ceil((trialEnd - now) / DAY_MS));
+    return { mode: 'trial', locked: false, daysLeft };
+  }
+  return { mode: 'expired', locked: true, daysLeft: 0 };
+}
+
+function enforceSubscriptionLock() {
+  if (!state) return false;
+  const st = getSubStatus();
+  const pw = document.getElementById('paywallScreen');
+  const shell = document.getElementById('appShell');
+  const backBtn = document.getElementById('pwBackBtn');
+
+  document.getElementById('pwSavedAmt').textContent = '₹' + getTotalSaved().toLocaleString('en-IN');
+  document.getElementById('pwStreak').textContent = `${state.streak || 0}-day`;
+
+  if (st.locked) {
+    document.documentElement.classList.add('mg-locked');
+    document.documentElement.classList.remove('mg-skip-auth');
+    shell.style.display = 'none';
+    pw.classList.add('locked');
+    backBtn.style.display = 'none';
+    document.getElementById('pwHeading').textContent = '10-Day Free Trial Ended';
+    return true;
+  } else {
+    document.documentElement.classList.remove('mg-locked');
+    document.documentElement.classList.add('mg-skip-auth');
+    pw.classList.remove('locked');
+    shell.style.display = 'block';
+    return false;
+  }
+}
+
+function openPaywallManual() {
+  const st = getSubStatus();
+  document.getElementById('pwSavedAmt').textContent = '₹' + getTotalSaved().toLocaleString('en-IN');
+  document.getElementById('pwStreak').textContent = `${state.streak || 0}-day`;
+  document.getElementById('pwHeading').textContent = st.mode === 'pro' ? 'Extend Mera Gullak Pro' : 'Upgrade to Mera Gullak Pro';
+  document.getElementById('pwBackBtn').style.display = st.locked ? 'none' : 'block';
+  document.getElementById('paywallScreen').classList.add('locked');
+}
+
+function closePaywallManual() {
+  if (getSubStatus().locked) return; // Never allow closing if locked
+  document.getElementById('paywallScreen').classList.remove('locked');
+}
+
+function payViaUPI() {
+  const note = encodeURIComponent(`Mera Gullak Pro 30 Days - ${state.user.name}`);
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(OWNER_UPI_ID)}&pn=${encodeURIComponent(OWNER_NAME)}&am=${SUB_PRICE_INR}&cu=INR&tn=${note}`;
+  window.location.href = upiUrl;
+  showToast('Opening UPI app for ₹49 payment...');
+}
+
+function sendPaymentProofWhatsApp() {
+  const msg = `🙏 Namaste! I just paid *₹${SUB_PRICE_INR}* for *Mera Gullak Pro (30 Days)*.%0AName: ${state.user.name}%0ACity: ${state.user.city}%0A%0AAttaching my payment screenshot/UTR. Please send my Activation Code! 🔓`;
+  const url = OWNER_WHATSAPP ? `https://wa.me/${OWNER_WHATSAPP}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  window.open(url, '_blank');
+}
+
+function verifyUnlockCode() {
+  const input = document.getElementById('unlockCodeInput');
+  const err = document.getElementById('unlockErr');
+  const code = (input.value || '').trim().toUpperCase();
+  if (!VALID_UNLOCK_CODES.includes(code)) {
+    err.textContent = 'Invalid code. Pay ₹49 & message on WhatsApp to get your valid Activation Code.';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  const now = Date.now();
+  const base = (state.sub && state.sub.expiresAt && state.sub.expiresAt > now) ? state.sub.expiresAt : now;
+  state.sub = {
+    active: true,
+    paidAt: now,
+    expiresAt: base + SUB_DURATION_DAYS * DAY_MS,
+    code
+  };
+  saveState();
+  input.value = '';
+  enforceSubscriptionLock();
+  renderAll();
+  showToast('🎉 Mera Gullak Pro Unlocked for 30 Days!');
+}
+
+function renderSubscriptionUI() {
+  const st = getSubStatus();
+  const bar = document.getElementById('trialBar');
+  const barText = document.getElementById('trialBarText');
+  const barBtn = document.getElementById('trialBarBtn');
+  const profBadge = document.getElementById('profSubBadge');
+  const profDesc = document.getElementById('profSubDesc');
+  const profBtn = document.getElementById('profSubBtn');
+
+  if (st.mode === 'pro') {
+    bar.classList.add('pro');
+    barText.textContent = `👑 Mera Gullak Pro Active • ${st.daysLeft} day${st.daysLeft > 1 ? 's' : ''} left`;
+    barBtn.textContent = 'Extend';
+    profBadge.textContent = 'PRO ACTIVE';
+    profDesc.textContent = `Subscribed (₹${SUB_PRICE_INR}/mo). Valid for ${st.daysLeft} more day${st.daysLeft > 1 ? 's' : ''}.`;
+    profBtn.textContent = '🔄 Extend +30 Days (₹49)';
+  } else if (st.mode === 'trial') {
+    bar.classList.remove('pro');
+    barText.textContent = `🎁 Free Trial: ${st.daysLeft} day${st.daysLeft > 1 ? 's' : ''} left (₹${SUB_PRICE_INR}/mo after)`;
+    barBtn.textContent = '₹49 Pro';
+    profBadge.textContent = `${st.daysLeft} DAYS LEFT`;
+    profDesc.textContent = `Your 10-day free trial ends in ${st.daysLeft} day${st.daysLeft > 1 ? 's' : ''}. After that, the app locks until ₹${SUB_PRICE_INR}/month is paid.`;
+    profBtn.textContent = '💳 Unlock Pro Now (₹49)';
+  }
+}
+
+function showApp() {
+  document.documentElement.classList.add('mg-skip-auth');
+  document.getElementById('authScreen').style.display = 'none';
+  try {
+    if (!enforceSubscriptionLock()) {
+      document.getElementById('appShell').style.display = 'block';
+      renderAll();
+    }
+  } catch (err) {
+    console.error('showApp render error:', err);
+    // Guarantee app stays visible even if one widget fails
+    document.getElementById('appShell').style.display = 'block';
+    showToast('Loaded safely (some data reset)');
+  }
+}
+
+function switchTab(tab) {
+  if (enforceSubscriptionLock()) return;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getTotalSaved() {
+  return state.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+}
+function getTotalBachaya() {
+  return state.bachaya.reduce((s, b) => s + Number(b.amount || 0), 0);
+}
+function hasDiscountUnlocked() {
+  return state.streak >= 3 || state.bachaya.length >= 1;
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* ==================== UNIFIED SAME-DAY SCRATCHABLE SURPRISE ENGINE ==================== */
+let scratchInitedForDay = null;
+let calScratchInitedForDay = null;
+
+function formatDateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getOrCreateTodaySurprise() {
+  if (!state.dailySurprises) state.dailySurprises = {};
+  const tk = todayKey();
+  if (!state.dailySurprises[tk]) {
+    const pool = [20, 30, 50, 75, 100, 120, 150, 200, 250];
+    let hash = 0;
+    const seed = tk + ':' + (state.user ? state.user.name : 'gullak');
+    for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+    const amt = pool[Math.abs(hash) % pool.length];
+    state.dailySurprises[tk] = { amount: amt, unlocked: false, scratched: false, claimed: false };
+    saveState();
+  }
+  return state.dailySurprises[tk];
+}
+
+function setupGoldFoilCanvas(canvasId, boxId) {
+  const canvas = document.getElementById(canvasId);
+  const box = document.getElementById(boxId);
+  if (!canvas || !box) return;
+  const w = box.clientWidth || 340;
+  const h = box.clientHeight || 164;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#F0C454');
+  grad.addColorStop(0.5, '#D99B26');
+  grad.addColorStop(1, '#B87B14');
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(255, 248, 220, 0.3)';
+  ctx.lineWidth = 10;
+  for (let x = -h; x < w + h; x += 34) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + h, h);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#3B2504';
+  ctx.textAlign = 'center';
+  ctx.font = '900 17px sans-serif';
+  ctx.fillText('✨ SCRATCH GOLD FOIL ✨', w / 2, h / 2 - 4);
+  ctx.font = '700 12px sans-serif';
+  ctx.fillText("Swipe finger to reveal today's ₹ surprise", w / 2, h / 2 + 18);
+
+  if (!canvas.dataset.bound) {
+    canvas.dataset.bound = '1';
+    let down = false;
+    let ticks = 0;
+
+    const scratchAt = (clientX, clientY) => {
+      const rec = getOrCreateTodaySurprise();
+      if (!rec.unlocked || rec.scratched || rec.claimed) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left) * (canvas.width / rect.width);
+      const y = (clientY - rect.top) * (canvas.height / rect.height);
+      const c = canvas.getContext('2d');
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      c.arc(x, y, 22, 0, Math.PI * 2);
+      c.fill();
+
+      ticks++;
+      if (ticks % 6 === 0) {
+        const data = c.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0, sampled = 0;
+        for (let i = 3; i < data.length; i += 64) {
+          sampled++;
+          if (data[i] < 128) cleared++;
+        }
+        if (cleared / sampled > 0.34) {
+          rec.scratched = true;
+          saveState();
+          renderScratchCard();
+          renderCalScratchModalUI();
+          showToast(`🎉 Scratched! Today's Surprise is ₹${rec.amount}!`);
+        }
+      }
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      down = true;
+      canvas.setPointerCapture(e.pointerId);
+      scratchAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (down) scratchAt(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerup', () => { down = false; });
+    canvas.addEventListener('pointercancel', () => { down = false; });
+  }
+}
+
+function renderDailyTagStrip() {
+  const strip = document.getElementById('dailyTagStrip');
+  if (!strip || !state) return;
+  const now = new Date();
+  const tk = todayKey();
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const items = [];
+
+  for (let offset = -2; offset <= 4; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const dk = formatDateKey(d);
+    const rec = state.dailySurprises && state.dailySurprises[dk];
+    const savedAmt = state.calDays && state.calDays[dk];
+    const isToday = dk === tk;
+    const isFuture = offset > 0;
+    const isTomorrow = offset === 1;
+
+    let cls = 'day-tag';
+    let statusIcon = '🔒';
+    if (isToday) {
+      cls += (rec && rec.claimed) ? ' is-today is-claimed' : ' is-today';
+      statusIcon = (rec && rec.claimed) ? '✅' : '✨';
+    } else if (!isFuture && ((rec && rec.claimed) || savedAmt)) {
+      cls += ' is-claimed';
+      statusIcon = '✅';
+    } else {
+      cls += ' is-locked';
+      statusIcon = '🔒';
+    }
+
+    const labelDate = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    items.push(`
+      <div class="${cls}" id="tag-${dk}" onclick="handleDayTagClick('${dk}', '${labelDate}', ${isToday}, ${isFuture}, ${isTomorrow})">
+        <div class="dt-day">${isToday ? 'TODAY' : dayNames[d.getDay()]}</div>
+        <div class="dt-num">${d.getDate()}</div>
+        <div class="dt-st">${statusIcon}</div>
+      </div>
+    `);
+  }
+  strip.innerHTML = items.join('');
+}
+
+function handleDayTagClick(dk, labelDate, isToday, isFuture, isTomorrow) {
+  if (!isToday) {
+    const el = document.getElementById('tag-' + dk);
+    if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    if (isTomorrow) {
+      showToast(`🔒 Locked! Udya (${labelDate}) scratch sathi open hoil!`);
+    } else if (isFuture) {
+      showToast(`🔒 Locked! ${labelDate} la open hoil!`);
+    } else {
+      const amt = (state.dailySurprises && state.dailySurprises[dk] && state.dailySurprises[dk].claimed)
+        ? state.dailySurprises[dk].amount
+        : (state.calDays && state.calDays[dk]);
+      if (amt) showToast(`✅ ${labelDate} la ₹${amt} save kele hote!`);
+      else showToast(`🔒 Closed! Fkt aajchi tarikh open karta yete.`);
+    }
+    return;
+  }
+  unlockTodayTagByClick();
+}
+
+function unlockTodayTagByClick() {
+  const rec = getOrCreateTodaySurprise();
+  if (rec.claimed) {
+    showToast(`✅ Aajcha ₹${rec.amount} card saved! Udya next card open hoil.`);
+    return;
+  }
+  if (!rec.unlocked) {
+    rec.unlocked = true;
+    saveState();
+    renderScratchCard();
+    showToast("🏷️ Today's card unlocked! Scratch the gold foil!");
+    const svg = document.getElementById('gullakSvg');
+    svg.classList.remove('bounce');
+    void svg.offsetWidth;
+    svg.classList.add('bounce');
+  } else if (!rec.scratched) {
+    showToast('👆 Scratch the gold foil or tap "Tap to Scratch"!');
+  }
+}
+
+function unlockAndScratchAll() {
+  const rec = getOrCreateTodaySurprise();
+  if (rec.claimed) {
+    showToast(`✅ Today's ₹${rec.amount} card already claimed!`);
+    return;
+  }
+  rec.unlocked = true;
+  rec.scratched = true;
+  saveState();
+  renderScratchCard();
+  renderCalScratchModalUI();
+  showToast(`🎉 Revealed Today's Surprise: ₹${rec.amount}!`);
+}
+
+function renderScratchCard() {
+  const tk = todayKey();
+  const rec = getOrCreateTodaySurprise();
+  const todayNice = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  document.getElementById('scratchDateLabel').textContent = `TODAY'S CARD • ${todayNice}`;
+  document.getElementById('surpriseAmtDisplay').textContent = (rec.scratched || rec.claimed) ? ('₹' + rec.amount) : '₹ ??';
+
+  const lockCover = document.getElementById('scratchLockCover');
+  const canvas = document.getElementById('scratchCanvas');
+  const btnScratch = document.getElementById('btnScratchReveal');
+  const btnDrop = document.getElementById('btnDropSurprise');
+  const statusText = document.getElementById('scratchStatusText');
+
+  if (rec.claimed) {
+    lockCover.classList.add('unlocked');
+    canvas.classList.add('revealed');
+    statusText.textContent = '✅ Dropped in Gullak! Next card unlocks tomorrow.';
+    btnScratch.textContent = '✅ Claimed Today';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = '✅ Saved Today';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+  } else if (rec.scratched) {
+    lockCover.classList.add('unlocked');
+    canvas.classList.add('revealed');
+    statusText.textContent = "Tap 'Drop in Gullak' to save today's surprise!";
+    btnScratch.textContent = '✨ Revealed';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = `🪙 Drop ₹${rec.amount} in Gullak`;
+    btnDrop.disabled = false; btnDrop.style.opacity = '1';
+  } else if (rec.unlocked) {
+    lockCover.classList.add('unlocked');
+    canvas.classList.remove('revealed');
+    statusText.textContent = 'Scratch the gold foil to reveal!';
+    btnScratch.textContent = '✨ Tap to Scratch';
+    btnScratch.disabled = false; btnScratch.style.opacity = '1';
+    btnDrop.textContent = '🔒 Scratch First';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+    if (scratchInitedForDay !== tk) {
+      scratchInitedForDay = tk;
+      setTimeout(() => setupGoldFoilCanvas('scratchCanvas', 'scratchCardBox'), 40);
+    }
+  } else {
+    lockCover.classList.remove('unlocked');
+    canvas.classList.remove('revealed');
+    statusText.textContent = "Click to unlock today's scratch card";
+    btnScratch.textContent = '🔓 Unlock & Scratch';
+    btnScratch.disabled = false; btnScratch.style.opacity = '1';
+    btnDrop.textContent = '🔒 Unlock Card First';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+    if (scratchInitedForDay !== tk) {
+      scratchInitedForDay = tk;
+      setTimeout(() => setupGoldFoilCanvas('scratchCanvas', 'scratchCardBox'), 40);
+    }
+  }
+}
+
+function saveSurprise() {
+  const rec = getOrCreateTodaySurprise();
+  if (rec.claimed) return showToast("✅ Today's surprise card is already saved!");
+  if (!rec.scratched) return showToast("✨ Scratch today's gold foil first!");
+  rec.claimed = true;
+  saveState();
+  addDeposit(rec.amount, `Surprise Card (${todayKey()})`);
+}
+
+function openCalScratchModal() {
+  const rec = getOrCreateTodaySurprise();
+  rec.unlocked = true;
+  saveState();
+  document.getElementById('calScratchModal').classList.add('open');
+  renderCalScratchModalUI();
+  const tk = todayKey();
+  if (!rec.scratched && !rec.claimed && calScratchInitedForDay !== tk) {
+    calScratchInitedForDay = tk;
+    setTimeout(() => setupGoldFoilCanvas('calScratchCanvas', 'calScratchCardBox'), 50);
+  }
+}
+
+function closeCalScratchModal() {
+  document.getElementById('calScratchModal').classList.remove('open');
+}
+
+function renderCalScratchModalUI() {
+  const modal = document.getElementById('calScratchModal');
+  if (!modal) return;
+  const rec = getOrCreateTodaySurprise();
+  const todayNice = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('calModalTitle').textContent = `🎁 ${todayNice} Surprise Card`;
+  document.getElementById('calScratchDateLabel').textContent = `TODAY'S CARD • ${todayNice}`;
+  document.getElementById('calScratchAmtDisplay').textContent = (rec.scratched || rec.claimed) ? ('₹' + rec.amount) : '₹ ??';
+
+  const canvas = document.getElementById('calScratchCanvas');
+  const btnScratch = document.getElementById('calBtnScratchReveal');
+  const btnDrop = document.getElementById('calBtnDropSurprise');
+  const statusText = document.getElementById('calScratchStatusText');
+
+  if (rec.claimed) {
+    canvas.classList.add('revealed');
+    statusText.textContent = '✅ Already dropped in Gullak! Tomorrow opens next card.';
+    btnScratch.textContent = '✅ Claimed';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = '✅ Saved Today';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+  } else if (rec.scratched) {
+    canvas.classList.add('revealed');
+    statusText.textContent = 'Tap below to drop this amount into your Gullak!';
+    btnScratch.textContent = '✨ Revealed';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = `🪙 Drop ₹${rec.amount} in Gullak`;
+    btnDrop.disabled = false; btnDrop.style.opacity = '1';
+  } else {
+    canvas.classList.remove('revealed');
+    statusText.textContent = 'Swipe gold foil to reveal!';
+    btnScratch.textContent = '✨ Tap to Scratch';
+    btnScratch.disabled = false; btnScratch.style.opacity = '1';
+    btnDrop.textContent = '🔒 Scratch First';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+  }
+}
+
+function saveSurpriseFromCalendar() {
+  saveSurprise();
+  renderCalScratchModalUI();
+  setTimeout(closeCalScratchModal, 550);
+}
+
+function quickDrop(amt) {
+  addDeposit(amt, 'Quick Cash Drop');
+}
+
+function addDeposit(amount, note) {
+  const tk = todayKey();
+  state.entries.unshift({ id: Date.now(), amount: Number(amount), note, date: tk });
+  if (!state.calDays[tk]) {
+    state.streak = (state.streak || 0) + 1;
+  }
+  state.calDays[tk] = (state.calDays[tk] || 0) + Number(amount);
+  // sync user in squad
+  if (state.squad.length > 0) state.squad[0].amount = getTotalSaved();
+  saveState();
+
+  const coin = document.getElementById('coinDropBadge');
+  coin.textContent = `+₹${amount} 🪙`;
+  coin.classList.remove('animate');
+  void coin.offsetWidth;
+  coin.classList.add('animate');
+
+  const svg = document.getElementById('gullakSvg');
+  svg.classList.remove('bounce');
+  void svg.offsetWidth;
+  svg.classList.add('bounce');
+
+  renderAll();
+  showToast(`+₹${amount} dropped into Mera Gullak! 🏺`);
+}
+
+/* ==================== BACHAYA! ==================== */
+function fillBachaya(reason, amt) {
+  document.getElementById('bachayaReason').value = reason;
+  document.getElementById('bachayaAmt').value = amt;
+}
+
+function addBachaya() {
+  const reason = document.getElementById('bachayaReason').value.trim();
+  const amt = Number(document.getElementById('bachayaAmt').value);
+  if (!reason || !amt || amt <= 0) {
+    showToast('Enter what you skipped & the ₹ amount');
+    return;
+  }
+  state.bachaya.unshift({ id: Date.now(), reason, amount: amt, date: todayKey() });
+  document.getElementById('bachayaReason').value = '';
+  document.getElementById('bachayaAmt').value = '';
+  addDeposit(amt, 'Bachaya: ' + reason);
+}
+
+/* ==================== SQUAD ==================== */
+function addSquadMember() {
+  const name = document.getElementById('squadMemberName').value.trim();
+  const amt = Number(document.getElementById('squadMemberAmt').value) || 0;
+  if (!name) return showToast('Enter friend name');
+  state.squad.push({ name, amount: amt });
+  document.getElementById('squadMemberName').value = '';
+  document.getElementById('squadMemberAmt').value = '';
+  saveState();
+  renderSquad();
+  showToast(`${name} added to Squad!`);
+}
+
+function shareSquadWhatsApp() {
+  const total = state.squad.reduce((s, m) => s + Number(m.amount), 0);
+  const lines = state.squad.map((m, i) => `${i+1}. ${m.name}: ₹${m.amount}`).join('%0A');
+  const msg = `🏺 *Mera Gullak Squad Update*%0A${lines}%0A%0ATotal Squad Gullak: *₹${total}*%0ADrop today's surprise amount & save your streak! 🔥`;
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+}
+
+/* ==================== MONTHLY CALENDAR (STRICT SAME-DAY LOCKED CARDS) ==================== */
+function handleCalendarCardClick(dayNum, dateKey, labelDate) {
+  const now = new Date();
+  const todayNum = now.getDate();
+  const tk = todayKey();
+  const el = document.getElementById('cal-day-' + dayNum);
+
+  if (dateKey === tk) {
+    const rec = getOrCreateTodaySurprise();
+    if (rec.claimed) {
+      showToast(`✅ Aaj (${labelDate}) ₹${rec.amount} save zale! Udya ${todayNum + 1} tarikh cha card open hoil.`);
+    } else {
+      openCalScratchModal();
+    }
+    return;
+  }
+
+  // Any other date (past or future) is STRICTLY LOCKED
+  if (el) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  if (dayNum === todayNum + 1) {
+    showToast(`🔒 Locked! ${dayNum} tarikh cha card udya scratch sathi open hoil!`);
+  } else if (dayNum > todayNum) {
+    showToast(`🔒 Locked! Ha card ${labelDate} la scratch sathi available hoil!`);
+  } else {
+    const savedAmt = (state.calDays && state.calDays[dateKey]) ||
+      (state.dailySurprises && state.dailySurprises[dateKey] && state.dailySurprises[dateKey].claimed && state.dailySurprises[dateKey].amount);
+    if (savedAmt) {
+      showToast(`✅ ${labelDate} la ₹${savedAmt} save kele hote! (Locked)`);
+    } else {
+      showToast(`🔒 Closed! Aaj fkt ${todayNum} tarikh cha card open karta yeto.`);
+    }
+  }
+}
+
+/* ==================== PARENTS ==================== */
+function shareParentWhatsApp() {
+  const phone = (document.getElementById('parentPhone').value || '').replace(/\D/g, '');
+  state.parentPhone = phone;
+  saveState();
+  const total = getTotalSaved();
+  const bachaya = getTotalBachaya();
+  const targetSafe = Math.max(1, Number(state.user.goalTarget) || 25000);
+  const pct = Math.min(100, Math.round((total / targetSafe) * 100));
+  const msg = `🙏 Namaste! *Mera Gullak Weekly Update* from ${state.user.name} (${state.user.city})%0A%0A🏺 Total Saved: *₹${total}* (${pct}% of ₹${state.user.goalTarget})%0A🛡️ Impulse Spend Rescued (Bachaya!): *₹${bachaya}*%0A🔥 Active Saving Streak: *${state.streak} days*%0A%0ASent via Mera Gullak App`;
+  const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  window.open(url, '_blank');
+}
+
+/* ==================== STUDIO CANVAS MOCKUP RENDERER ==================== */
+function drawStudioMockup(canvas, product, side = 'front') {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = 600;
+  const H = canvas.height = 600;
+
+  // Warm clay studio backdrop with directional sunlight
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#F3DFCF');
+  bg.addColorStop(0.55, '#E8C5B0');
+  bg.addColorStop(1, '#D3A68A');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft studio sunlight beam
+  const sun = ctx.createRadialGradient(140, 120, 30, 180, 180, 440);
+  sun.addColorStop(0, 'rgba(255,250,240,0.55)');
+  sun.addColorStop(1, 'rgba(255,250,240,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ground shadow
+  ctx.save();
+  ctx.fillStyle = 'rgba(65, 34, 18, 0.22)';
+  ctx.filter = 'blur(18px)';
+  ctx.beginPath();
+  ctx.ellipse(315, 485, 175, 34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (product.type === 'kalawa') {
+    // Red-gold Kalawa braided cord
+    ctx.strokeStyle = '#B82924';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(300, 40);
+    ctx.lineTo(300, 148);
+    ctx.stroke();
+    ctx.strokeStyle = '#E5B23A';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(300, 40);
+    ctx.lineTo(300, 148);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Brass bead
+    const bead = ctx.createRadialGradient(294, 130, 3, 300, 136, 18);
+    bead.addColorStop(0, '#FFF1B5');
+    bead.addColorStop(0.5, '#D99B26');
+    bead.addColorStop(1, '#7A5007');
+    ctx.fillStyle = bead;
+    ctx.beginPath();
+    ctx.arc(300, 136, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Circular 350gsm Matte Tag
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,20,10,0.28)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#F7F1E7';
+    ctx.beginPath();
+    ctx.arc(300, 322, 168, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Gold floral border rings
+    ctx.strokeStyle = '#D99B26';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(300, 322, 152, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath();
+    ctx.arc(300, 322, 141, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Punch hole
+    ctx.fillStyle = '#D3A68A';
+    ctx.beginPath();
+    ctx.arc(300, 174, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (side === 'front') {
+      ctx.fillStyle = '#2C3E35';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MERA GULLAK', 300, 234);
+
+      // High-contrast QR block
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(228, 250, 144, 144);
+      ctx.fillStyle = '#1B221E';
+      const cells = 9, cs = 14, ox = 237, oy = 259;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const isFinder = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+          if (isFinder || ((r * 7 + c * 13) % 3 === 0)) {
+            ctx.fillRect(ox + c * cs, oy + r * cs, cs - 2, cs - 2);
+          }
+        }
+      }
+      ctx.fillStyle = '#2C3E35';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('SCAN TO SAVE', 300, 434);
+    } else {
+      ctx.fillStyle = '#C65D3B';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏺', 300, 232);
+      ctx.fillStyle = '#2C3E35';
+      ctx.font = 'bold 23px sans-serif';
+      ctx.fillText('1. SCAN DAILY', 300, 290);
+      ctx.fillText('2. DROP CASH', 300, 330);
+      ctx.fillText('3. HIT YOUR GOAL', 300, 370);
+      ctx.fillStyle = '#C65D3B';
+      ctx.font = 'bold 22px Georgia, serif';
+      ctx.fillText('SHUBH BACHAT', 300, 428);
+    }
+    return;
+  }
+
+  if (product.type === 'cards') {
+    const cards = [
+      { y: 120, rot: -0.09, bg: '#C65D3B', fg: '#FFF6EB', title: 'MUMMY DEKH', sub: 'RAHI HAI! 👀' },
+      { y: 245, rot: 0.04, bg: '#2C3E35', fg: '#F5CB69', title: 'SOCH LO', sub: 'EK BAAR! 🤔' },
+      { y: 365, rot: -0.04, bg: '#F7F1E7', fg: '#C65D3B', title: 'PAISA PED PAR', sub: 'NAHI UGTA! 🌳' }
+    ];
+    cards.forEach(c => {
+      ctx.save();
+      ctx.translate(300, c.y + 60);
+      ctx.rotate(c.rot);
+      ctx.shadowColor = 'rgba(30,15,8,0.28)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = c.bg;
+      roundRect(ctx, -175, -80, 350, 195, 18);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      // Gold EMV Chip cutout
+      ctx.fillStyle = '#E5BE67';
+      roundRect(ctx, -140, -18, 44, 34, 6);
+      ctx.fill();
+      ctx.fillStyle = c.fg;
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('MERA GULLAK', -80, -34);
+      ctx.font = '900 26px sans-serif';
+      ctx.fillText(c.title, -80, 2);
+      ctx.fillText(c.sub, -80, 34);
+      ctx.restore();
+    });
+    return;
+  }
+
+  // Default / Terracotta Gullak & other studio products
+  ctx.save();
+  const potGrad = ctx.createRadialGradient(255, 250, 30, 300, 315, 195);
+  if (product.type === 'wood') {
+    potGrad.addColorStop(0, '#B87A4B'); potGrad.addColorStop(1, '#6E4221');
+    ctx.fillStyle = potGrad;
+    roundRect(ctx, 130, 140, 340, 320, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#F5EFE6'; ctx.lineWidth = 3;
+    ctx.strokeRect(160, 170, 280, 260);
+    ctx.fillStyle = '#FFF7EB'; ctx.textAlign = 'center';
+    ctx.font = '900 28px sans-serif'; ctx.fillText('₹1,00,000 CHALLENGE', 300, 225);
+    ctx.font = 'bold 18px monospace'; ctx.fillText('₹50 • ₹100 • ₹200 • ₹500', 300, 285);
+    ctx.fillText('MERA GULLAK WOOD BOX', 300, 345);
+  } else if (product.type === 'poster') {
+    ctx.fillStyle = '#2C3E35';
+    roundRect(ctx, 155, 95, 290, 405, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#D99B26'; ctx.lineWidth = 4;
+    ctx.strokeRect(172, 112, 256, 371);
+    ctx.fillStyle = '#F5CB69'; ctx.textAlign = 'center';
+    ctx.font = '900 24px sans-serif'; ctx.fillText('365-DAY GULLAK', 300, 165);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      ctx.fillStyle = (r + c) % 3 === 0 ? '#C65D3B' : '#E2B449';
+      ctx.beginPath(); ctx.arc(205 + c * 38, 215 + r * 38, 12, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (product.type === 'binder') {
+    ctx.fillStyle = '#5E3422';
+    roundRect(ctx, 165, 110, 270, 370, 20);
+    ctx.fill();
+    ctx.fillStyle = '#D99B26';
+    roundRect(ctx, 395, 260, 56, 66, 10);
+    ctx.fill();
+    ctx.fillStyle = '#F5EFE6'; ctx.textAlign = 'center';
+    ctx.font = '900 24px Georgia, serif'; ctx.fillText('DESI CASH', 295, 275);
+    ctx.fillText('BINDER', 295, 310);
+  } else if (product.type === 'mug') {
+    ctx.strokeStyle = '#C65D3B'; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(415, 300, 58, -1.2, 1.2); ctx.stroke();
+    potGrad.addColorStop(0, '#E3805B'); potGrad.addColorStop(1, '#A64627');
+    ctx.fillStyle = potGrad;
+    roundRect(ctx, 175, 165, 235, 275, 28);
+    ctx.fill();
+    ctx.fillStyle = '#FFF6EB'; ctx.textAlign = 'center';
+    ctx.font = '900 25px sans-serif'; ctx.fillText('GHAR KI CHAI', 292, 285);
+    ctx.fillStyle = '#F5CB69'; ctx.font = '900 22px sans-serif'; ctx.fillText('> ₹300 COFFEE', 292, 322);
+  } else {
+    // Flagship Smart-QR Terracotta Gullak (also used for Kit & Squad with badge)
+    potGrad.addColorStop(0, '#E88862');
+    potGrad.addColorStop(0.55, '#C65D3B');
+    potGrad.addColorStop(1, '#85331A');
+    ctx.fillStyle = potGrad;
+    ctx.beginPath();
+    ctx.moveTo(222, 175);
+    ctx.bezierCurveTo(125, 205, 115, 345, 160, 420);
+    ctx.bezierCurveTo(190, 468, 235, 480, 300, 480);
+    ctx.bezierCurveTo(365, 480, 410, 468, 440, 420);
+    ctx.bezierCurveTo(485, 345, 475, 205, 378, 175);
+    ctx.closePath();
+    ctx.fill();
+
+    // Neck & coin slot
+    ctx.fillStyle = '#A64627';
+    ctx.beginPath(); ctx.ellipse(300, 174, 86, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D9724B';
+    ctx.beginPath(); ctx.ellipse(300, 168, 76, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2B1007';
+    roundRect(ctx, 250, 161, 100, 12, 6); ctx.fill();
+
+    // Folk shoulder pattern
+    ctx.strokeStyle = '#F5EFE6'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(168, 240); ctx.quadraticCurveTo(300, 278, 432, 240); ctx.stroke();
+    ctx.strokeStyle = '#F5CB69'; ctx.lineWidth = 3; ctx.setLineDash([7, 8]);
+    ctx.beginPath(); ctx.moveTo(160, 258); ctx.quadraticCurveTo(300, 296, 440, 258); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Attached Smart-QR Badge
+    ctx.fillStyle = '#F7F1E7';
+    roundRect(ctx, 238, 295, 124, 138, 14); ctx.fill();
+    ctx.fillStyle = '#2C3E35'; ctx.textAlign = 'center';
+    ctx.font = 'bold 16px Georgia, serif'; ctx.fillText('Mera Gullak', 300, 322);
+    ctx.fillStyle = '#1B221E';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      if ((r + c * 3) % 2 === 0 || (r < 2 && c < 2)) {
+        ctx.fillRect(262 + c * 13, 334 + r * 13, 10, 10);
+      }
+    }
+    if (product.type === 'kit' || product.type === 'squad') {
+      ctx.fillStyle = '#2C3E35';
+      roundRect(ctx, 180, 495, 240, 42, 21); ctx.fill();
+      ctx.fillStyle = '#F5CB69'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(product.type === 'kit' ? '4-IN-1 HOSTEL GIFT BOX' : 'PACK OF 4 SQUAD GULLAKS', 300, 522);
+    }
+  }
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ==================== STORE & CART ==================== */
+function renderStore() {
+  const grid = document.getElementById('storeProductGrid');
+  const showOwner = document.getElementById('ownerToggle').checked;
+  document.getElementById('ownerSummaryCard').style.display = showOwner ? 'block' : 'none';
+
+  const unlocked = hasDiscountUnlocked();
+  document.getElementById('rewardBanner').innerHTML = unlocked
+    ? '🎉 <strong>₹50 OFF Unlocked!</strong> Applied automatically in your Bag.'
+    : '🔒 Unlock <strong>₹50 OFF</strong>: Hit a 3-day streak or log 1 Bachaya! win';
+
+  grid.innerHTML = PRODUCTS.map(p => {
+    const profit = p.price - p.cost;
+    const margin = Math.round((profit / p.price) * 100);
+    const hasCustom = !!customPhotos[p.id];
+    return `
+      <div class="product-card">
+        <div class="mockup-wrap" onclick="openLightbox('${p.id}')">
+          ${hasCustom
+            ? `<img src="${customPhotos[p.id]}" alt="${p.name}" />`
+            : `<canvas id="canvas-${p.id}"></canvas>`}
+          <span class="mockup-tag">${p.tag}</span>
+          <button class="mockup-zoom" type="button">🔍 Preview</button>
+        </div>
+        <div class="product-body">
+          <div class="product-title">${p.name}</div>
+          <p class="muted">${p.desc}</p>
+          <div class="price-row">
+            <span class="price-now">₹${p.price}</span>
+            <span class="price-mrp">₹${p.mrp}</span>
+            <span class="badge badge-green">${Math.round((1 - p.price/p.mrp)*100)}% OFF</span>
+          </div>
+          <div class="profit-box ${showOwner ? 'show' : ''}">
+            💼 Cost: <strong>₹${p.cost}</strong> • Net Profit: <strong>₹${profit}/unit</strong> • Margin: <strong>${margin}%</strong>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-primary" style="flex:1.4;" onclick="addToCart('${p.id}')">🛒 Add to Bag</button>
+            <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+              📷 Upload Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadProductPhoto(event, '${p.id}')" />
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  PRODUCTS.forEach(p => {
+    if (!customPhotos[p.id]) {
+      const c = document.getElementById('canvas-' + p.id);
+      if (c) drawStudioMockup(c, p, 'front');
+    }
+  });
+}
+
+function toggleOwnerView() { renderStore(); }
+
+function uploadProductPhoto(e, productId) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    customPhotos[productId] = reader.result;
+    lsSet(PHOTO_KEY, JSON.stringify(customPhotos));
+    renderStore();
+    showToast('Mockup photo updated! 📷');
+  };
+  reader.readAsDataURL(file);
+}
+
+function openLightbox(productId) {
+  const p = PRODUCTS.find(x => x.id === productId);
+  if (!p) return;
+  activeLightboxProduct = p;
+  activeLightboxSide = 'front';
+  document.getElementById('lbTitle').textContent = p.name;
+  document.getElementById('lbDesc').textContent = p.desc;
+  document.getElementById('lbFlipRow').style.display = p.hasBack && !customPhotos[p.id] ? 'flex' : 'none';
+  document.getElementById('lbAddBtn').onclick = () => { addToCart(p.id); closeLightbox(); };
+  renderLightboxMedia();
+  document.getElementById('lightboxModal').classList.add('open');
+}
+
+function renderLightboxMedia() {
+  const wrap = document.getElementById('lbMediaWrap');
+  const p = activeLightboxProduct;
+  if (customPhotos[p.id]) {
+    wrap.innerHTML = `<img src="${customPhotos[p.id]}" style="width:100%; height:100%; object-fit:cover;" />`;
+  } else {
+    wrap.innerHTML = `<canvas id="lbCanvas" style="width:100%; height:100%; display:block;"></canvas>`;
+    drawStudioMockup(document.getElementById('lbCanvas'), p, activeLightboxSide);
+  }
+}
+
+function flipLightboxSide(side) {
+  activeLightboxSide = side;
+  renderLightboxMedia();
+}
+function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
+
+function addToCart(productId) {
+  const existing = state.cart.find(c => c.id === productId);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ id: productId, qty: 1 });
+  saveState();
+  updateCartBadges();
+  showToast('Added to Bag 🛒');
+}
+
+function updateCartBadges() {
+  const count = state.cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('bagCountBtn').textContent = count;
+  const dot = document.getElementById('navCartDot');
+  dot.textContent = count;
+  dot.classList.toggle('show', count > 0);
+}
+
+function openCartModal() {
+  renderCart();
+  document.getElementById('cartModal').classList.add('open');
+}
+function closeCartModal() { document.getElementById('cartModal').classList.remove('open'); }
+
+function changeCartQty(id, delta) {
+  const item = state.cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) state.cart = state.cart.filter(c => c.id !== id);
+  saveState();
+  updateCartBadges();
+  renderCart();
+}
+
+function getCartTotals() {
+  const subtotal = state.cart.reduce((s, c) => {
+    const p = PRODUCTS.find(x => x.id === c.id);
+    return s + (p ? p.price * c.qty : 0);
+  }, 0);
+  const discount = (subtotal > 0 && hasDiscountUnlocked()) ? Math.min(50, subtotal) : 0;
+  const shipping = (subtotal > 0 && subtotal < 499) ? 49 : 0;
+  return { subtotal, discount, shipping, total: subtotal - discount + shipping };
+}
+
+function renderCart() {
+  const wrap = document.getElementById('cartItemsWrap');
+  const sum = document.getElementById('cartSummaryWrap');
+  if (!state.cart.length) {
+    wrap.innerHTML = `<p class="muted" style="text-align:center; padding:18px 0;">Your bag is empty. Add a Gullak or Card Skins!</p>`;
+    sum.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = state.cart.map(c => {
+    const p = PRODUCTS.find(x => x.id === c.id);
+    return `
+      <div class="list-item">
+        <div class="list-left">
+          <strong>${p.name}</strong>
+          <small>₹${p.price} × ${c.qty} = ₹${p.price * c.qty}</small>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="changeCartQty('${c.id}', -1)">−</button>
+          <strong>${c.qty}</strong>
+          <button class="btn btn-outline btn-sm" onclick="changeCartQty('${c.id}', 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const t = getCartTotals();
+  sum.innerHTML = `
+    <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Subtotal</span><strong>₹${t.subtotal}</strong></div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--success);"><span>Streak / Bachaya! Reward</span><strong>−₹${t.discount}</strong></div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Delivery</span><strong>${t.shipping === 0 ? 'FREE' : '₹' + t.shipping}</strong></div>
+    <div style="display:flex; justify-content:space-between; font-size:17px; color:var(--forest);"><strong>Total Payable</strong><strong>₹${t.total}</strong></div>
+  `;
+}
+
+function checkoutWhatsApp() {
+  if (!state.cart.length) return showToast('Bag is empty');
+  const t = getCartTotals();
+  const itemsText = state.cart.map(c => {
+    const p = PRODUCTS.find(x => x.id === c.id);
+    return `• ${p.name} (x${c.qty}) — ₹${p.price * c.qty}`;
+  }).join('%0A');
+  const msg = `🛍️ *New Mera Gullak Store Order*%0AName: ${state.user.name}%0ACity: ${state.user.city}%0A%0A${itemsText}%0A%0ADiscount: −₹${t.discount}%0ADelivery: ${t.shipping === 0 ? 'FREE' : '₹'+t.shipping}%0A*Total: ₹${t.total}*`;
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+}
+
+function checkoutDemo() {
+  if (!state.cart.length) return showToast('Bag is empty');
+  const t = getCartTotals();
+  state.orders.unshift({ id: 'MG' + Date.now().toString().slice(-5), total: t.total, date: todayKey(), items: state.cart.length });
+  state.cart = [];
+  saveState();
+  updateCartBadges();
+  closeCartModal();
+  showToast('Demo Order Placed! 🎉');
+}
+
+/* ==================== PROFILE & CSV ==================== */
+function saveProfile() {
+  state.user.name = document.getElementById('profName').value.trim() || state.user.name;
+  state.user.city = document.getElementById('profCity').value.trim() || state.user.city;
+  state.user.goalName = document.getElementById('profGoalName').value.trim() || state.user.goalName;
+  state.user.goalTarget = Number(document.getElementById('profGoalTarget').value) || state.user.goalTarget;
+  if (state.squad.length > 0) state.squad[0].name = state.user.name + ' (You)';
+  saveState();
+  renderAll();
+  showToast('Profile Updated ✅');
+}
+
+function exportCSV() {
+  let csv = 'Date,Type,Note,Amount (INR)\n';
+  state.entries.forEach(e => {
+    csv += `"${e.date}","Gullak Deposit","${(e.note||'').replace(/"/g,'""')}",${e.amount}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mera-gullak-savings.csv';
+  a.click();
+  showToast('CSV Exported ⬇️');
+}
+
+function resetAllData() {
+  if (!confirm('Reset all local Mera Gullak data and logout?')) return;
+  lsRemove(STORAGE_KEY);
+  location.reload();
+}
+
+/* ==================== RENDERERS ==================== */
+function renderSquad() {
+  const sorted = [...state.squad].sort((a, b) => b.amount - a.amount);
+  const total = sorted.reduce((s, m) => s + Number(m.amount), 0);
+  document.getElementById('squadTotalDisplay').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('squadList').innerHTML = sorted.map((m, i) => `
+    <div class="list-item">
+      <div class="list-left">
+        <strong>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${m.name}</strong>
+        <small>Active Squad Saver</small>
+      </div>
+      <span class="amt-plus">₹${Number(m.amount).toLocaleString('en-IN')}</span>
+    </div>
+  `).join('');
+}
+
+function renderCalendar() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const todayNum = now.getDate();
+  const tk = todayKey();
+  const monthName = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  document.getElementById('calMonthTitle').textContent = '📅 ' + monthName;
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const heads = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+
+  let savedCount = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dk = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const labelDate = new Date(y, m, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    const rec = state.dailySurprises && state.dailySurprises[dk];
+    const amt = (rec && rec.claimed) ? rec.amount : (state.calDays && state.calDays[dk]);
+    const isToday = (dk === tk);
+    const isFuture = d > todayNum;
+
+    let cls = 'cal-day';
+    let subHtml = '';
+    if (amt) {
+      savedCount++;
+      cls += ' saved';
+      subHtml = `<span class="cal-sub">₹${amt}</span>`;
+    } else if (isToday) {
+      cls += ' today-open';
+      subHtml = `<span class="cal-sub">✨ OPEN</span>`;
+    } else if (isFuture) {
+      cls += ' locked-future';
+      subHtml = `<span class="cal-sub">🔒</span>`;
+    } else {
+      cls += ' locked-past';
+      subHtml = `<span class="cal-sub">🔒</span>`;
+    }
+
+    cells += `<div id="cal-day-${d}" class="${cls}" onclick="handleCalendarCardClick(${d}, '${dk}', '${labelDate}')"><span>${d}</span>${subHtml}</div>`;
+  }
+  document.getElementById('calDaysSavedBadge').textContent = `${savedCount} days saved`;
+  document.getElementById('calendarGrid').innerHTML = heads + cells;
+}
+
+function renderAll() {
+  const total = getTotalSaved();
+  const bachaya = getTotalBachaya();
+  const targetSafe = Math.max(1, Number(state.user.goalTarget) || 25000);
+  const pct = Math.min(100, Math.round((total / targetSafe) * 100));
+
+  document.getElementById('topUserMeta').textContent = `${state.user.name} • ${state.user.city}`;
+  document.getElementById('topStreak').textContent = `🔥 ${state.streak} Day Streak`;
+
+  document.getElementById('goalTitleDisplay').textContent = state.user.goalName;
+  document.getElementById('totalSavedDisplay').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('goalPctBadge').textContent = pct + '%';
+  document.getElementById('goalProgressBar').style.width = pct + '%';
+  document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / 365`;
+  document.getElementById('goalTargetDisplay').textContent = `Target: ₹${state.user.goalTarget.toLocaleString('en-IN')}`;
+
+  document.getElementById('entryCountLabel').textContent = `${state.entries.length} entries`;
+  document.getElementById('gullakHistoryList').innerHTML = state.entries.length
+    ? state.entries.slice(0, 8).map(e => `
+        <div class="list-item">
+          <div class="list-left"><strong>${e.note}</strong><small>${e.date}</small></div>
+          <span class="amt-plus">+₹${e.amount}</span>
+        </div>`).join('')
+    : `<p class="muted">No drops yet. Tap the Gullak above to start!</p>`;
+
+  document.getElementById('bachayaTotalDisplay').textContent = '₹' + bachaya.toLocaleString('en-IN');
+  document.getElementById('bachayaList').innerHTML = state.bachaya.length
+    ? state.bachaya.map(b => `
+        <div class="list-item">
+          <div class="list-left"><strong>🛡️ ${b.reason}</strong><small>${b.date}</small></div>
+          <span class="amt-plus">+₹${b.amount}</span>
+        </div>`).join('')
+    : `<p class="muted">Log your first impulse win to unlock ₹50 OFF in the Store!</p>`;
+
+  document.getElementById('parentTotalSaved').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('parentBachaya').textContent = '₹' + bachaya.toLocaleString('en-IN');
+  document.getElementById('parentStreak').textContent = `${state.streak} Days`;
+  document.getElementById('parentPct').textContent = pct + '%';
+  document.getElementById('parentPhone').value = state.parentPhone || '';
+
+  document.getElementById('profName').value = state.user.name;
+  document.getElementById('profCity').value = state.user.city;
+  document.getElementById('profGoalName').value = state.user.goalName;
+  document.getElementById('profGoalTarget').value = state.user.goalTarget;
+
+  try { renderSubscriptionUI(); } catch (e) { console.error('subUI', e); }
+  try { renderDailyTagStrip(); } catch (e) { console.error('tagStrip', e); }
+  try { renderScratchCard(); } catch (e) { console.error('scratch', e); }
+  try { renderSquad(); } catch (e) { console.error('squad', e); }
+  try { renderCalendar(); } catch (e) { console.error('calendar', e); }
+  try { renderStore(); } catch (e) { console.error('store', e); }
+  try { updateCartBadges(); } catch (e) { console.error('cart', e); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Safe boot: never leave the user staring at a blank screen
+try {
+  loadState();
+} catch (bootErr) {
+  console.error('Boot failed:', bootErr);
+  showAuthScreen(false);
+}
+setInterval(() => {
+  try { if (state && !state.loggedOut) enforceSubscriptionLock(); } catch (e) {}
+}, 60000);
+</script>
+</body>
+</html>
