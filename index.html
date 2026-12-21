@@ -145,6 +145,14 @@
     .entry-actions { display:flex; align-items:center; gap:5px; }
     .entry-act-btn { background:#F4EAE0; border:1px solid rgba(44,62,53,0.14); color:var(--forest); border-radius:8px; padding:4px 7px; font-size:11px; font-weight:800; cursor:pointer; }
     .entry-act-btn.del { background:#FDECEA; color:var(--danger); border-color:rgba(192,57,43,0.25); }
+    .goal-pill-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; scrollbar-width:none; }
+    .goal-pill-row::-webkit-scrollbar { display:none; }
+    .goal-pill { border:1.5px solid var(--border); background:#fff; color:var(--forest); border-radius:999px; padding:6px 11px; font-size:11px; font-weight:800; white-space:nowrap; cursor:pointer; }
+    .goal-pill.active { background:var(--forest); color:#fff; border-color:var(--forest); }
+    .insight-box { background:#FFF9EC; border:1.5px solid rgba(217,155,38,0.45); border-radius:14px; padding:12px; margin-top:10px; font-size:12px; color:#4A3206; }
+    .insight-item { padding:7px 0; border-bottom:1px dashed rgba(44,62,53,0.14); }
+    .insight-item:last-child { border-bottom:none; }
+    .amt-minus { font-weight:800; color:var(--danger); font-size:14px; white-space:nowrap; }
 
     .tag-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
     .day-tag { background: #EFE7DE; border: 1.5px solid rgba(44,62,53,0.14); border-radius: 12px; padding: 7px 2px; text-align: center; cursor: pointer; user-select: none; }
@@ -392,6 +400,13 @@
           <span id="goalDaysDisplay">Day 0 / 365</span>
           <span id="goalTargetDisplay">Target: ₹25,000</span>
         </div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.16);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <small style="opacity:0.85; font-weight:700;">🎯 Custom Goals (Any Time Period)</small>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openCustomGoalModal()">+ New Goal</button>
+          </div>
+          <div id="customGoalsStrip" class="goal-pill-row"></div>
+        </div>
       </div>
 
       <div class="card card-clay">
@@ -449,6 +464,38 @@
       <div class="card">
         <div class="section-title"><span>📜 Recent Gullak Drops</span><span class="muted" id="entryCountLabel">0 entries</span></div>
         <div id="gullakHistoryList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>💸 Kharcha Tracker &amp; Smart Cut</span>
+          <span class="badge badge-gold" id="expenseTotalBadge">₹0 spent</span>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">Track daily expenses by category, then tap <strong>Kharcha Kam Karo!</strong> to see where you can save more.</p>
+        <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:8px;">
+          <div>
+            <label for="expCategory">Category</label>
+            <select id="expCategory" style="margin-bottom:8px;">
+              <option value="Food & Delivery">🍔 Food &amp; Delivery</option>
+              <option value="Shopping">🛍️ Shopping</option>
+              <option value="Travel / Auto">🛺 Travel / Auto</option>
+              <option value="Tea & Coffee">☕ Tea &amp; Coffee</option>
+              <option value="Subscriptions">📱 Subscriptions</option>
+              <option value="Bills / Other">🧾 Bills / Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="expAmount">Amount (₹)</label>
+            <input id="expAmount" type="number" min="1" placeholder="e.g. 240" style="margin-bottom:8px;" />
+          </div>
+        </div>
+        <input id="expNote" type="text" placeholder="Optional note (e.g. Zomato dinner, cab)" style="margin-bottom:8px;" />
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn btn-forest btn-sm" style="flex:1;" onclick="addExpenseLog()">+ Log Expense</button>
+          <button type="button" class="btn btn-gold btn-sm" style="flex:1.25;" onclick="runExpenseOptimizer()">🧠 Kharcha Kam Karo!</button>
+        </div>
+        <div id="expenseInsightBox" class="insight-box" style="display:none;"></div>
+        <div id="expenseList" style="margin-top:8px;"></div>
       </div>
     </section>
 
@@ -700,6 +747,34 @@
       <button class="btn btn-primary" style="flex:1.4;" onclick="saveEditedEntry()">💾 Save Changes</button>
       <button class="btn btn-outline" style="flex:1; color:var(--danger); border-color:rgba(192,57,43,0.35);" onclick="deleteEntryFromModal()">🗑️ Delete</button>
     </div>
+  </div>
+</div>
+
+<div id="customGoalModal" class="modal-bg" onclick="if(event.target===this) closeCustomGoalModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--forest); font-size:17px;">🎯 Create Custom Saving Goal</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeCustomGoalModal()">✕</button>
+    </div>
+    <label for="cgTitle">Goal Name</label>
+    <input id="cgTitle" type="text" placeholder="e.g. Bike Downpayment, iPhone, Emergency Fund" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label for="cgTarget">Target Amount (₹)</label>
+        <input id="cgTarget" type="number" min="100" value="15000" />
+      </div>
+      <div>
+        <label for="cgDays">Time Period (Days)</label>
+        <input id="cgDays" type="number" min="1" max="3650" value="90" />
+      </div>
+    </div>
+    <div class="chip-row">
+      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=30">30 Days</button>
+      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=90">90 Days</button>
+      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=180">180 Days</button>
+      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=365">365 Days</button>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" onclick="saveCustomGoal()">💾 Save &amp; Activate Goal</button>
   </div>
 </div>
 
@@ -1033,7 +1108,7 @@ function secQLabel(c) {
 }
 function defaultState(u) {
   const origin = getOrSetTrialOrigin();
-  return { user: u, entries: [], bachaya: [], squad: [{ name: u.name + ' (You)', amount: 0 }], calDays: {}, cart: [], orders: [], streak: 0, parentPhone: '', trialStart: origin, createdAt: Date.now(), loggedOut: false, suspended: false, suspendReason: '', dailySurprises: {}, sub: { active: false, paidAt: null, expiresAt: null, code: '' } };
+  return { user: u, entries: [], expenses: [], goals: [{ id: 'goal-default', title: u.goalName || 'Dream Goal 2026', target: Number(u.goalTarget) || 25000, days: 365, createdAt: Date.now() }], activeGoalId: 'goal-default', squad: [{ name: u.name + ' (You)', amount: 0 }], calDays: {}, cart: [], orders: [], streak: 0, parentPhone: '', trialStart: origin, createdAt: Date.now(), loggedOut: false, suspended: false, suspendReason: '', dailySurprises: {}, sub: { active: false, paidAt: null, expiresAt: null, code: '' } };
 }
 function sanitizeState(s) {
   if (!s || typeof s !== 'object' || !s.user || typeof s.user !== 'object') return null;
@@ -1048,6 +1123,11 @@ function sanitizeState(s) {
   if (!s.trialStart || isNaN(Number(s.trialStart))) s.trialStart = getOrSetTrialOrigin();
   if (!s.dailySurprises || typeof s.dailySurprises !== 'object') s.dailySurprises = {};
   if (!s.sub || typeof s.sub !== 'object') s.sub = { active: false, paidAt: null, expiresAt: null, code: '' };
+  if (!Array.isArray(s.expenses)) s.expenses = [];
+  if (!Array.isArray(s.goals) || !s.goals.length) {
+    s.goals = [{ id: 'goal-default', title: s.user.goalName || 'Dream Goal 2026', target: Number(s.user.goalTarget) || 25000, days: 365, createdAt: Date.now() }];
+  }
+  if (!s.activeGoalId) s.activeGoalId = s.goals[0].id;
   if (typeof s.loggedOut !== 'boolean') s.loggedOut = false;
   return s;
 }
@@ -1671,6 +1751,111 @@ function renderCalendar() {
   }
   document.getElementById('calDaysSavedBadge').textContent = `${sc} days saved`; document.getElementById('calendarGrid').innerHTML = cells;
 }
+function getActiveGoal() {
+  if (!state) return { id: 'goal-default', title: 'Dream Goal 2026', target: 25000, days: 365 };
+  if (!Array.isArray(state.goals) || !state.goals.length) {
+    state.goals = [{ id: 'goal-default', title: state.user.goalName || 'Dream Goal 2026', target: Number(state.user.goalTarget) || 25000, days: 365, createdAt: Date.now() }];
+  }
+  return state.goals.find(g => g.id === state.activeGoalId) || state.goals[0];
+}
+function openCustomGoalModal() {
+  document.getElementById('cgTitle').value = '';
+  document.getElementById('cgTarget').value = '15000';
+  document.getElementById('cgDays').value = '90';
+  document.getElementById('customGoalModal').classList.add('open');
+}
+function closeCustomGoalModal() { document.getElementById('customGoalModal').classList.remove('open'); }
+function saveCustomGoal() {
+  const title = document.getElementById('cgTitle').value.trim();
+  const target = Math.max(100, Number(document.getElementById('cgTarget').value) || 0);
+  const days = Math.max(1, Math.min(3650, Number(document.getElementById('cgDays').value) || 30));
+  if (!title) return showToast('Enter a goal name');
+  const g = { id: 'goal-' + Date.now(), title, target, days, createdAt: Date.now() };
+  state.goals.push(g);
+  state.activeGoalId = g.id;
+  state.user.goalName = g.title;
+  state.user.goalTarget = g.target;
+  saveState(true);
+  closeCustomGoalModal();
+  renderAll();
+  showToast(`🎯 Goal "${g.title}" (${g.days} days) activated!`);
+}
+function selectGoal(goalId) {
+  const g = (state.goals || []).find(x => x.id === goalId);
+  if (!g) return;
+  state.activeGoalId = g.id;
+  state.user.goalName = g.title;
+  state.user.goalTarget = g.target;
+  saveState(true);
+  renderAll();
+}
+function renderCustomGoalsStrip() {
+  const strip = document.getElementById('customGoalsStrip');
+  if (!strip || !state) return;
+  const active = getActiveGoal();
+  strip.innerHTML = (state.goals || []).map(g =>
+    `<button type="button" class="goal-pill ${g.id === active.id ? 'active' : ''}" onclick="selectGoal('${esc(g.id)}')">${esc(g.title)} • ${Number(g.days || 365)}d</button>`
+  ).join('');
+}
+function getTotalExpenses() {
+  return (state.expenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+}
+function addExpenseLog() {
+  const category = document.getElementById('expCategory').value;
+  const amount = Number(document.getElementById('expAmount').value);
+  const note = document.getElementById('expNote').value.trim();
+  if (!amount || amount <= 0) return showToast('Enter a valid expense amount');
+  state.expenses.unshift({ id: Date.now(), category, amount, note, date: todayKey() });
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expNote').value = '';
+  saveState(false);
+  renderExpenses();
+  showToast(`💸 Logged ₹${amount} under ${category}`);
+}
+function deleteExpenseLog(id) {
+  state.expenses = (state.expenses || []).filter(x => Number(x.id) !== Number(id));
+  saveState(false);
+  renderExpenses();
+  showToast('Expense removed');
+}
+function renderExpenses() {
+  const listEl = document.getElementById('expenseList');
+  const badgeEl = document.getElementById('expenseTotalBadge');
+  if (!listEl || !state) return;
+  const totalExp = getTotalExpenses();
+  if (badgeEl) badgeEl.textContent = '₹' + totalExp.toLocaleString('en-IN') + ' spent';
+  const rows = (state.expenses || []).slice(0, 12);
+  listEl.innerHTML = rows.length
+    ? rows.map(x => `<div class="list-item"><div class="list-left"><strong>${esc(x.category)}${x.note ? ' — ' + esc(x.note) : ''}</strong><small>${esc(x.date)}</small></div><div class="entry-actions"><span class="amt-minus">−₹${Number(x.amount || 0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn del" onclick="deleteExpenseLog(${Number(x.id)})">🗑️</button></div></div>`).join('')
+    : '<p class="muted" style="font-size:12px;">No expenses logged yet.</p>';
+}
+function runExpenseOptimizer() {
+  const box = document.getElementById('expenseInsightBox');
+  if (!box || !state) return;
+  const exps = state.expenses || [];
+  const activeGoal = getActiveGoal();
+  const remaining = Math.max(0, Number(activeGoal.target || 25000) - getTotalSaved());
+  const daysLeft = Math.max(1, Number(activeGoal.days || 365));
+  const neededPerDay = Math.ceil(remaining / daysLeft);
+
+  if (!exps.length) {
+    box.style.display = 'block';
+    box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Analyzer:</strong> Log 2–3 expenses first. To hit <strong>${esc(activeGoal.title)}</strong> in <strong>${daysLeft} days</strong>, you need about <strong>₹${neededPerDay}/day</strong>.`;
+    return;
+  }
+  const byCat = {};
+  exps.forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount || 0); });
+  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const tips = sorted.slice(0, 3).map(([cat, amt]) => {
+    const cutRate = (cat === 'Food & Delivery' || cat === 'Shopping' || cat === 'Tea & Coffee') ? 0.30 : 0.15;
+    const estSave = Math.round(amt * cutRate);
+    return `<div class="insight-item">• Cut <strong>${esc(cat)}</strong> (₹${amt.toLocaleString('en-IN')}) by <strong>${Math.round(cutRate*100)}%</strong> → save ~<strong>₹${estSave.toLocaleString('en-IN')}</strong>.</div>`;
+  });
+  const totalEst = sorted.slice(0, 3).reduce((s, [cat, amt]) => s + Math.round(amt * ((cat === 'Food & Delivery' || cat === 'Shopping' || cat === 'Tea & Coffee') ? 0.30 : 0.15)), 0);
+  box.style.display = 'block';
+  box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Smart Plan:</strong> Potential savings ~<strong>₹${totalEst.toLocaleString('en-IN')}</strong> (Goal pace: <strong>₹${neededPerDay}/day</strong> for ${daysLeft}d).${tips.join('')}`;
+}
+
 function renderAll() {
   if (!state) return;
   const tot = getTotalSaved(), b = getTotalBachaya(), t = Math.max(1, Number(state.user.goalTarget) || 25000), pct = Math.min(100, Math.round((tot/t)*100));
