@@ -402,10 +402,14 @@
         </div>
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.16);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <small style="opacity:0.85; font-weight:700;">🎯 Custom Goals (Any Time Period)</small>
+            <small style="opacity:0.85; font-weight:700;">🎯 Priority Gullak (Separate from Monthly Calendar)</small>
             <button type="button" class="btn btn-gold btn-sm" onclick="openCustomGoalModal()">+ New Goal</button>
           </div>
           <div id="customGoalsStrip" class="goal-pill-row"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+            <small style="opacity:0.85; font-size:11px;">Complete 1st:</small>
+            <select id="priorityGoalSelect" onchange="setPriorityGoal(this.value)" style="margin:0; padding:6px 10px; font-size:12px; color:#241E1B; background:#fff; border-radius:10px; flex:1; max-width:290px;"></select>
+          </div>
         </div>
       </div>
 
@@ -1108,7 +1112,7 @@ function secQLabel(c) {
 }
 function defaultState(u) {
   const origin = getOrSetTrialOrigin();
-  return { user: u, entries: [], expenses: [], goals: [{ id: 'goal-default', title: u.goalName || 'Dream Goal 2026', target: Number(u.goalTarget) || 25000, days: 365, createdAt: Date.now() }], activeGoalId: 'goal-default', squad: [{ name: u.name + ' (You)', amount: 0 }], calDays: {}, cart: [], orders: [], streak: 0, parentPhone: '', trialStart: origin, createdAt: Date.now(), loggedOut: false, suspended: false, suspendReason: '', dailySurprises: {}, sub: { active: false, paidAt: null, expiresAt: null, code: '' } };
+  return { user: u, entries: [], expenses: [], goals: [{ id: 'goal-default', title: u.goalName || 'Dream Goal 2026', target: Number(u.goalTarget) || 25000, days: 365, saved: 0, createdAt: Date.now() }], activeGoalId: 'goal-default', priorityGoalId: 'goal-default', squad: [{ name: u.name + ' (You)', amount: 0 }], calDays: {}, cart: [], orders: [], streak: 0, parentPhone: '', trialStart: origin, createdAt: Date.now(), loggedOut: false, suspended: false, suspendReason: '', dailySurprises: {}, sub: { active: false, paidAt: null, expiresAt: null, code: '' } };
 }
 function sanitizeState(s) {
   if (!s || typeof s !== 'object' || !s.user || typeof s.user !== 'object') return null;
@@ -1127,7 +1131,9 @@ function sanitizeState(s) {
   if (!Array.isArray(s.goals) || !s.goals.length) {
     s.goals = [{ id: 'goal-default', title: s.user.goalName || 'Dream Goal 2026', target: Number(s.user.goalTarget) || 25000, days: 365, createdAt: Date.now() }];
   }
+  s.goals = s.goals.map(g => Object.assign({ saved: 0 }, g));
   if (!s.activeGoalId) s.activeGoalId = s.goals[0].id;
+  if (!s.priorityGoalId) s.priorityGoalId = s.activeGoalId;
   if (typeof s.loggedOut !== 'boolean') s.loggedOut = false;
   return s;
 }
@@ -1344,17 +1350,44 @@ function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(
 function formatDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
 // SCRATCH CARDS & CALENDAR
+function getPriorityGoal() {
+  if (!state || !Array.isArray(state.goals) || !state.goals.length) return getActiveGoal();
+  return state.goals.find(g => g.id === (state.priorityGoalId || state.activeGoalId)) || state.goals[0];
+}
+function setPriorityGoal(goalId) {
+  if (!state || !Array.isArray(state.goals)) return;
+  const g = state.goals.find(x => x.id === goalId);
+  if (!g) return;
+  state.priorityGoalId = g.id;
+  saveState(true);
+  renderAll();
+  showToast(`🎯 Priority set: "${g.title}" — today's surprise matches this goal!`);
+}
 function getOrCreateTodaySurprise() {
   if (!state.dailySurprises) state.dailySurprises = {};
   const tk = todayKey();
-  if (!state.dailySurprises[tk]) {
-    const pool = [20, 30, 50, 75, 100, 120, 150, 200, 250]; let h = 0;
-    const seed = tk + ':' + (state.user ? state.user.phone || state.user.name : 'gullak');
+  const pg = getPriorityGoal();
+  const goalKey = `${tk}::${pg ? pg.id : 'monthly'}`;
+  if (!state.dailySurprises[goalKey]) {
+    const days = Math.max(1, Number(pg && pg.days) || 30);
+    const target = Math.max(100, Number(pg && pg.target) || 25000);
+    const remaining = Math.max(20, target - Number(pg && pg.saved || 0));
+    const dailyPace = Math.max(20, Math.round(remaining / days));
+    const tiers = [20, 30, 50, 75, 100, 150, 200, 300, 500];
+    const scaled = tiers.filter(v => v <= Math.max(100, dailyPace * 2));
+    const pool = scaled.length ? scaled : [20, 50, 100];
+    let h = 0;
+    const seed = goalKey + ':' + (state.user ? state.user.phone || state.user.name : 'gullak');
     for (let i = 0; i < seed.length; i++) h = ((h << 5) - h) + seed.charCodeAt(i);
-    state.dailySurprises[tk] = { amount: pool[Math.abs(h) % pool.length], unlocked: false, scratched: false, claimed: false };
+    state.dailySurprises[goalKey] = {
+      amount: pool[Math.abs(h) % pool.length],
+      goalId: pg ? pg.id : 'goal-default',
+      goalTitle: pg ? pg.title : 'Monthly Gullak',
+      unlocked: false, scratched: false, claimed: false
+    };
     saveState(false);
   }
-  return state.dailySurprises[tk];
+  return state.dailySurprises[goalKey];
 }
 function setupGoldFoilCanvas(cid, bid) {
   const canvas = document.getElementById(cid), box = document.getElementById(bid); if (!canvas || !box) return;
@@ -1465,9 +1498,18 @@ function handleCalendarCardClick(dayNum, dk, lbl) {
 // DEPOSITS, BACHAYA, SQUAD, PARENTS
 function quickDrop(a) { addDeposit(a, 'Quick Cash Drop'); }
 function addDeposit(amount, note) {
-  const tk = todayKey(); state.entries.unshift({ id: Date.now(), amount: Number(amount), note, date: tk });
+  const tk = todayKey();
+  const pg = getPriorityGoal();
+  const amtNum = Number(amount);
+  const tagNote = pg ? `${note} [${pg.title}]` : note;
+  state.entries.unshift({ id: Date.now(), amount: amtNum, note: tagNote, goalId: pg ? pg.id : 'goal-default', date: tk });
+  if (pg) {
+    pg.saved = Number(pg.saved || 0) + amtNum;
+    state.user.goalName = pg.title;
+    state.user.goalTarget = pg.target;
+  }
   if (!state.calDays[tk]) state.streak = (state.streak || 0) + 1;
-  state.calDays[tk] = (state.calDays[tk] || 0) + Number(amount);
+  state.calDays[tk] = (state.calDays[tk] || 0) + amtNum;
   if (state.squad.length) state.squad[0].amount = getTotalSaved();
   saveState(true);
   if (getFirebaseUrl()) fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', { totalSaved: getTotalSaved(), streak: state.streak, lastActive: Date.now() });
@@ -1773,8 +1815,7 @@ function saveCustomGoal() {
   const g = { id: 'goal-' + Date.now(), title, target, days, createdAt: Date.now() };
   state.goals.push(g);
   state.activeGoalId = g.id;
-  state.user.goalName = g.title;
-  state.user.goalTarget = g.target;
+  state.priorityGoalId = g.id;
   saveState(true);
   closeCustomGoalModal();
   renderAll();
@@ -1791,11 +1832,20 @@ function selectGoal(goalId) {
 }
 function renderCustomGoalsStrip() {
   const strip = document.getElementById('customGoalsStrip');
-  if (!strip || !state) return;
-  const active = getActiveGoal();
-  strip.innerHTML = (state.goals || []).map(g =>
-    `<button type="button" class="goal-pill ${g.id === active.id ? 'active' : ''}" onclick="selectGoal('${esc(g.id)}')">${esc(g.title)} • ${Number(g.days || 365)}d</button>`
-  ).join('');
+  const sel = document.getElementById('priorityGoalSelect');
+  if (!state) return;
+  const pg = getPriorityGoal();
+  const goals = state.goals || [];
+  if (strip) {
+    strip.innerHTML = goals.map(g =>
+      `<button type="button" class="goal-pill ${pg && g.id === pg.id ? 'active' : ''}" onclick="setPriorityGoal('${esc(g.id)}')">${esc(g.title)} • ₹${Number(g.saved||0)}/${Number(g.target||0)} (${Number(g.days||365)}d)</button>`
+    ).join('');
+  }
+  if (sel) {
+    sel.innerHTML = goals.map(g =>
+      `<option value="${esc(g.id)}" ${pg && g.id === pg.id ? 'selected' : ''}>${esc(g.title)} — ${Number(g.days||365)} days (₹${Number(g.saved||0)}/₹${Number(g.target||0)})</option>`
+    ).join('');
+  }
 }
 function getTotalExpenses() {
   return (state.expenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
