@@ -1,10 +1,1714 @@
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#C65D3B" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mera Gullak — Daily Surprise Saving App</title>
+  <meta name="description" content="Zero-AutoPay, Zero-KYC Indian daily surprise saving app with Clay Gullak, Bachaya!, Squads, Monthly Calendar, Ghar Wale Connect, and Gullak Store." />
+  <meta name="theme-color" content="#C65D3B" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+  <style>
+    :root {
+      --terracotta: #C65D3B;
+      --terracotta-dark: #A14628;
+      --forest: #2C3E35;
+      --forest-light: #3B5247;
+      --marigold: #D99B26;
+      --cream: #F5EFE6;
+      --sand: #E8C5B0;
+      --card: #FFFFFF;
+      --text: #241E1B;
+      --muted: #6E625B;
+      --border: rgba(44, 62, 53, 0.12);
+      --success: #2E7D4F;
+      --danger: #C0392B;
+      --shadow: 0 8px 24px rgba(44, 62, 53, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Layout shell */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      padding-bottom: 84px;
+    }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 20px;
+      background: linear-gradient(165deg, #2C3E35 0%, #1E2C25 55%, #C65D3B 160%);
+      color: #fff;
+    }
+    .auth-card {
+      background: var(--cream);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(217, 155, 38, 0.2);
+      color: #F8D481;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .auth-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+    .auth-sub { font-size: 14px; opacity: 0.88; margin-bottom: 22px; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(245, 239, 230, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left h1 { font-size: 18px; font-weight: 800; color: var(--forest); display: flex; align-items: center; gap: 6px; }
+    .topbar-left p { font-size: 12px; color: var(--muted); }
+    .streak-chip {
+      background: linear-gradient(135deg, var(--terracotta), #DF7852);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(198,93,59,0.28);
+    }
+
+    /* Main content */
+    .content { padding: 16px; }
+    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & UI primitives */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-dark {
+      background: linear-gradient(145deg, var(--forest), #1E2C25);
+      color: #fff;
+      border: none;
+    }
+    .card-clay {
+      background: linear-gradient(145deg, #FFF7F0, #F7E5D6);
+      border: 1px solid rgba(198, 93, 59, 0.22);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--forest);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(198, 93, 59, 0.12);
+      color: var(--terracotta);
+    }
+    .badge-green { background: rgba(46, 125, 79, 0.13); color: var(--success); }
+    .badge-gold { background: rgba(217, 155, 38, 0.18); color: #946308; }
+
+    /* Inputs & Buttons */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--forest); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(44, 62, 53, 0.18);
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--terracotta); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--terracotta); color: #fff; box-shadow: 0 6px 16px rgba(198, 93, 59, 0.28); }
+    .btn-forest { background: var(--forest); color: #fff; }
+    .btn-gold { background: var(--marigold); color: #241E1B; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--forest); }
+    .btn-whatsapp { background: #25D366; color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+
+    /* Stats grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: #fff;
+      border-radius: 15px;
+      padding: 13px;
+      border: 1px solid var(--border);
+    }
+    .stat-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-box strong { font-size: 20px; font-weight: 800; color: var(--forest); }
+
+    /* Progress bar */
+    .progress-wrap { background: rgba(255,255,255,0.2); height: 10px; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--marigold), #F7D47A); border-radius: 999px; transition: width 0.4s ease; }
+
+    /* Interactive Clay Gullak Stage */
+    .gullak-stage {
+      text-align: center;
+      padding: 12px 0 6px;
+      position: relative;
+    }
+    .gullak-svg {
+      width: 190px;
+      height: 190px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      filter: drop-shadow(0 12px 16px rgba(130, 52, 24, 0.22));
+    }
+    .gullak-svg.bounce { animation: gullakBounce 0.48s ease; }
+    @keyframes gullakBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.08, 0.92); }
+      60% { transform: scale(0.96, 1.05); }
+      100% { transform: scale(1); }
+    }
+    .coin-drop {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      transform: translateX(-50%);
+      background: var(--marigold);
+      color: #241E1B;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .coin-drop.animate { animation: dropCoin 0.75s ease forwards; }
+    @keyframes dropCoin {
+      0% { opacity: 1; top: 0px; transform: translateX(-50%) scale(1.1); }
+      75% { opacity: 1; top: 68px; transform: translateX(-50%) scale(0.9); }
+      100% { opacity: 0; top: 90px; transform: translateX(-50%) scale(0.5); }
+    }
+
+    .surprise-box {
+      background: #FFF9EE;
+      border: 2px dashed var(--marigold);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0 12px;
+    }
+    .surprise-amount { font-size: 32px; font-weight: 900; color: var(--terracotta); margin: 4px 0; }
+
+    /* Chip presets */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: #F4EAE0;
+      color: var(--forest);
+      border: 1px solid rgba(198,93,59,0.22);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:active { background: var(--terracotta); color: #fff; }
+
+    /* List items */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-left strong { display: block; font-size: 14px; color: var(--forest); }
+    .list-left small { font-size: 12px; color: var(--muted); }
+    .amt-plus { font-weight: 800; color: var(--success); font-size: 14px; white-space: nowrap; }
+
+    /* Monthly Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .cal-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: #F4EFE9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--forest);
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .cal-day.saved { background: var(--success); color: #fff; }
+    .cal-day.today { border-color: var(--terracotta); }
+    .cal-day small { font-size: 9px; font-weight: 600; opacity: 0.9; }
+
+    /* Store Marketplace */
+    .store-banner {
+      background: linear-gradient(135deg, #2C3E35, #3F574A);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .owner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .switch {
+      position: relative; display: inline-block; width: 42px; height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; margin: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: rgba(255,255,255,0.3); border-radius: 999px; transition: 0.25s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.25s;
+    }
+    .switch input:checked + .slider { background: var(--marigold); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    .product-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .product-card {
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .mockup-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #E8C5B0;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .mockup-wrap canvas, .mockup-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mockup-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(44, 62, 53, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .mockup-zoom {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(255,255,255,0.92);
+      color: var(--forest);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+    .product-body { padding: 14px; }
+    .product-title { font-size: 16px; font-weight: 800; color: var(--forest); margin-bottom: 4px; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
+    .price-now { font-size: 20px; font-weight: 900; color: var(--terracotta); }
+    .price-mrp { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+    .profit-box {
+      background: #F0FAF4;
+      border: 1px solid rgba(46, 125, 79, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0 10px;
+      font-size: 12px;
+      color: #1E5A37;
+      display: none;
+    }
+    .profit-box.show { display: block; }
+    .product-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 40;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 10px;
+      position: relative;
+    }
+    .nav-btn span.ico { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active { color: var(--terracotta); background: rgba(198,93,59,0.08); }
+    .cart-dot {
+      position: absolute;
+      top: 1px;
+      right: 8px;
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+    .cart-dot.show { display: flex; }
+
+    /* Modals / Lightbox */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.78);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--cream);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--forest);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authScreen" class="auth-screen">
+  <div style="max-width:420px; margin:0 auto; width:100%;">
+    <div class="brand-pill">🏺 ZERO-KYC • ZERO-AUTOPAY • MADE FOR INDIA</div>
+    <div class="auth-title">Mera Gullak</div>
+    <div class="auth-sub">Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.</div>
+
+    <div class="auth-card">
+      <div class="section-title">Start Your Gullak</div>
+      <label for="authName">Your Name</label>
+      <input id="authName" type="text" placeholder="e.g. Rahul Sharma" />
+
+      <label for="authCity">City</label>
+      <input id="authCity" type="text" placeholder="e.g. Surat, Gujarat" />
+
+      <label for="authGoalName">Saving Goal</label>
+      <input id="authGoalName" type="text" placeholder="e.g. New Phone / Goa Trip / Emergency Fund" value="Dream Goal 2026" />
+
+      <label for="authGoalTarget">Target Amount (₹)</label>
+      <input id="authGoalTarget" type="number" value="25000" min="500" />
+
+      <button class="btn btn-primary btn-block" onclick="createAccount()">🏺 Open My Gullak</button>
+      <div style="text-align:center; margin:12px 0; font-size:12px; color:var(--muted);">— OR —</div>
+      <button class="btn btn-forest btn-block" onclick="loginDemo()">⚡ Try Demo Account (Rahul Sharma — Surat)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SHELL ==================== -->
+<div id="appShell" class="app-shell" style="display:none;">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>🏺 Mera Gullak</h1>
+      <p id="topUserMeta">Rahul Sharma • Surat</p>
+    </div>
+    <div class="streak-chip" id="topStreak">🔥 0 Day Streak</div>
+  </header>
+
+  <main class="content">
+    <!-- TAB 1: GULLAK -->
+    <section id="tab-gullak" class="tab-panel active">
+      <div class="card card-dark">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <small style="opacity:0.8; font-size:12px;" id="goalTitleDisplay">Dream Goal 2026</small>
+            <div style="font-size:32px; font-weight:900; margin-top:2px;" id="totalSavedDisplay">₹0</div>
+          </div>
+          <span class="badge badge-gold" id="goalPctBadge">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="goalProgressBar" style="width:0%;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.85;">
+          <span id="goalDaysDisplay">Day 0 / 365</span>
+          <span id="goalTargetDisplay">Target: ₹25,000</span>
+        </div>
+      </div>
+
+      <div class="card card-clay">
+        <div class="section-title">
+          <span>✨ Aaj Ka Surprise Gullak</span>
+          <span class="badge">Zero AutoPay</span>
+        </div>
+        <div class="gullak-stage">
+          <div class="coin-drop" id="coinDropBadge">+₹50 🪙</div>
+          <svg id="gullakSvg" class="gullak-svg" viewBox="0 0 220 220" onclick="revealSurprise()" aria-label="Interactive Clay Gullak">
+            <defs>
+              <radialGradient id="clayPot" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#E88862"/>
+                <stop offset="55%" stop-color="#C65D3B"/>
+                <stop offset="100%" stop-color="#8A371D"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="110" cy="196" rx="58" ry="11" fill="rgba(44,26,17,0.18)"/>
+            <path d="M72 68 C34 80, 26 128, 42 164 C54 188, 76 196, 110 196 C144 196, 166 188, 178 164 C194 128, 186 80, 148 68 Z" fill="url(#clayPot)"/>
+            <path d="M52 104 Q110 122 168 104" fill="none" stroke="#F5EFE6" stroke-width="3"/>
+            <path d="M48 114 Q110 132 172 114" fill="none" stroke="#F5CB69" stroke-width="2.5" stroke-dasharray="5 6"/>
+            <ellipse cx="110" cy="68" rx="42" ry="11" fill="#A64627"/>
+            <ellipse cx="110" cy="65" rx="38" ry="8" fill="#D9724B"/>
+            <rect x="86" y="61" width="48" height="7" rx="3.5" fill="#2E1108"/>
+            <circle cx="110" cy="148" r="22" fill="#F5EFE6" stroke="#D99B26" stroke-width="2.5"/>
+            <text x="110" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#2C3E35">₹</text>
+          </svg>
+          <p class="muted" style="margin-top:4px;">Tap the Gullak to reveal today's surprise amount!</p>
+        </div>
+
+        <div class="surprise-box">
+          <div style="font-size:12px; font-weight:700; color:var(--forest);">TODAY'S SURPRISE DROP</div>
+          <div class="surprise-amount" id="surpriseAmtDisplay">₹ ??</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-gold" style="flex:1;" onclick="revealSurprise()">🎲 Reveal</button>
+            <button class="btn btn-primary" style="flex:1.4;" onclick="saveSurprise()">🪙 Drop in Gullak</button>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <button class="chip" onclick="quickDrop(20)">+₹20</button>
+          <button class="chip" onclick="quickDrop(50)">+₹50</button>
+          <button class="chip" onclick="quickDrop(100)">+₹100</button>
+          <button class="chip" onclick="quickDrop(200)">+₹200</button>
+          <button class="chip" onclick="quickDrop(500)">+₹500</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>📜 Recent Gullak Drops</span><span class="muted" id="entryCountLabel">0 entries</span></div>
+        <div id="gullakHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BACHAYA! -->
+    <section id="tab-bachaya" class="tab-panel">
+      <div class="card card-dark">
+        <small style="opacity:0.8;">IMPULSE SPEND RESCUED</small>
+        <div style="font-size:32px; font-weight:900; margin:4px 0;" id="bachayaTotalDisplay">₹0</div>
+        <p style="font-size:13px; opacity:0.88;">Every time you skip an impulse Zomato/Myntra/Chai order, log it here &amp; move it to your Gullak!</p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🛡️ Log a "Bachaya!" Win</div>
+        <div class="chip-row">
+          <button class="chip" onclick="fillBachaya('Skipped Zomato Late Night', 350)">🍕 Zomato ₹350</button>
+          <button class="chip" onclick="fillBachaya('Skipped Fancy Coffee', 220)">☕ Coffee ₹220</button>
+          <button class="chip" onclick="fillBachaya('Skipped Impulse Myntra Sale', 899)">👕 Shopping ₹899</button>
+          <button class="chip" onclick="fillBachaya('Walked Instead of Auto', 80)">🛺 Auto ₹80</button>
+        </div>
+        <label for="bachayaReason">What did you resist buying?</label>
+        <input id="bachayaReason" type="text" placeholder="e.g. Midnight Biryani order" />
+        <label for="bachayaAmt">Amount Saved (₹)</label>
+        <input id="bachayaAmt" type="number" placeholder="e.g. 250" min="1" />
+        <button class="btn btn-primary btn-block" onclick="addBachaya()">🎉 Bachaya! Add to Gullak</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🏆 Your Impulse Wins</div>
+        <div id="bachayaList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SQUAD -->
+    <section id="tab-squad" class="tab-panel">
+      <div class="card card-clay">
+        <div class="section-title"><span>🤝 Squad Gullak Challenge</span><span class="badge badge-green">Goa / Group Goal</span></div>
+        <p class="muted" style="margin-bottom:10px;">Save together with friends or siblings. No pooled bank account needed—everyone tracks transparently.</p>
+        <div style="display:flex; gap:8px;">
+          <input id="squadMemberName" type="text" placeholder="Friend's name" style="margin:0; flex:1.3;" />
+          <input id="squadMemberAmt" type="number" placeholder="₹ Saved" style="margin:0; flex:0.8;" />
+          <button class="btn btn-forest btn-sm" onclick="addSquadMember()">+ Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🏅 Squad Leaderboard</span><strong id="squadTotalDisplay" style="color:var(--terracotta);">₹0</strong></div>
+        <div id="squadList"></div>
+        <button class="btn btn-whatsapp btn-block" style="margin-top:12px;" onclick="shareSquadWhatsApp()">📲 Nudge Squad on WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: MONTHLY -->
+    <section id="tab-monthly" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span id="calMonthTitle">📅 Monthly Gullak Calendar</span>
+          <span class="badge badge-green" id="calDaysSavedBadge">0 days</span>
+        </div>
+        <p class="muted">Tap any date to mark/unmark a daily saving deposit. Green days build your habit chain.</p>
+        <div class="cal-grid" id="calendarGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PARENTS -->
+    <section id="tab-parents" class="tab-panel">
+      <div class="card card-dark">
+        <div class="badge badge-gold" style="margin-bottom:8px;">👨‍👩‍👦 GHAR WALE CONNECT</div>
+        <h2 style="font-size:20px; margin-bottom:4px;">Transparent Student &amp; Family Report</h2>
+        <p style="font-size:13px; opacity:0.85;">Share your real savings discipline with Mummy/Papa in 1 tap—builds trust without surveillance.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><small>Total Gullak Saved</small><strong id="parentTotalSaved">₹0</strong></div>
+        <div class="stat-box"><small>Impulse Rescued</small><strong id="parentBachaya">₹0</strong></div>
+        <div class="stat-box"><small>Current Streak</small><strong id="parentStreak">0 Days</strong></div>
+        <div class="stat-box"><small>Goal Progress</small><strong id="parentPct">0%</strong></div>
+      </div>
+
+      <div class="card">
+        <label for="parentPhone">Parent's WhatsApp Number (optional)</label>
+        <input id="parentPhone" type="tel" placeholder="e.g. 919876543210" />
+        <button class="btn btn-whatsapp btn-block" onclick="shareParentWhatsApp()">📲 Send Weekly Report to Ghar Wale</button>
+      </div>
+    </section>
+
+    <!-- TAB 6: STORE (MARKETPLACE) -->
+    <section id="tab-store" class="tab-panel">
+      <div class="store-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="font-size:19px; font-weight:800;">🛍️ Mera Gullak Store</h2>
+            <p style="font-size:12px; opacity:0.86;">Phygital saving tools • Free shipping above ₹499</p>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="openCartModal()">🛒 Bag (<span id="bagCountBtn">0</span>)</button>
+        </div>
+
+        <div id="rewardBanner" style="margin-top:10px; background:rgba(217,155,38,0.22); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700;">
+          🔒 Unlock ₹50 OFF: Hit a 3-day streak or log 1 Bachaya! win
+        </div>
+
+        <div class="owner-bar">
+          <span>💼 <strong>Owner Profit View</strong> (Cost &amp; Margin %)</span>
+          <label class="switch">
+            <input type="checkbox" id="ownerToggle" onchange="toggleOwnerView()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="ownerSummaryCard" class="card" style="display:none; background:#F0FAF4; border-color:rgba(46,125,79,0.28);">
+        <div class="section-title" style="color:#1E5A37;">📊 100-Order / Month Profit Estimator</div>
+        <p style="font-size:13px; color:#1E5A37;">
+          Avg Margin across 9 products: <strong>~71%</strong> • Selling just 100 mixed orders/month ≈ <strong>₹22,500 – ₹34,000 net profit</strong> with zero AutoPay fees.
+        </p>
+      </div>
+
+      <div class="product-grid" id="storeProductGrid"></div>
+    </section>
+
+    <!-- TAB 7: PROFILE -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <div class="section-title">👤 Profile &amp; Goal Settings</div>
+        <label for="profName">Name</label>
+        <input id="profName" type="text" />
+        <label for="profCity">City</label>
+        <input id="profCity" type="text" />
+        <label for="profGoalName">Goal Title</label>
+        <input id="profGoalName" type="text" />
+        <label for="profGoalTarget">Goal Target (₹)</label>
+        <input id="profGoalTarget" type="number" />
+        <button class="btn btn-primary btn-block" onclick="saveProfile()">💾 Save Changes</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📦 Data &amp; Privacy</div>
+        <p class="muted" style="margin-bottom:12px;">All your data stays 100% offline on your device. Export anytime.</p>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button class="btn btn-forest btn-block" onclick="exportCSV()">⬇️ Export Savings CSV</button>
+          <a href="./privacy.html" class="btn btn-outline btn-block" style="text-decoration:none;">🔒 View Privacy Policy</a>
+          <button class="btn btn-outline btn-block" style="color:var(--danger); border-color:rgba(192,57,43,0.3);" onclick="resetAllData()">🗑️ Reset &amp; Logout</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="gullak" onclick="switchTab('gullak')"><span class="ico">🏺</span>Gullak</button>
+    <button class="nav-btn" data-tab="bachaya" onclick="switchTab('bachaya')"><span class="ico">🛡️</span>Bachaya</button>
+    <button class="nav-btn" data-tab="squad" onclick="switchTab('squad')"><span class="ico">🤝</span>Squad</button>
+    <button class="nav-btn" data-tab="monthly" onclick="switchTab('monthly')"><span class="ico">📅</span>Monthly</button>
+    <button class="nav-btn" data-tab="parents" onclick="switchTab('parents')"><span class="ico">👨‍👩‍👦</span>Parents</button>
+    <button class="nav-btn" data-tab="store" onclick="switchTab('store')"><span class="ico">🛍️</span>Store<span class="cart-dot" id="navCartDot">0</span></button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- LIGHTBOX MODAL -->
+<div id="lightboxModal" class="modal-bg" onclick="if(event.target===this) closeLightbox()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="lbTitle" style="color:var(--forest); font-size:16px;">Product Preview</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeLightbox()">✕</button>
+    </div>
+    <div id="lbMediaWrap" style="width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:#E8C5B0; margin-bottom:12px;"></div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;" id="lbFlipRow" style="display:none;">
+      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="flipLightboxSide('front')">Front View</button>
+      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="flipLightboxSide('back')">Back View</button>
+    </div>
+    <p id="lbDesc" class="muted" style="margin-bottom:12px;"></p>
+    <button class="btn btn-primary btn-block" id="lbAddBtn">Add to Bag</button>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div id="cartModal" class="modal-bg" onclick="if(event.target===this) closeCartModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong style="color:var(--forest); font-size:18px;">🛒 Your Gullak Bag</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeCartModal()">✕</button>
+    </div>
+    <div id="cartItemsWrap"></div>
+    <div id="cartSummaryWrap" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:14px;"></div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+      <button class="btn btn-whatsapp btn-block" onclick="checkoutWhatsApp()">📲 Order via WhatsApp</button>
+      <button class="btn btn-primary btn-block" onclick="checkoutDemo()">✅ Place Instant Demo Order</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Saved!</div>
+
 <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
+const STORAGE_KEY = 'mera_gullak_v2_state';
+const PHOTO_KEY = 'mera_gullak_v2_photos';
+
+const PRODUCTS = [
+  {
+    id: 'kalawa-tag',
+    name: 'Kalawa / Moli Smart-QR Coin Tag',
+    price: 79, mrp: 149, cost: 12,
+    tag: 'NEW • REUSABLE',
+    desc: '350 GSM waterproof matte-laminated circular QR coin tag tied with sacred red-gold Kalawa thread & brass bead. Move it to your next gullak anytime.',
+    hasBack: true,
+    type: 'kalawa'
+  },
+  {
+    id: 'card-skins',
+    name: 'Anti-Impulse Card Skins (Pack of 3)',
+    price: 149, mrp: 299, cost: 25,
+    tag: 'VIRAL BESTSELLER',
+    desc: '3 matte waterproof vinyl debit/credit card skins with EMV chip cutout: "Mummy Dekh Rahi Hai 👀", "Soch Lo Ek Baar", and "Paisa Ped Par Nahi Ugta".',
+    hasBack: false,
+    type: 'cards'
+  },
+  {
+    id: 'smart-gullak',
+    name: 'Smart-QR Terracotta Gullak',
+    price: 299, mrp: 499, cost: 88,
+    tag: 'FLAGSHIP',
+    desc: 'Handcrafted Indian earthen clay gullak with marigold folk trim + Kalawa Smart-QR Coin Tag to log daily savings in 1 second.',
+    hasBack: false,
+    type: 'gullak'
+  },
+  {
+    id: 'wooden-box',
+    name: '₹1 Lakh Wooden Cash Challenge Box',
+    price: 499, mrp: 799, cost: 165,
+    tag: 'GIFT PICK',
+    desc: 'Laser-engraved Sheesham-finish wooden saving box with tick-off ₹50 to ₹500 grid & dry-erase marker.',
+    hasBack: false,
+    type: 'wood'
+  },
+  {
+    id: 'scratch-poster',
+    name: '365-Day Scratch-Off Saving Poster',
+    price: 249, mrp: 399, cost: 55,
+    tag: 'HOSTEL FAVORITE',
+    desc: 'A3 matte gold-foil scratch-off wall tracker. Scratch one terracotta coin every day you drop cash.',
+    hasBack: false,
+    type: 'poster'
+  },
+  {
+    id: 'cash-binder',
+    name: 'Desi Cash-Stuffing Budget Binder',
+    price: 599, mrp: 999, cost: 210,
+    tag: 'PRO SAVER',
+    desc: 'A6 vegan leather binder with 8 waterproof zipper cash envelopes (Rent, Chai, Travel, Emergency, Gullak).',
+    hasBack: false,
+    type: 'binder'
+  },
+  {
+    id: 'chai-mug',
+    name: '"Ghar Ki Chai > ₹300 Coffee" Mug',
+    price: 299, mrp: 449, cost: 95,
+    tag: 'BACHAYA! MERCH',
+    desc: 'Matte terracotta ceramic kulhad-style mug that reminds you every morning how much you save by skipping café coffee.',
+    hasBack: false,
+    type: 'mug'
+  },
+  {
+    id: 'hostel-kit',
+    name: 'New City / Hostel Starter Kit',
+    price: 899, mrp: 1399, cost: 280,
+    tag: 'PARENTS LOVE THIS',
+    desc: 'Smart-QR Terracotta Gullak + Pack of 3 Anti-Impulse Card Skins + 365-Day Poster + Kalawa Coin Tag in a gift box.',
+    hasBack: false,
+    type: 'kit'
+  },
+  {
+    id: 'squad-pack',
+    name: 'Squad Challenge Pack (4 Gullaks + 4 Tags)',
+    price: 999, mrp: 1599, cost: 340,
+    tag: 'GOA TRIP PACK',
+    desc: '4 handcrafted terracotta gullaks + 4 Kalawa Smart-QR tags for roommates, college squads, or siblings.',
+    hasBack: false,
+    type: 'squad'
   }
+];
+
+let state = null;
+let currentSurprise = null;
+let customPhotos = JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}');
+let activeLightboxProduct = null;
+let activeLightboxSide = 'front';
+
+function defaultState(name, city, goalName, goalTarget) {
+  return {
+    user: { name, city, goalName, goalTarget: Number(goalTarget) || 25000 },
+    entries: [],
+    bachaya: [],
+    squad: [{ name: name + ' (You)', amount: 0 }],
+    calDays: {},
+    cart: [],
+    orders: [],
+    streak: 0,
+    parentPhone: ''
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+      showApp();
+      return;
+    }
+  } catch (e) {}
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('appShell').style.display = 'none';
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function createAccount() {
+  const name = document.getElementById('authName').value.trim() || 'Saver';
+  const city = document.getElementById('authCity').value.trim() || 'India';
+  const goalName = document.getElementById('authGoalName').value.trim() || 'My Gullak Goal';
+  const goalTarget = Number(document.getElementById('authGoalTarget').value) || 25000;
+  state = defaultState(name, city, goalName, goalTarget);
+  saveState();
+  showApp();
+  showToast('Welcome to Mera Gullak! 🏺');
+}
+
+function loginDemo() {
+  const today = new Date();
+  const y = today.getFullYear(), m = today.getMonth();
+  const key = (d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  state = {
+    user: { name: 'Rahul Sharma', city: 'Surat, Gujarat', goalName: 'New Phone + Goa Trip', goalTarget: 25000 },
+    entries: [
+      { id: 1, amount: 150, note: 'Surprise Gullak Drop', date: key(Math.max(1, today.getDate()-2)) },
+      { id: 2, amount: 200, note: 'Surprise Gullak Drop', date: key(Math.max(1, today.getDate()-1)) },
+      { id: 3, amount: 350, note: 'Bachaya: Skipped Zomato Late Night', date: key(today.getDate()) }
+    ],
+    bachaya: [
+      { id: 101, reason: 'Skipped Zomato Late Night', amount: 350, date: key(today.getDate()) },
+      { id: 102, reason: 'Ghar Ki Chai instead of Café', amount: 220, date: key(Math.max(1, today.getDate()-1)) }
+    ],
+    squad: [
+      { name: 'Rahul Sharma (You)', amount: 700 },
+      { name: 'Priya Patel', amount: 1250 },
+      { name: 'Aarav Mehta', amount: 900 }
+    ],
+    calDays: {
+      [key(Math.max(1, today.getDate()-2))]: 150,
+      [key(Math.max(1, today.getDate()-1))]: 200,
+      [key(today.getDate())]: 350
+    },
+    cart: [],
+    orders: [],
+    streak: 3,
+    parentPhone: ''
+  };
+  saveState();
+  showApp();
+  showToast('Demo Account Loaded — ₹50 Store Discount Unlocked! 🎉');
+}
+
+function showApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  renderAll();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getTotalSaved() {
+  return state.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+}
+function getTotalBachaya() {
+  return state.bachaya.reduce((s, b) => s + Number(b.amount || 0), 0);
+}
+function hasDiscountUnlocked() {
+  return state.streak >= 3 || state.bachaya.length >= 1;
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* ==================== GULLAK LOGIC ==================== */
+function revealSurprise() {
+  const pool = [20, 30, 50, 75, 100, 120, 150, 200, 250];
+  currentSurprise = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('surpriseAmtDisplay').textContent = '₹' + currentSurprise;
+  const svg = document.getElementById('gullakSvg');
+  svg.classList.remove('bounce');
+  void svg.offsetWidth;
+  svg.classList.add('bounce');
+}
+
+function saveSurprise() {
+  if (!currentSurprise) revealSurprise();
+  addDeposit(currentSurprise, 'Aaj Ka Surprise Drop');
+  currentSurprise = null;
+  document.getElementById('surpriseAmtDisplay').textContent = '₹ ??';
+}
+
+function quickDrop(amt) {
+  addDeposit(amt, 'Quick Cash Drop');
+}
+
+function addDeposit(amount, note) {
+  const tk = todayKey();
+  state.entries.unshift({ id: Date.now(), amount: Number(amount), note, date: tk });
+  if (!state.calDays[tk]) {
+    state.streak = (state.streak || 0) + 1;
+  }
+  state.calDays[tk] = (state.calDays[tk] || 0) + Number(amount);
+  // sync user in squad
+  if (state.squad.length > 0) state.squad[0].amount = getTotalSaved();
+  saveState();
+
+  const coin = document.getElementById('coinDropBadge');
+  coin.textContent = `+₹${amount} 🪙`;
+  coin.classList.remove('animate');
+  void coin.offsetWidth;
+  coin.classList.add('animate');
+
+  const svg = document.getElementById('gullakSvg');
+  svg.classList.remove('bounce');
+  void svg.offsetWidth;
+  svg.classList.add('bounce');
+
+  renderAll();
+  showToast(`+₹${amount} dropped into Mera Gullak! 🏺`);
+}
+
+/* ==================== BACHAYA! ==================== */
+function fillBachaya(reason, amt) {
+  document.getElementById('bachayaReason').value = reason;
+  document.getElementById('bachayaAmt').value = amt;
+}
+
+function addBachaya() {
+  const reason = document.getElementById('bachayaReason').value.trim();
+  const amt = Number(document.getElementById('bachayaAmt').value);
+  if (!reason || !amt || amt <= 0) {
+    showToast('Enter what you skipped & the ₹ amount');
+    return;
+  }
+  state.bachaya.unshift({ id: Date.now(), reason, amount: amt, date: todayKey() });
+  document.getElementById('bachayaReason').value = '';
+  document.getElementById('bachayaAmt').value = '';
+  addDeposit(amt, 'Bachaya: ' + reason);
+}
+
+/* ==================== SQUAD ==================== */
+function addSquadMember() {
+  const name = document.getElementById('squadMemberName').value.trim();
+  const amt = Number(document.getElementById('squadMemberAmt').value) || 0;
+  if (!name) return showToast('Enter friend name');
+  state.squad.push({ name, amount: amt });
+  document.getElementById('squadMemberName').value = '';
+  document.getElementById('squadMemberAmt').value = '';
+  saveState();
+  renderSquad();
+  showToast(`${name} added to Squad!`);
+}
+
+function shareSquadWhatsApp() {
+  const total = state.squad.reduce((s, m) => s + Number(m.amount), 0);
+  const lines = state.squad.map((m, i) => `${i+1}. ${m.name}: ₹${m.amount}`).join('%0A');
+  const msg = `🏺 *Mera Gullak Squad Update*%0A${lines}%0A%0ATotal Squad Gullak: *₹${total}*%0ADrop today's surprise amount & save your streak! 🔥`;
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+}
+
+/* ==================== MONTHLY CALENDAR ==================== */
+function toggleCalDay(dateKey) {
+  if (state.calDays[dateKey]) {
+    delete state.calDays[dateKey];
+    showToast(`Cleared ${dateKey}`);
+  } else {
+    state.calDays[dateKey] = 100;
+    showToast(`Marked ₹100 saved on ${dateKey}`);
+  }
+  saveState();
+  renderCalendar();
+}
+
+/* ==================== PARENTS ==================== */
+function shareParentWhatsApp() {
+  const phone = (document.getElementById('parentPhone').value || '').replace(/\D/g, '');
+  state.parentPhone = phone;
+  saveState();
+  const total = getTotalSaved();
+  const bachaya = getTotalBachaya();
+  const pct = Math.min(100, Math.round((total / state.user.goalTarget) * 100));
+  const msg = `🙏 Namaste! *Mera Gullak Weekly Update* from ${state.user.name} (${state.user.city})%0A%0A🏺 Total Saved: *₹${total}* (${pct}% of ₹${state.user.goalTarget})%0A🛡️ Impulse Spend Rescued (Bachaya!): *₹${bachaya}*%0A🔥 Active Saving Streak: *${state.streak} days*%0A%0ASent via Mera Gullak App`;
+  const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  window.open(url, '_blank');
+}
+
+/* ==================== STUDIO CANVAS MOCKUP RENDERER ==================== */
+function drawStudioMockup(canvas, product, side = 'front') {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = 600;
+  const H = canvas.height = 600;
+
+  // Warm clay studio backdrop with directional sunlight
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#F3DFCF');
+  bg.addColorStop(0.55, '#E8C5B0');
+  bg.addColorStop(1, '#D3A68A');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft studio sunlight beam
+  const sun = ctx.createRadialGradient(140, 120, 30, 180, 180, 440);
+  sun.addColorStop(0, 'rgba(255,250,240,0.55)');
+  sun.addColorStop(1, 'rgba(255,250,240,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ground shadow
+  ctx.save();
+  ctx.fillStyle = 'rgba(65, 34, 18, 0.22)';
+  ctx.filter = 'blur(18px)';
+  ctx.beginPath();
+  ctx.ellipse(315, 485, 175, 34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (product.type === 'kalawa') {
+    // Red-gold Kalawa braided cord
+    ctx.strokeStyle = '#B82924';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(300, 40);
+    ctx.lineTo(300, 148);
+    ctx.stroke();
+    ctx.strokeStyle = '#E5B23A';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(300, 40);
+    ctx.lineTo(300, 148);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Brass bead
+    const bead = ctx.createRadialGradient(294, 130, 3, 300, 136, 18);
+    bead.addColorStop(0, '#FFF1B5');
+    bead.addColorStop(0.5, '#D99B26');
+    bead.addColorStop(1, '#7A5007');
+    ctx.fillStyle = bead;
+    ctx.beginPath();
+    ctx.arc(300, 136, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Circular 350gsm Matte Tag
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,20,10,0.28)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#F7F1E7';
+    ctx.beginPath();
+    ctx.arc(300, 322, 168, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Gold floral border rings
+    ctx.strokeStyle = '#D99B26';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(300, 322, 152, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath();
+    ctx.arc(300, 322, 141, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Punch hole
+    ctx.fillStyle = '#D3A68A';
+    ctx.beginPath();
+    ctx.arc(300, 174, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (side === 'front') {
+      ctx.fillStyle = '#2C3E35';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MERA GULLAK', 300, 234);
+
+      // High-contrast QR block
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(228, 250, 144, 144);
+      ctx.fillStyle = '#1B221E';
+      const cells = 9, cs = 14, ox = 237, oy = 259;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const isFinder = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+          if (isFinder || ((r * 7 + c * 13) % 3 === 0)) {
+            ctx.fillRect(ox + c * cs, oy + r * cs, cs - 2, cs - 2);
+          }
+        }
+      }
+      ctx.fillStyle = '#2C3E35';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('SCAN TO SAVE', 300, 434);
+    } else {
+      ctx.fillStyle = '#C65D3B';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏺', 300, 232);
+      ctx.fillStyle = '#2C3E35';
+      ctx.font = 'bold 23px sans-serif';
+      ctx.fillText('1. SCAN DAILY', 300, 290);
+      ctx.fillText('2. DROP CASH', 300, 330);
+      ctx.fillText('3. HIT YOUR GOAL', 300, 370);
+      ctx.fillStyle = '#C65D3B';
+      ctx.font = 'bold 22px Georgia, serif';
+      ctx.fillText('SHUBH BACHAT', 300, 428);
+    }
+    return;
+  }
+
+  if (product.type === 'cards') {
+    const cards = [
+      { y: 120, rot: -0.09, bg: '#C65D3B', fg: '#FFF6EB', title: 'MUMMY DEKH', sub: 'RAHI HAI! 👀' },
+      { y: 245, rot: 0.04, bg: '#2C3E35', fg: '#F5CB69', title: 'SOCH LO', sub: 'EK BAAR! 🤔' },
+      { y: 365, rot: -0.04, bg: '#F7F1E7', fg: '#C65D3B', title: 'PAISA PED PAR', sub: 'NAHI UGTA! 🌳' }
+    ];
+    cards.forEach(c => {
+      ctx.save();
+      ctx.translate(300, c.y + 60);
+      ctx.rotate(c.rot);
+      ctx.shadowColor = 'rgba(30,15,8,0.28)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = c.bg;
+      roundRect(ctx, -175, -80, 350, 195, 18);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      // Gold EMV Chip cutout
+      ctx.fillStyle = '#E5BE67';
+      roundRect(ctx, -140, -18, 44, 34, 6);
+      ctx.fill();
+      ctx.fillStyle = c.fg;
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('MERA GULLAK', -80, -34);
+      ctx.font = '900 26px sans-serif';
+      ctx.fillText(c.title, -80, 2);
+      ctx.fillText(c.sub, -80, 34);
+      ctx.restore();
+    });
+    return;
+  }
+
+  // Default / Terracotta Gullak & other studio products
+  ctx.save();
+  const potGrad = ctx.createRadialGradient(255, 250, 30, 300, 315, 195);
+  if (product.type === 'wood') {
+    potGrad.addColorStop(0, '#B87A4B'); potGrad.addColorStop(1, '#6E4221');
+    ctx.fillStyle = potGrad;
+    roundRect(ctx, 130, 140, 340, 320, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#F5EFE6'; ctx.lineWidth = 3;
+    ctx.strokeRect(160, 170, 280, 260);
+    ctx.fillStyle = '#FFF7EB'; ctx.textAlign = 'center';
+    ctx.font = '900 28px sans-serif'; ctx.fillText('₹1,00,000 CHALLENGE', 300, 225);
+    ctx.font = 'bold 18px monospace'; ctx.fillText('₹50 • ₹100 • ₹200 • ₹500', 300, 285);
+    ctx.fillText('MERA GULLAK WOOD BOX', 300, 345);
+  } else if (product.type === 'poster') {
+    ctx.fillStyle = '#2C3E35';
+    roundRect(ctx, 155, 95, 290, 405, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#D99B26'; ctx.lineWidth = 4;
+    ctx.strokeRect(172, 112, 256, 371);
+    ctx.fillStyle = '#F5CB69'; ctx.textAlign = 'center';
+    ctx.font = '900 24px sans-serif'; ctx.fillText('365-DAY GULLAK', 300, 165);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      ctx.fillStyle = (r + c) % 3 === 0 ? '#C65D3B' : '#E2B449';
+      ctx.beginPath(); ctx.arc(205 + c * 38, 215 + r * 38, 12, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (product.type === 'binder') {
+    ctx.fillStyle = '#5E3422';
+    roundRect(ctx, 165, 110, 270, 370, 20);
+    ctx.fill();
+    ctx.fillStyle = '#D99B26';
+    roundRect(ctx, 395, 260, 56, 66, 10);
+    ctx.fill();
+    ctx.fillStyle = '#F5EFE6'; ctx.textAlign = 'center';
+    ctx.font = '900 24px Georgia, serif'; ctx.fillText('DESI CASH', 295, 275);
+    ctx.fillText('BINDER', 295, 310);
+  } else if (product.type === 'mug') {
+    ctx.strokeStyle = '#C65D3B'; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(415, 300, 58, -1.2, 1.2); ctx.stroke();
+    potGrad.addColorStop(0, '#E3805B'); potGrad.addColorStop(1, '#A64627');
+    ctx.fillStyle = potGrad;
+    roundRect(ctx, 175, 165, 235, 275, 28);
+    ctx.fill();
+    ctx.fillStyle = '#FFF6EB'; ctx.textAlign = 'center';
+    ctx.font = '900 25px sans-serif'; ctx.fillText('GHAR KI CHAI', 292, 285);
+    ctx.fillStyle = '#F5CB69'; ctx.font = '900 22px sans-serif'; ctx.fillText('> ₹300 COFFEE', 292, 322);
+  } else {
+    // Flagship Smart-QR Terracotta Gullak (also used for Kit & Squad with badge)
+    potGrad.addColorStop(0, '#E88862');
+    potGrad.addColorStop(0.55, '#C65D3B');
+    potGrad.addColorStop(1, '#85331A');
+    ctx.fillStyle = potGrad;
+    ctx.beginPath();
+    ctx.moveTo(222, 175);
+    ctx.bezierCurveTo(125, 205, 115, 345, 160, 420);
+    ctx.bezierCurveTo(190, 468, 235, 480, 300, 480);
+    ctx.bezierCurveTo(365, 480, 410, 468, 440, 420);
+    ctx.bezierCurveTo(485, 345, 475, 205, 378, 175);
+    ctx.closePath();
+    ctx.fill();
+
+    // Neck & coin slot
+    ctx.fillStyle = '#A64627';
+    ctx.beginPath(); ctx.ellipse(300, 174, 86, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D9724B';
+    ctx.beginPath(); ctx.ellipse(300, 168, 76, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2B1007';
+    roundRect(ctx, 250, 161, 100, 12, 6); ctx.fill();
+
+    // Folk shoulder pattern
+    ctx.strokeStyle = '#F5EFE6'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(168, 240); ctx.quadraticCurveTo(300, 278, 432, 240); ctx.stroke();
+    ctx.strokeStyle = '#F5CB69'; ctx.lineWidth = 3; ctx.setLineDash([7, 8]);
+    ctx.beginPath(); ctx.moveTo(160, 258); ctx.quadraticCurveTo(300, 296, 440, 258); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Attached Smart-QR Badge
+    ctx.fillStyle = '#F7F1E7';
+    roundRect(ctx, 238, 295, 124, 138, 14); ctx.fill();
+    ctx.fillStyle = '#2C3E35'; ctx.textAlign = 'center';
+    ctx.font = 'bold 16px Georgia, serif'; ctx.fillText('Mera Gullak', 300, 322);
+    ctx.fillStyle = '#1B221E';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      if ((r + c * 3) % 2 === 0 || (r < 2 && c < 2)) {
+        ctx.fillRect(262 + c * 13, 334 + r * 13, 10, 10);
+      }
+    }
+    if (product.type === 'kit' || product.type === 'squad') {
+      ctx.fillStyle = '#2C3E35';
+      roundRect(ctx, 180, 495, 240, 42, 21); ctx.fill();
+      ctx.fillStyle = '#F5CB69'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(product.type === 'kit' ? '4-IN-1 HOSTEL GIFT BOX' : 'PACK OF 4 SQUAD GULLAKS', 300, 522);
+    }
+  }
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ==================== STORE & CART ==================== */
+function renderStore() {
+  const grid = document.getElementById('storeProductGrid');
+  const showOwner = document.getElementById('ownerToggle').checked;
+  document.getElementById('ownerSummaryCard').style.display = showOwner ? 'block' : 'none';
+
+  const unlocked = hasDiscountUnlocked();
+  document.getElementById('rewardBanner').innerHTML = unlocked
+    ? '🎉 <strong>₹50 OFF Unlocked!</strong> Applied automatically in your Bag.'
+    : '🔒 Unlock <strong>₹50 OFF</strong>: Hit a 3-day streak or log 1 Bachaya! win';
+
+  grid.innerHTML = PRODUCTS.map(p => {
+    const profit = p.price - p.cost;
+    const margin = Math.round((profit / p.price) * 100);
+    const hasCustom = !!customPhotos[p.id];
+    return `
+      <div class="product-card">
+        <div class="mockup-wrap" onclick="openLightbox('${p.id}')">
+          ${hasCustom
+            ? `<img src="${customPhotos[p.id]}" alt="${p.name}" />`
+            : `<canvas id="canvas-${p.id}"></canvas>`}
+          <span class="mockup-tag">${p.tag}</span>
+          <button class="mockup-zoom" type="button">🔍 Preview</button>
+        </div>
+        <div class="product-body">
+          <div class="product-title">${p.name}</div>
+          <p class="muted">${p.desc}</p>
+          <div class="price-row">
+            <span class="price-now">₹${p.price}</span>
+            <span class="price-mrp">₹${p.mrp}</span>
+            <span class="badge badge-green">${Math.round((1 - p.price/p.mrp)*100)}% OFF</span>
+          </div>
+          <div class="profit-box ${showOwner ? 'show' : ''}">
+            💼 Cost: <strong>₹${p.cost}</strong> • Net Profit: <strong>₹${profit}/unit</strong> • Margin: <strong>${margin}%</strong>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-primary" style="flex:1.4;" onclick="addToCart('${p.id}')">🛒 Add to Bag</button>
+            <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+              📷 Upload Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadProductPhoto(event, '${p.id}')" />
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  PRODUCTS.forEach(p => {
+    if (!customPhotos[p.id]) {
+      const c = document.getElementById('canvas-' + p.id);
+      if (c) drawStudioMockup(c, p, 'front');
+    }
+  });
+}
+
+function toggleOwnerView() { renderStore(); }
+
+function uploadProductPhoto(e, productId) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    customPhotos[productId] = reader.result;
+    try { localStorage.setItem(PHOTO_KEY, JSON.stringify(customPhotos)); } catch (err) {}
+    renderStore();
+    showToast('Mockup photo updated! 📷');
+  };
+  reader.readAsDataURL(file);
+}
+
+function openLightbox(productId) {
+  const p = PRODUCTS.find(x => x.id === productId);
+  if (!p) return;
+  activeLightboxProduct = p;
+  activeLightboxSide = 'front';
+  document.getElementById('lbTitle').textContent = p.name;
+  document.getElementById('lbDesc').textContent = p.desc;
+  document.getElementById('lbFlipRow').style.display = p.hasBack && !customPhotos[p.id] ? 'flex' : 'none';
+  document.getElementById('lbAddBtn').onclick = () => { addToCart(p.id); closeLightbox(); };
+  renderLightboxMedia();
+  document.getElementById('lightboxModal').classList.add('open');
+}
+
+function renderLightboxMedia() {
+  const wrap = document.getElementById('lbMediaWrap');
+  const p = activeLightboxProduct;
+  if (customPhotos[p.id]) {
+    wrap.innerHTML = `<img src="${customPhotos[p.id]}" style="width:100%; height:100%; object-fit:cover;" />`;
+  } else {
+    wrap.innerHTML = `<canvas id="lbCanvas" style="width:100%; height:100%; display:block;"></canvas>`;
+    drawStudioMockup(document.getElementById('lbCanvas'), p, activeLightboxSide);
+  }
+}
+
+function flipLightboxSide(side) {
+  activeLightboxSide = side;
+  renderLightboxMedia();
+}
+function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
+
+function addToCart(productId) {
+  const existing = state.cart.find(c => c.id === productId);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ id: productId, qty: 1 });
+  saveState();
+  updateCartBadges();
+  showToast('Added to Bag 🛒');
+}
+
+function updateCartBadges() {
+  const count = state.cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('bagCountBtn').textContent = count;
+  const dot = document.getElementById('navCartDot');
+  dot.textContent = count;
+  dot.classList.toggle('show', count > 0);
+}
+
+function openCartModal() {
+  renderCart();
+  document.getElementById('cartModal').classList.add('open');
+}
+function closeCartModal() { document.getElementById('cartModal').classList.remove('open'); }
+
+function changeCartQty(id, delta) {
+  const item = state.cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) state.cart = state.cart.filter(c => c.id !== id);
+  saveState();
+  updateCartBadges();
+  renderCart();
+}
+
+function getCartTotals() {
+  const subtotal = state.cart.reduce((s, c) => {
+    const p = PRODUCTS.find(x => x.id === c.id);
+    return s + (p ? p.price * c.qty : 0);
+  }, 0);
+  const discount = (subtotal > 0 && hasDiscountUnlocked()) ? Math.min(50, subtotal) : 0;
+  const shipping = (subtotal > 0 && subtotal < 499) ? 49 : 0;
+  return { subtotal, discount, shipping, total: subtotal - discount + shipping };
+}
+
+function renderCart() {
+  const wrap = document.getElementById('cartItemsWrap');
+  const sum = document.getElementById('cartSummaryWrap');
+  if (!state.cart.length) {
+    wrap.innerHTML = `<p class="muted" style="text-align:center; padding:18px 0;">Your bag is empty. Add a Gullak or Card Skins!</p>`;
+    sum.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = state.cart.map(c => {
+    const p = PRODUCTS.find(x => x.id === c.id);
+    return `
+      <div class="list-item">
+        <div class="list-left">
+          <strong>${p.name}</strong>
+          <small>₹${p.price} × ${c.qty} = ₹${p.price * c.qty}</small>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="changeCartQty('${c.id}', -1)">−</button>
+          <strong>${c.qty}</strong>
+          <button class="btn btn-outline btn-sm" onclick="changeCartQty('${c.id}', 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const t = getCartTotals();
+  sum.innerHTML = `
+    <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Subtotal</span><strong>₹${t.subtotal}</strong></div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--success);"><span>Streak / Bachaya! Reward</span><strong>−₹${t.discount}</strong></div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Delivery</span><strong>${t.shipping === 0 ? 'FREE' : '₹' + t.shipping}</strong></div>
+    <div style="display:flex; justify-content:space-between; font-size:17px; color:var(--forest);"><strong>Total Payable</strong><strong>₹${t.total}</strong></div>
+  `;
+}
+
+function checkoutWhatsApp() {
+  if (!state.cart.length) return showToast('Bag is empty');
+  const t = getCartTotals();
+  const itemsText = state.cart.map(c => {
+    const p = PRODUCTS.find(x => x.id === c.id);
+    return `• ${p.name} (x${c.qty}) — ₹${p.price * c.qty}`;
+  }).join('%0A');
+  const msg = `🛍️ *New Mera Gullak Store Order*%0AName: ${state.user.name}%0ACity: ${state.user.city}%0A%0A${itemsText}%0A%0ADiscount: −₹${t.discount}%0ADelivery: ${t.shipping === 0 ? 'FREE' : '₹'+t.shipping}%0A*Total: ₹${t.total}*`;
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+}
+
+function checkoutDemo() {
+  if (!state.cart.length) return showToast('Bag is empty');
+  const t = getCartTotals();
+  state.orders.unshift({ id: 'MG' + Date.now().toString().slice(-5), total: t.total, date: todayKey(), items: state.cart.length });
+  state.cart = [];
+  saveState();
+  updateCartBadges();
+  closeCartModal();
+  showToast('Demo Order Placed! 🎉');
+}
+
+/* ==================== PROFILE & CSV ==================== */
+function saveProfile() {
+  state.user.name = document.getElementById('profName').value.trim() || state.user.name;
+  state.user.city = document.getElementById('profCity').value.trim() || state.user.city;
+  state.user.goalName = document.getElementById('profGoalName').value.trim() || state.user.goalName;
+  state.user.goalTarget = Number(document.getElementById('profGoalTarget').value) || state.user.goalTarget;
+  if (state.squad.length > 0) state.squad[0].name = state.user.name + ' (You)';
+  saveState();
+  renderAll();
+  showToast('Profile Updated ✅');
+}
+
+function exportCSV() {
+  let csv = 'Date,Type,Note,Amount (INR)\n';
+  state.entries.forEach(e => {
+    csv += `"${e.date}","Gullak Deposit","${(e.note||'').replace(/"/g,'""')}",${e.amount}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mera-gullak-savings.csv';
+  a.click();
+  showToast('CSV Exported ⬇️');
+}
+
+function resetAllData() {
+  if (!confirm('Reset all local Mera Gullak data and logout?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+/* ==================== RENDERERS ==================== */
+function renderSquad() {
+  const sorted = [...state.squad].sort((a, b) => b.amount - a.amount);
+  const total = sorted.reduce((s, m) => s + Number(m.amount), 0);
+  document.getElementById('squadTotalDisplay').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('squadList').innerHTML = sorted.map((m, i) => `
+    <div class="list-item">
+      <div class="list-left">
+        <strong>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${m.name}</strong>
+        <small>Active Squad Saver</small>
+      </div>
+      <span class="amt-plus">₹${Number(m.amount).toLocaleString('en-IN')}</span>
+    </div>
+  `).join('');
+}
+
+function renderCalendar() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const monthName = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  document.getElementById('calMonthTitle').textContent = '📅 ' + monthName;
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const heads = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+  let savedCount = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dk = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const amt = state.calDays[dk];
+    if (amt) savedCount++;
+    const isToday = d === now.getDate();
+    cells += `<div class="cal-day ${amt ? 'saved' : ''} ${isToday ? 'today' : ''}" onclick="toggleCalDay('${dk}')">${d}${amt ? `<small>₹${amt}</small>` : ''}</div>`;
+  }
+  document.getElementById('calDaysSavedBadge').textContent = `${savedCount} days saved`;
+  document.getElementById('calendarGrid').innerHTML = heads + cells;
+}
+
+function renderAll() {
+  const total = getTotalSaved();
+  const bachaya = getTotalBachaya();
+  const pct = Math.min(100, Math.round((total / state.user.goalTarget) * 100));
+
+  document.getElementById('topUserMeta').textContent = `${state.user.name} • ${state.user.city}`;
+  document.getElementById('topStreak').textContent = `🔥 ${state.streak} Day Streak`;
+
+  document.getElementById('goalTitleDisplay').textContent = state.user.goalName;
+  document.getElementById('totalSavedDisplay').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('goalPctBadge').textContent = pct + '%';
+  document.getElementById('goalProgressBar').style.width = pct + '%';
+  document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / 365`;
+  document.getElementById('goalTargetDisplay').textContent = `Target: ₹${state.user.goalTarget.toLocaleString('en-IN')}`;
+
+  document.getElementById('entryCountLabel').textContent = `${state.entries.length} entries`;
+  document.getElementById('gullakHistoryList').innerHTML = state.entries.length
+    ? state.entries.slice(0, 8).map(e => `
+        <div class="list-item">
+          <div class="list-left"><strong>${e.note}</strong><small>${e.date}</small></div>
+          <span class="amt-plus">+₹${e.amount}</span>
+        </div>`).join('')
+    : `<p class="muted">No drops yet. Tap the Gullak above to start!</p>`;
+
+  document.getElementById('bachayaTotalDisplay').textContent = '₹' + bachaya.toLocaleString('en-IN');
+  document.getElementById('bachayaList').innerHTML = state.bachaya.length
+    ? state.bachaya.map(b => `
+        <div class="list-item">
+          <div class="list-left"><strong>🛡️ ${b.reason}</strong><small>${b.date}</small></div>
+          <span class="amt-plus">+₹${b.amount}</span>
+        </div>`).join('')
+    : `<p class="muted">Log your first impulse win to unlock ₹50 OFF in the Store!</p>`;
+
+  document.getElementById('parentTotalSaved').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('parentBachaya').textContent = '₹' + bachaya.toLocaleString('en-IN');
+  document.getElementById('parentStreak').textContent = `${state.streak} Days`;
+  document.getElementById('parentPct').textContent = pct + '%';
+  document.getElementById('parentPhone').value = state.parentPhone || '';
+
+  document.getElementById('profName').value = state.user.name;
+  document.getElementById('profCity').value = state.user.city;
+  document.getElementById('profGoalName').value = state.user.goalName;
+  document.getElementById('profGoalTarget').value = state.user.goalTarget;
+
+  renderSquad();
+  renderCalendar();
+  renderStore();
+  updateCartBadges();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+loadState();
 </script>
+</body>
+</html>
