@@ -466,7 +466,24 @@
       </div>
 
       <div class="card">
-        <div class="section-title"><span>📜 Recent Gullak Drops</span><span class="muted" id="entryCountLabel">0 entries</span></div>
+        <div class="section-title">
+          <span>🏺 Created Gullaks (Edit / Delete)</span>
+          <button type="button" class="btn btn-gold btn-sm" onclick="openCustomGoalModal()">+ New</button>
+        </div>
+        <div id="createdGoalsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📜 Gullak History</span>
+          <span class="muted" id="entryCountLabel">0 entries</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+          <select id="historyGoalFilter" onchange="renderHistory()" style="margin:0; flex:1; padding:7px 10px; font-size:12px;">
+            <option value="all">All Gullaks</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="btnToggleAllHistory" onclick="toggleFullHistory()">Show All</button>
+        </div>
         <div id="gullakHistoryList"></div>
       </div>
 
@@ -757,9 +774,10 @@
 <div id="customGoalModal" class="modal-bg" onclick="if(event.target===this) closeCustomGoalModal()">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:var(--forest); font-size:17px;">🎯 Create Custom Saving Goal</strong>
+      <strong id="cgModalTitle" style="color:var(--forest); font-size:17px;">🎯 Create Custom Saving Goal</strong>
       <button class="btn btn-outline btn-sm" onclick="closeCustomGoalModal()">✕</button>
     </div>
+    <input id="cgId" type="hidden" value="" />
     <label for="cgTitle">Goal Name</label>
     <input id="cgTitle" type="text" placeholder="e.g. Bike Downpayment, iPhone, Emergency Fund" />
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -1800,7 +1818,28 @@ function getActiveGoal() {
   }
   return state.goals.find(g => g.id === state.activeGoalId) || state.goals[0];
 }
-function openCustomGoalModal() {
+let showAllHistory = false;
+function toggleFullHistory() {
+  showAllHistory = !showAllHistory;
+  renderHistory();
+}
+function openCustomGoalModal(goalId = null) {
+  const idEl = document.getElementById('cgId');
+  const titleHdr = document.getElementById('cgModalTitle');
+  if (goalId && state && Array.isArray(state.goals)) {
+    const g = state.goals.find(x => x.id === goalId);
+    if (g) {
+      idEl.value = g.id;
+      titleHdr.textContent = '✏️ Modify Gullak Goal';
+      document.getElementById('cgTitle').value = g.title || '';
+      document.getElementById('cgTarget').value = Number(g.target || 15000);
+      document.getElementById('cgDays').value = Number(g.days || 90);
+      document.getElementById('customGoalModal').classList.add('open');
+      return;
+    }
+  }
+  idEl.value = '';
+  titleHdr.textContent = '🎯 Create Custom Saving Goal';
   document.getElementById('cgTitle').value = '';
   document.getElementById('cgTarget').value = '15000';
   document.getElementById('cgDays').value = '90';
@@ -1808,11 +1847,40 @@ function openCustomGoalModal() {
 }
 function closeCustomGoalModal() { document.getElementById('customGoalModal').classList.remove('open'); }
 function saveCustomGoal() {
+  const editId = document.getElementById('cgId').value.trim();
   const title = document.getElementById('cgTitle').value.trim();
   const target = Math.max(100, Number(document.getElementById('cgTarget').value) || 0);
   const days = Math.max(1, Math.min(3650, Number(document.getElementById('cgDays').value) || 30));
   if (!title) return showToast('Enter a goal name');
-  const g = { id: 'goal-' + Date.now(), title, target, days, createdAt: Date.now() };
+  if (!Array.isArray(state.goals)) state.goals = [];
+
+  if (editId) {
+    const g = state.goals.find(x => x.id === editId);
+    if (!g) return showToast('Goal not found');
+    const oldTitle = g.title;
+    g.title = title;
+    g.target = target;
+    g.days = days;
+    // Update matching entry labels if renamed
+    if (oldTitle && oldTitle !== title) {
+      (state.entries || []).forEach(e => {
+        if (e.goalId === g.id && typeof e.note === 'string') {
+          e.note = e.note.replace(`[${oldTitle}]`, `[${title}]`);
+        }
+      });
+    }
+    if (state.priorityGoalId === g.id) {
+      state.user.goalName = g.title;
+      state.user.goalTarget = g.target;
+    }
+    saveState(true);
+    closeCustomGoalModal();
+    renderAll();
+    showToast(`✏️ Updated "${g.title}" (${g.days} days)`);
+    return;
+  }
+
+  const g = { id: 'goal-' + Date.now(), title, target, days, saved: 0, createdAt: Date.now() };
   state.goals.push(g);
   state.activeGoalId = g.id;
   state.priorityGoalId = g.id;
@@ -1820,6 +1888,78 @@ function saveCustomGoal() {
   closeCustomGoalModal();
   renderAll();
   showToast(`🎯 Goal "${g.title}" (${g.days} days) activated!`);
+}
+function deleteCreatedGoal(goalId) {
+  if (!state || !Array.isArray(state.goals)) return;
+  if (state.goals.length <= 1) return showToast('At least 1 Gullak goal must remain.');
+  const idxG = state.goals.findIndex(x => x.id === goalId);
+  if (idxG === -1) return showToast('Goal not found');
+  const g = state.goals[idxG];
+  if (!confirm(`Delete "${g.title}" gullak? Existing transaction history will stay safe under "All Gullaks".`)) return;
+  state.goals.splice(idxG, 1);
+  if (state.priorityGoalId === goalId) state.priorityGoalId = state.goals[0].id;
+  if (state.activeGoalId === goalId) state.activeGoalId = state.goals[0].id;
+  const fallback = getPriorityGoal();
+  if (fallback) {
+    state.user.goalName = fallback.title;
+    state.user.goalTarget = fallback.target;
+  }
+  saveState(true);
+  renderAll();
+  showToast(`🗑️ Deleted "${g.title}"`);
+}
+function renderCreatedGoalsList() {
+  const el = document.getElementById('createdGoalsList');
+  if (!el || !state) return;
+  const goals = state.goals || [];
+  const pg = getPriorityGoal();
+  el.innerHTML = goals.length ? goals.map(g => {
+    const saved = Number(g.saved || 0);
+    const target = Math.max(1, Number(g.target || 0));
+    const pct = Math.min(100, Math.round((saved / target) * 100));
+    const isPri = pg && g.id === pg.id;
+    return `<div class="list-item">
+      <div class="list-left">
+        <strong>${esc(g.title)} ${isPri ? '<span class="badge badge-gold">1st</span>' : ''}</strong>
+        <small>₹${saved.toLocaleString('en-IN')} / ₹${target.toLocaleString('en-IN')} (${pct}%) • ${Number(g.days || 365)} days</small>
+      </div>
+      <div class="entry-actions">
+        <button type="button" class="entry-act-btn" onclick="openCustomGoalModal('${esc(g.id)}')" title="Modify">✏️</button>
+        <button type="button" class="entry-act-btn del" onclick="deleteCreatedGoal('${esc(g.id)}')" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join('') : '<p class="muted">No gullaks yet. Tap + New to create one.</p>';
+}
+function renderHistory() {
+  const listEl = document.getElementById('gullakHistoryList');
+  const countEl = document.getElementById('entryCountLabel');
+  const filterEl = document.getElementById('historyGoalFilter');
+  const toggleBtn = document.getElementById('btnToggleAllHistory');
+  if (!listEl || !state) return;
+
+  const prevVal = filterEl ? filterEl.value : 'all';
+  if (filterEl) {
+    const goals = state.goals || [];
+    filterEl.innerHTML = `<option value="all">All Gullaks</option>` + goals.map(g =>
+      `<option value="${esc(g.id)}">${esc(g.title)}</option>`
+    ).join('');
+    filterEl.value = (prevVal === 'all' || goals.some(g => g.id === prevVal)) ? prevVal : 'all';
+  }
+  const activeFilter = filterEl ? filterEl.value : 'all';
+  const allEntries = state.entries || [];
+  const filtered = activeFilter === 'all'
+    ? allEntries
+    : allEntries.filter(e => e.goalId === activeFilter);
+
+  if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+  if (toggleBtn) {
+    toggleBtn.style.display = filtered.length > 8 ? 'inline-flex' : 'none';
+    toggleBtn.textContent = showAllHistory ? 'Show Recent' : `Show All (${filtered.length})`;
+  }
+  const visible = showAllHistory ? filtered : filtered.slice(0, 8);
+  listEl.innerHTML = visible.length
+    ? visible.map(e => `<div class="list-item"><div class="list-left"><strong>${esc(e.note)}</strong><small>${esc(e.date)}</small></div><div class="entry-actions"><span class="amt-plus">+₹${Number(e.amount||0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn" onclick="openEditEntryModal(${Number(e.id)})" title="Edit">✏️</button><button type="button" class="entry-act-btn del" onclick="deleteGullakEntry(${Number(e.id)})" title="Remove">🗑️</button></div></div>`).join('')
+    : '<p class="muted">No drops yet for this Gullak.</p>';
 }
 function selectGoal(goalId) {
   const g = (state.goals || []).find(x => x.id === goalId);
@@ -1931,8 +2071,8 @@ function renderAll() {
   document.getElementById('goalPctBadge').textContent = pct + '%'; document.getElementById('goalProgressBar').style.width = pct + '%';
   document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / ${gDays}`;
   document.getElementById('goalTargetDisplay').textContent = `Target: ₹${t.toLocaleString('en-IN')}`;
-  document.getElementById('entryCountLabel').textContent = `${state.entries.length} entries`;
-  document.getElementById('gullakHistoryList').innerHTML = state.entries.length ? state.entries.slice(0,25).map(e => `<div class="list-item"><div class="list-left"><strong>${esc(e.note)}</strong><small>${esc(e.date)}</small></div><div class="entry-actions"><span class="amt-plus">+₹${Number(e.amount||0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn" onclick="openEditEntryModal(${Number(e.id)})" title="Edit">✏️</button><button type="button" class="entry-act-btn del" onclick="deleteGullakEntry(${Number(e.id)})" title="Remove">🗑️</button></div></div>`).join('') : '<p class="muted">No drops yet. Unlock today\'s tag above to start!</p>';
+  try { renderCreatedGoalsList(); } catch (e) {}
+  try { renderHistory(); } catch (e) {}
   document.getElementById('bachayaTotalDisplay').textContent = '₹' + b.toLocaleString('en-IN');
   document.getElementById('bachayaList').innerHTML = state.bachaya.length ? state.bachaya.map(x => `<div class="list-item"><div class="list-left"><strong>🛡️ ${esc(x.reason)}</strong><small>${esc(x.date)}</small></div><span class="amt-plus">+₹${x.amount}</span></div>`).join('') : '<p class="muted">Log your first impulse win to unlock ₹50 OFF in the Store!</p>';
   document.getElementById('parentTotalSaved').textContent = '₹' + tot.toLocaleString('en-IN');
