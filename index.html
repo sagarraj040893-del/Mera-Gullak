@@ -277,6 +277,38 @@
     .budget-stat { background:#FBF8F3; border:1px solid var(--border); border-radius:12px; padding:9px 11px; }
     .budget-stat small { display:block; font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase; }
     .budget-stat strong { font-size:15px; color:var(--forest); font-weight:900; }
+
+    /* Tactile & Joyful Micro-Transitions */
+    .card { transition: transform 0.18s ease, box-shadow 0.22s ease; }
+    .tab-panel.active { animation: panelSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes panelSlide { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-bg.open .modal-box { animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .gullak-svg.glow-25 { filter: drop-shadow(0 10px 18px rgba(217,155,38,0.34)); }
+    .gullak-svg.glow-50 { filter: drop-shadow(0 12px 22px rgba(217,155,38,0.52)); }
+    .gullak-svg.glow-75 { filter: drop-shadow(0 14px 26px rgba(46,125,79,0.55)); }
+    .gullak-svg.glow-100 { filter: drop-shadow(0 16px 32px rgba(247,212,122,0.85)); }
+    .shield-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(247,212,122,0.18); color:#FDE7A2; border:1px solid rgba(247,212,122,0.38); }
+    .flex-preview {
+      background: linear-gradient(155deg, #1E2E26 0%, #2C3E35 58%, #A64627 150%);
+      color:#fff; border-radius:20px; padding:22px 18px; text-align:center;
+      border:2px solid rgba(247,212,122,0.45); margin:10px 0 12px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.22);
+    }
+    .flex-pct { font-size:48px; font-weight:900; color:#F7D47A; line-height:1.05; margin:6px 0; }
+    .flex-bar { height:10px; border-radius:999px; background:rgba(255,255,255,0.18); overflow:hidden; margin:12px 0; }
+    .flex-bar-fill { height:100%; background:linear-gradient(90deg, #D99B26, #F7D47A); border-radius:999px; transition:width 0.45s ease; }
+    .confetti-piece {
+      position:fixed; top:-12px; width:9px; height:9px; border-radius:2px; z-index:13000;
+      pointer-events:none; animation: confettiFall 1.85s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(96vh) rotate(720deg); opacity: 0; }
+    }
+    .milestone-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .ms-badge { font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.72); }
+    .ms-badge.done { background:#F7D47A; color:#241E1B; }
 </style>
 </head>
 <body>
@@ -452,6 +484,11 @@
             <small style="opacity:0.85; font-size:11px;">Complete 1st:</small>
             <select id="priorityGoalSelect" onchange="setPriorityGoal(this.value)" style="margin:0; padding:6px 10px; font-size:12px; color:#241E1B; background:#fff; border-radius:10px; flex:1; max-width:290px;"></select>
           </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <span class="shield-pill" id="streakShieldBadge">🛡️ Kalawa Shield: 1/1</span>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openFlexCardModal()">✨ Share Flex Card</button>
+          </div>
+          <div class="milestone-row" id="milestoneBadgesRow"></div>
         </div>
       </div>
 
@@ -682,8 +719,6 @@
         <div id="rewardBanner" style="margin-top:10px; background:rgba(217,155,38,0.22); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700;">
           🔒 Unlock ₹50 OFF: Hit a 3-day streak or log 1 Bachaya! win
         </div>
-</div>
-<p style="font-size:13px; color:#1E5A37;" id="ownerSummaryText"></p>
       </div>
       <div class="product-grid" id="storeProductGrid"></div>
     </section>
@@ -855,6 +890,32 @@
       <button type="button" class="chip" onclick="document.getElementById('cgDays').value=365">365 Days</button>
     </div>
     <button type="button" class="btn btn-primary btn-block" onclick="saveCustomGoal()">💾 Save &amp; Activate Goal</button>
+  </div>
+</div>
+
+<div id="flexCardModal" class="modal-bg" onclick="if(event.target===this) closeFlexCardModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="color:var(--forest); font-size:17px;">✨ Shareable Flex Card</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeFlexCardModal()">✕</button>
+    </div>
+    <p class="muted" style="font-size:12px;">Privacy-first: toggle off your goal name or exact ₹ amount before sharing.</p>
+    <div style="display:flex; gap:10px; margin:8px 0; font-size:12px; font-weight:700; color:var(--forest);">
+      <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
+        <input type="checkbox" id="flexShowGoal" checked onchange="renderFlexPreview()" style="width:auto; margin:0;" /> Show Goal Name
+      </label>
+      <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
+        <input type="checkbox" id="flexShowAmt" onchange="renderFlexPreview()" style="width:auto; margin:0;" /> Show ₹ Amount
+      </label>
+    </div>
+    <div class="flex-preview" id="flexPreviewBox">
+      <div style="font-size:11px; letter-spacing:0.8px; opacity:0.85; font-weight:800;">🏺 MERA GULLAK STREAK</div>
+      <div class="flex-pct" id="flexPctVal">0%</div>
+      <div style="font-size:14px; font-weight:800;" id="flexGoalLabel">Priority Goal</div>
+      <div class="flex-bar"><div class="flex-bar-fill" id="flexBarFill" style="width:0%;"></div></div>
+      <div style="font-size:12px; opacity:0.92; font-weight:700;" id="flexMetaLine">🔥 0 Day Streak • Zero AutoPay</div>
+    </div>
+    <button type="button" class="btn btn-whatsapp btn-block" onclick="shareFlexCardWhatsApp()">📲 Share on WhatsApp / Status</button>
   </div>
 </div>
 
@@ -1069,7 +1130,11 @@ function buildUserSyncRecord() {
     phone: normPhone(state.user.phone), name: state.user.name, city: state.user.city,
     goalName: state.user.goalName, goalTarget: Number(state.user.goalTarget) || 25000,
     passHash: state.user.passHash || '', secQ: state.user.secQ || 'pet', secAHash: state.user.secAHash || '',
-    totalSaved: getTotalSaved(), totalBachaya: getTotalBachaya(), streak: state.streak || 0,
+    totalSaved: getTotalSaved(), totalBachaya: getTotalBachaya(), totalExpenses: getTotalExpenses(), streak: state.streak || 0,
+    activeGoalTitle: (getPriorityGoal() || {}).title || state.user.goalName, activeGoalDays: Number((getPriorityGoal() || {}).days || 365),
+    goals: state.goals || [], priorityGoalId: state.priorityGoalId || 'goal-default',
+    expenses: (state.expenses || []).slice(0, 100),
+    monthlyIncome: Number(state.monthlyIncome || 0), fixedBills: Number(state.fixedBills || 0),
     trialStart: state.trialStart, sub: state.sub || { active: false, paidAt: null, expiresAt: null, code: '' },
     suspended: !!state.suspended, suspendReason: state.suspendReason || '',
     deviceId: getDeviceId(), createdAt: state.createdAt || state.trialStart, lastActive: Date.now()
@@ -1112,7 +1177,21 @@ async function syncWithCloud(forcePush = false) {
       const ru = await fbRequest(`users/${p}`);
       if (ru && typeof ru === 'object') mergeAdminOverrides(ru);
       if (forcePush || !ru) await fbRequest(`users/${p}`, 'PUT', buildUserSyncRecord());
-      else await fbRequest(`users/${p}`, 'PATCH', { totalSaved: getTotalSaved(), totalBachaya: getTotalBachaya(), streak: state.streak || 0, lastActive: Date.now(), deviceId: getDeviceId() });
+      else await fbRequest(`users/${p}`, 'PATCH', {
+        totalSaved: getTotalSaved(),
+        totalBachaya: getTotalBachaya(),
+        totalExpenses: getTotalExpenses(),
+        streak: state.streak || 0,
+        activeGoalTitle: (getPriorityGoal() || {}).title || state.user.goalName,
+        activeGoalDays: Number((getPriorityGoal() || {}).days || 365),
+        goals: state.goals || [],
+        priorityGoalId: state.priorityGoalId || 'goal-default',
+        expenses: (state.expenses || []).slice(0, 100),
+        monthlyIncome: Number(state.monthlyIncome || 0),
+        fixedBills: Number(state.fixedBills || 0),
+        lastActive: Date.now(),
+        deviceId: getDeviceId()
+      });
       const rt = await fbRequest('tickets');
       if (rt && typeof rt === 'object') { db.tickets = (Array.isArray(rt) ? rt : Object.values(rt)).filter(Boolean); writeHubDB(db); }
     }
@@ -1125,6 +1204,15 @@ function mergeAdminOverrides(ru) {
   if (ru.city) state.user.city = ru.city;
   if (ru.goalName) state.user.goalName = ru.goalName;
   if (ru.goalTarget) state.user.goalTarget = Number(ru.goalTarget) || state.user.goalTarget;
+  if (Array.isArray(ru.goals) && ru.goals.length && (!Array.isArray(state.goals) || state.goals.length <= 1)) {
+    state.goals = ru.goals.map(g => Object.assign({ saved: 0 }, g));
+  }
+  if (ru.priorityGoalId && !state.priorityGoalId) state.priorityGoalId = ru.priorityGoalId;
+  if (Array.isArray(ru.expenses) && ru.expenses.length && (!Array.isArray(state.expenses) || !state.expenses.length)) {
+    state.expenses = ru.expenses;
+  }
+  if (ru.monthlyIncome && !state.monthlyIncome) state.monthlyIncome = Number(ru.monthlyIncome) || 0;
+  if (ru.fixedBills && !state.fixedBills) state.fixedBills = Number(ru.fixedBills) || 0;
   if (ru.passHash && ru.passUpdatedByAdminAt && ru.passUpdatedByAdminAt > (state.user.passUpdatedAt || 0)) {
     state.user.passHash = ru.passHash; state.user.passUpdatedAt = ru.passUpdatedByAdminAt;
   }
@@ -1591,7 +1679,14 @@ function addDeposit(amount, note) {
   if (getFirebaseUrl()) fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', { totalSaved: getTotalSaved(), streak: state.streak, lastActive: Date.now() });
   const c = document.getElementById('coinDropBadge'); c.textContent = `+₹${amount} 🪙`; c.classList.remove('animate'); void c.offsetWidth; c.classList.add('animate');
   const g = document.getElementById('gullakSvg'); g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce');
-  renderAll(); showToast(`+₹${amount} dropped into Mera Gullak! 🏺`);
+  const _pgPctAfter = pg ? Math.min(100, Math.round((Number(pg.saved || 0) / Math.max(1, Number(pg.target || 25000))) * 100)) : 0;
+  renderAll();
+  if (_pgPctAfter >= 100 || state.streak === 7 || state.streak === 14 || state.streak === 30) {
+    launchConfetti();
+    showToast(`🎉 Milestone hit! +₹${amount} added to ${pg ? pg.title : 'Mera Gullak'}!`);
+  } else {
+    showToast(`+₹${amount} dropped into Mera Gullak! 🏺`);
+  }
 }
 function fillBachaya(r, a) { document.getElementById('bachayaReason').value = r; document.getElementById('bachayaAmt').value = a; }
 function addBachaya() {
@@ -1690,12 +1785,6 @@ function drawStudioMockup(canvas, product, side = 'front') {
 function renderStore() {
   const grid = document.getElementById('storeProductGrid'); if (!grid) return;
   const show = false;
-  document.getElementById('ownerSummaryCard').style.display = show ? 'block' : 'none';
-  if (show && PRODUCTS.length) {
-    const am = Math.round(PRODUCTS.reduce((s,p)=>s+((p.price-p.cost)/Math.max(1,p.price))*100,0)/PRODUCTS.length);
-    const ap = Math.round(PRODUCTS.reduce((s,p)=>s+(p.price-p.cost),0)/PRODUCTS.length);
-    document.getElementById('ownerSummaryText').innerHTML = `Avg Margin across <strong>${PRODUCTS.length} products</strong>: <strong>${am}%</strong> • Avg Profit: <strong>₹${ap}/unit</strong> (100 orders/mo ≈ <strong>₹${(ap*100).toLocaleString('en-IN')}</strong>).`;
-  }
   document.getElementById('rewardBanner').innerHTML = hasDiscountUnlocked() ? '🎉 <strong>₹50 OFF Unlocked!</strong> Applied automatically in your Bag.' : '🔒 Unlock <strong>₹50 OFF</strong>: Hit a 3-day streak or log 1 Bachaya! win';
   grid.innerHTML = PRODUCTS.map(p => {
     const profit = p.price - p.cost, margin = Math.round((profit / Math.max(1, p.price)) * 100);
@@ -1773,11 +1862,18 @@ function exportCSV() {
 // Data reset is restricted strictly to Master Admin after verification.
 function recalculateCalDaysFromEntries() {
   const rebuilt = {};
+  const goalTotals = {};
   (state.entries || []).forEach(e => {
-    if (!e || !e.date) return;
-    rebuilt[e.date] = (rebuilt[e.date] || 0) + Number(e.amount || 0);
+    if (!e) return;
+    const amt = Number(e.amount || 0);
+    if (e.date) rebuilt[e.date] = (rebuilt[e.date] || 0) + amt;
+    const gid = e.goalId || (state.goals && state.goals[0] ? state.goals[0].id : 'goal-default');
+    goalTotals[gid] = (goalTotals[gid] || 0) + amt;
   });
   state.calDays = rebuilt;
+  if (Array.isArray(state.goals)) {
+    state.goals.forEach(g => { g.saved = Number(goalTotals[g.id] || 0); });
+  }
   const uniqueDays = Object.keys(rebuilt).length;
   state.streak = Math.min(state.streak || 0, uniqueDays);
   if (state.entries.length === 0) state.streak = 0;
@@ -1790,6 +1886,9 @@ function syncEntriesMutationToCloud() {
     fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', {
       totalSaved: getTotalSaved(),
       totalBachaya: getTotalBachaya(),
+      totalExpenses: getTotalExpenses(),
+      goals: state.goals || [],
+      expenses: (state.expenses || []).slice(0, 100),
       streak: state.streak || 0,
       lastActive: Date.now()
     });
@@ -2201,6 +2300,93 @@ function runExpenseOptimizer() {
   box.style.display = 'block';
   box.innerHTML = `<div style="margin-bottom:8px;"><strong>🧠 Kharcha Kam Karo! Action Plan:</strong> You can realistically rescue ~<strong>₹${totalRescue.toLocaleString('en-IN')}</strong> (Goal pace: <strong>₹${neededPerDay}/day</strong> for ${daysLeft}d).</div>${barsHtml}${cardsHtml}`;
   renderMoneyCoach();
+}
+
+function launchConfetti() {
+  const colors = ['#F7D47A', '#C65D3B', '#2E7D4F', '#E88862', '#FFFFFF'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * 0.45) + 's';
+    p.style.width = (7 + Math.random() * 6) + 'px';
+    p.style.height = (7 + Math.random() * 6) + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2400);
+  }
+}
+function renderMilestonesAndGlow() {
+  if (!state) return;
+  const pg = getPriorityGoal();
+  const saved = pg ? Number(pg.saved || 0) : getTotalSaved();
+  const target = Math.max(1, Number((pg && pg.target) || state.user.goalTarget) || 25000);
+  const pct = Math.min(100, Math.round((saved / target) * 100));
+
+  const svg = document.getElementById('gullakSvg');
+  if (svg) {
+    svg.classList.remove('glow-25', 'glow-50', 'glow-75', 'glow-100');
+    if (pct >= 100) svg.classList.add('glow-100');
+    else if (pct >= 75) svg.classList.add('glow-75');
+    else if (pct >= 50) svg.classList.add('glow-50');
+    else if (pct >= 25) svg.classList.add('glow-25');
+  }
+
+  const shieldEl = document.getElementById('streakShieldBadge');
+  if (shieldEl) {
+    const left = (state.streakShield && state.streakShield.month === currentMonthTag()) ? Number(state.streakShield.left || 0) : 1;
+    shieldEl.textContent = left > 0 ? `🛡️ Kalawa Shield: ${left}/1` : '🛡️ Shield Used (resets next mo)';
+  }
+
+  const msEl = document.getElementById('milestoneBadgesRow');
+  if (msEl) {
+    const marks = [
+      { label: '25% Start', done: pct >= 25 },
+      { label: '50% Halfway', done: pct >= 50 },
+      { label: '75% Close', done: pct >= 75 },
+      { label: '100% Goal 🎉', done: pct >= 100 },
+      { label: '🔥 7d Streak', done: (state.streak || 0) >= 7 }
+    ];
+    msEl.innerHTML = marks.map(m => `<span class="ms-badge ${m.done ? 'done' : ''}">${m.label}</span>`).join('');
+  }
+}
+function openFlexCardModal() {
+  renderFlexPreview();
+  document.getElementById('flexCardModal').classList.add('open');
+}
+function closeFlexCardModal() {
+  document.getElementById('flexCardModal').classList.remove('open');
+}
+function renderFlexPreview() {
+  if (!state) return;
+  const pg = getPriorityGoal();
+  const saved = pg ? Number(pg.saved || 0) : getTotalSaved();
+  const target = Math.max(1, Number((pg && pg.target) || state.user.goalTarget) || 25000);
+  const pct = Math.min(100, Math.round((saved / target) * 100));
+  const showGoal = document.getElementById('flexShowGoal')?.checked !== false;
+  const showAmt = document.getElementById('flexShowAmt')?.checked === true;
+
+  document.getElementById('flexPctVal').textContent = `${pct}%`;
+  document.getElementById('flexBarFill').style.width = `${pct}%`;
+  document.getElementById('flexGoalLabel').textContent = showGoal
+    ? `${pg ? pg.title : 'Saving Goal'}${showAmt ? ` • ₹${saved.toLocaleString('en-IN')}` : ''}`
+    : (showAmt ? `₹${saved.toLocaleString('en-IN')} Saved` : 'Private Saving Goal');
+  document.getElementById('flexMetaLine').textContent = `🔥 ${state.streak || 0} Day Streak • ${Number(pg && pg.days || 365)}d Target • Zero AutoPay`;
+}
+function shareFlexCardWhatsApp() {
+  const showGoal = document.getElementById('flexShowGoal')?.checked !== false;
+  const showAmt = document.getElementById('flexShowAmt')?.checked === true;
+  const pg = getPriorityGoal();
+  const saved = pg ? Number(pg.saved || 0) : getTotalSaved();
+  const target = Math.max(1, Number((pg && pg.target) || state.user.goalTarget) || 25000);
+  const pct = Math.min(100, Math.round((saved / target) * 100));
+  const goalText = showGoal ? ` on "${pg ? pg.title : 'My Goal'}"` : '';
+  const amtText = showAmt ? ` (₹${saved.toLocaleString('en-IN')} saved)` : '';
+  const msg = `🏺 *Mera Gullak Milestone*
+✨ ${pct}% complete${goalText}${amtText}
+🔥 ${state.streak || 0} Day Streak!
+Zero AutoPay • Daily Saving Habit`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 function renderAll() {
