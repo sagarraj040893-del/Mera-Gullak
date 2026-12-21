@@ -142,6 +142,9 @@
     .list-left strong { display: block; font-size: 14px; color: var(--forest); }
     .list-left small { font-size: 12px; color: var(--muted); }
     .amt-plus { font-weight: 800; color: var(--success); font-size: 14px; white-space: nowrap; }
+    .entry-actions { display:flex; align-items:center; gap:5px; }
+    .entry-act-btn { background:#F4EAE0; border:1px solid rgba(44,62,53,0.14); color:var(--forest); border-radius:8px; padding:4px 7px; font-size:11px; font-weight:800; cursor:pointer; }
+    .entry-act-btn.del { background:#FDECEA; color:var(--danger); border-color:rgba(192,57,43,0.25); }
 
     .tag-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
     .day-tag { background: #EFE7DE; border: 1.5px solid rgba(44,62,53,0.14); border-radius: 12px; padding: 7px 2px; text-align: center; cursor: pointer; user-select: none; }
@@ -678,6 +681,24 @@
     <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
       <button class="btn btn-whatsapp btn-block" onclick="checkoutWhatsApp()">📲 Order via WhatsApp (<span class="js-helpline-num">8160303271</span>)</button>
       <button class="btn btn-primary btn-block" onclick="checkoutPlaceOrder()">✅ Place Order (Sends to Admin App)</button>
+    </div>
+  </div>
+</div>
+
+<div id="editEntryModal" class="modal-bg" onclick="if(event.target===this) closeEditEntryModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--forest); font-size:17px;">✏️ Edit Gullak Entry</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeEditEntryModal()">✕</button>
+    </div>
+    <input id="editEntryId" type="hidden" />
+    <label for="editEntryNote">Description / Note</label>
+    <input id="editEntryNote" type="text" placeholder="e.g. Quick Cash Drop" />
+    <label for="editEntryAmt">Amount (₹)</label>
+    <input id="editEntryAmt" type="number" min="1" placeholder="e.g. 100" />
+    <div style="display:flex; gap:8px; margin-top:4px;">
+      <button class="btn btn-primary" style="flex:1.4;" onclick="saveEditedEntry()">💾 Save Changes</button>
+      <button class="btn btn-outline" style="flex:1; color:var(--danger); border-color:rgba(192,57,43,0.35);" onclick="deleteEntryFromModal()">🗑️ Delete</button>
     </div>
   </div>
 </div>
@@ -1552,6 +1573,81 @@ function exportCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'mera-gullak-savings.csv'; a.click(); showToast('CSV Exported ⬇️');
 }
 // Data reset is restricted strictly to Master Admin after verification.
+function recalculateCalDaysFromEntries() {
+  const rebuilt = {};
+  (state.entries || []).forEach(e => {
+    if (!e || !e.date) return;
+    rebuilt[e.date] = (rebuilt[e.date] || 0) + Number(e.amount || 0);
+  });
+  state.calDays = rebuilt;
+  const uniqueDays = Object.keys(rebuilt).length;
+  state.streak = Math.min(state.streak || 0, uniqueDays);
+  if (state.entries.length === 0) state.streak = 0;
+}
+function syncEntriesMutationToCloud() {
+  recalculateCalDaysFromEntries();
+  if (state.squad && state.squad.length) state.squad[0].amount = getTotalSaved();
+  saveState(true);
+  if (getFirebaseUrl() && state.user && state.user.phone) {
+    fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', {
+      totalSaved: getTotalSaved(),
+      totalBachaya: getTotalBachaya(),
+      streak: state.streak || 0,
+      lastActive: Date.now()
+    });
+  }
+}
+function deleteGullakEntry(entryId) {
+  const idxEntry = (state.entries || []).findIndex(e => Number(e.id) === Number(entryId));
+  if (idxEntry === -1) return showToast('Entry not found');
+  const target = state.entries[idxEntry];
+  if (!confirm(`Remove ₹${target.amount} (${target.note || 'Gullak Drop'})?`)) return;
+  state.entries.splice(idxEntry, 1);
+  if (target.note && String(target.note).startsWith('Bachaya:')) {
+    const reason = String(target.note).replace(/^Bachaya:\s*/, '');
+    const bIdx = (state.bachaya || []).findIndex(b => b.date === target.date && Number(b.amount) === Number(target.amount) && b.reason === reason);
+    if (bIdx !== -1) state.bachaya.splice(bIdx, 1);
+  }
+  if (target.note && String(target.note).startsWith('Surprise Card (')) {
+    const m = String(target.note).match(/\(([^)]+)\)/);
+    if (m && state.dailySurprises && state.dailySurprises[m[1]]) {
+      state.dailySurprises[m[1]].claimed = false;
+      state.dailySurprises[m[1]].scratched = false;
+    }
+  }
+  syncEntriesMutationToCloud();
+  renderAll();
+  showToast('🗑️ Transaction removed & balance updated');
+}
+function openEditEntryModal(entryId) {
+  const e = (state.entries || []).find(x => Number(x.id) === Number(entryId));
+  if (!e) return showToast('Entry not found');
+  document.getElementById('editEntryId').value = String(e.id);
+  document.getElementById('editEntryNote').value = e.note || '';
+  document.getElementById('editEntryAmt').value = Number(e.amount || 0);
+  document.getElementById('editEntryModal').classList.add('open');
+}
+function closeEditEntryModal() { document.getElementById('editEntryModal').classList.remove('open'); }
+function saveEditedEntry() {
+  const id = Number(document.getElementById('editEntryId').value);
+  const note = document.getElementById('editEntryNote').value.trim() || 'Gullak Deposit';
+  const amt = Number(document.getElementById('editEntryAmt').value);
+  if (!amt || amt <= 0) return showToast('Enter a valid amount greater than ₹0');
+  const e = (state.entries || []).find(x => Number(x.id) === id);
+  if (!e) return showToast('Entry not found');
+  e.note = note;
+  e.amount = amt;
+  syncEntriesMutationToCloud();
+  closeEditEntryModal();
+  renderAll();
+  showToast('✏️ Transaction updated');
+}
+function deleteEntryFromModal() {
+  const id = Number(document.getElementById('editEntryId').value);
+  closeEditEntryModal();
+  deleteGullakEntry(id);
+}
+
 function renderSquad() {
   const s = [...state.squad].sort((a,b) => b.amount - a.amount), tot = s.reduce((a,m) => a + Number(m.amount), 0);
   document.getElementById('squadTotalDisplay').textContent = '₹' + tot.toLocaleString('en-IN');
@@ -1586,7 +1682,7 @@ function renderAll() {
   document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / 365`;
   document.getElementById('goalTargetDisplay').textContent = `Target: ₹${t.toLocaleString('en-IN')}`;
   document.getElementById('entryCountLabel').textContent = `${state.entries.length} entries`;
-  document.getElementById('gullakHistoryList').innerHTML = state.entries.length ? state.entries.slice(0,8).map(e => `<div class="list-item"><div class="list-left"><strong>${esc(e.note)}</strong><small>${esc(e.date)}</small></div><span class="amt-plus">+₹${e.amount}</span></div>`).join('') : '<p class="muted">No drops yet. Unlock today\'s tag above to start!</p>';
+  document.getElementById('gullakHistoryList').innerHTML = state.entries.length ? state.entries.slice(0,25).map(e => `<div class="list-item"><div class="list-left"><strong>${esc(e.note)}</strong><small>${esc(e.date)}</small></div><div class="entry-actions"><span class="amt-plus">+₹${Number(e.amount||0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn" onclick="openEditEntryModal(${Number(e.id)})" title="Edit">✏️</button><button type="button" class="entry-act-btn del" onclick="deleteGullakEntry(${Number(e.id)})" title="Remove">🗑️</button></div></div>`).join('') : '<p class="muted">No drops yet. Unlock today\'s tag above to start!</p>';
   document.getElementById('bachayaTotalDisplay').textContent = '₹' + b.toLocaleString('en-IN');
   document.getElementById('bachayaList').innerHTML = state.bachaya.length ? state.bachaya.map(x => `<div class="list-item"><div class="list-left"><strong>🛡️ ${esc(x.reason)}</strong><small>${esc(x.date)}</small></div><span class="amt-plus">+₹${x.amount}</span></div>`).join('') : '<p class="muted">Log your first impulse win to unlock ₹50 OFF in the Store!</p>';
   document.getElementById('parentTotalSaved').textContent = '₹' + tot.toLocaleString('en-IN');
