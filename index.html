@@ -57,7 +57,7 @@
     /* Auth Screen */
     .auth-screen {
       min-height: 100vh;
-      display: flex;
+      display: none;
       flex-direction: column;
       justify-content: center;
       padding: 28px 20px;
@@ -603,6 +603,196 @@
       margin-top: 12px;
     }
 
+  
+    /* Monthly Calendar Locked Surprise Cards */
+    .cal-day {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 12px;
+      background: #ECE5DC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--forest);
+      cursor: pointer;
+      border: 1.5px solid rgba(44, 62, 53, 0.12);
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+    .cal-day.locked-future {
+      background: linear-gradient(145deg, #EFE9E2, #E3DAD0);
+      color: #8A7F77;
+      opacity: 0.78;
+    }
+    .cal-day.locked-past {
+      background: #EAE4DE;
+      color: #9A9089;
+      opacity: 0.62;
+    }
+    .cal-day.today-open {
+      background: linear-gradient(145deg, #FFE8A8, #F3B941);
+      border: 2px solid var(--terracotta);
+      color: #2C1E05;
+      box-shadow: 0 5px 14px rgba(198, 93, 59, 0.3);
+      animation: pulseCard 1.8s infinite;
+    }
+    @keyframes pulseCard {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .cal-day.saved {
+      background: linear-gradient(145deg, #2E7D4F, #23643E);
+      color: #fff;
+      border-color: #1D5635;
+      box-shadow: 0 4px 10px rgba(46, 125, 79, 0.22);
+      animation: none;
+    }
+    .cal-day .cal-sub {
+      font-size: 9px;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1;
+    }
+    .cal-day.shake, .day-tag.shake { animation: tagShake 0.36s ease; }
+    @keyframes tagShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Daily Scratchable Surprise Tags (Gullak Tab + Modal) */
+    .tag-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .day-tag {
+      background: #EFE7DE;
+      border: 1.5px solid rgba(44, 62, 53, 0.14);
+      border-radius: 12px;
+      padding: 7px 2px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+    .day-tag .dt-day { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .day-tag .dt-num { font-size: 13px; font-weight: 900; color: var(--forest); margin: 1px 0; }
+    .day-tag .dt-st { font-size: 11px; line-height: 1.1; }
+    .day-tag.is-today {
+      background: linear-gradient(145deg, #FFF5E0, #FBE2AE);
+      border-color: var(--terracotta);
+      box-shadow: 0 4px 12px rgba(198, 93, 59, 0.22);
+      transform: translateY(-2px);
+    }
+    .day-tag.is-today .dt-day { color: var(--terracotta); }
+    .day-tag.is-claimed {
+      background: #E6F6EC;
+      border-color: var(--success);
+    }
+    .day-tag.is-claimed .dt-num { color: var(--success); }
+    .day-tag.is-locked {
+      opacity: 0.62;
+      background: #EAE4DD;
+    }
+
+    .scratch-card-box {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFFDF8, #F7E8D0);
+      border: 2px dashed var(--marigold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 12px;
+      box-shadow: inset 0 2px 10px rgba(217, 155, 38, 0.14);
+      touch-action: none;
+      user-select: none;
+    }
+    .scratch-under {
+      text-align: center;
+      padding: 12px;
+      z-index: 1;
+    }
+    .scratch-under .sc-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--forest);
+      text-transform: uppercase;
+    }
+    .scratch-under .sc-amt {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--terracotta);
+      line-height: 1.15;
+      margin: 4px 0;
+    }
+    .scratch-under .sc-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+    .scratch-canvas.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scratch-lock-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(135deg, rgba(44, 62, 53, 0.94), rgba(198, 93, 59, 0.92));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .scratch-lock-cover.unlocked {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .return-user-box {
+      background: #FFF6E8;
+      border: 1.5px solid rgba(217, 155, 38, 0.4);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .cal-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
   </style>
 </head>
 <body>
@@ -615,6 +805,11 @@
     <div class="auth-sub">Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.</div>
 
     <div class="auth-card">
+      <div id="returnUserBox" class="return-user-box">
+        <div style="font-size:12px; font-weight:800; color:var(--forest); margin-bottom:4px;">👋 Welcome back, <span id="returnUserName">Saver</span>!</div>
+        <p class="muted" style="font-size:12px; margin-bottom:8px;">Your Gullak data is saved on this device. Sign back in without losing your streak.</p>
+        <button class="btn btn-forest btn-block btn-sm" onclick="signInExisting()">🔓 Sign In to My Gullak</button>
+      </div>
       <div class="section-title">Start Your Gullak</div>
       <label for="authName">Your Name</label>
       <input id="authName" type="text" placeholder="e.g. Rahul Sharma" />
@@ -673,7 +868,7 @@
         </div>
         <div class="gullak-stage">
           <div class="coin-drop" id="coinDropBadge">+₹50 🪙</div>
-          <svg id="gullakSvg" class="gullak-svg" viewBox="0 0 220 220" onclick="revealSurprise()" aria-label="Interactive Clay Gullak">
+          <svg id="gullakSvg" class="gullak-svg" viewBox="0 0 220 220" onclick="unlockTodayTagByClick()" aria-label="Interactive Clay Gullak">
             <defs>
               <radialGradient id="clayPot" cx="38%" cy="35%" r="65%">
                 <stop offset="0%" stop-color="#E88862"/>
@@ -691,16 +886,31 @@
             <circle cx="110" cy="148" r="22" fill="#F5EFE6" stroke="#D99B26" stroke-width="2.5"/>
             <text x="110" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#2C3E35">₹</text>
           </svg>
-          <p class="muted" style="margin-top:4px;">Tap the Gullak to reveal today's surprise amount!</p>
+          <p class="muted" style="margin-top:4px;">Unlock today's tag below & scratch the gold foil to reveal!</p>
         </div>
 
-        <div class="surprise-box">
-          <div style="font-size:12px; font-weight:700; color:var(--forest);">TODAY'S SURPRISE DROP</div>
-          <div class="surprise-amount" id="surpriseAmtDisplay">₹ ??</div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="btn btn-gold" style="flex:1;" onclick="revealSurprise()">🎲 Reveal</button>
-            <button class="btn btn-primary" style="flex:1.4;" onclick="saveSurprise()">🪙 Drop in Gullak</button>
+        <div style="font-size:11px; font-weight:800; color:var(--forest); text-transform:uppercase; letter-spacing:0.4px; margin-top:6px;">
+          🏷️ Daily Surprise Tags <span style="color:var(--terracotta); font-weight:700;">(Today Only Unlocked)</span>
+        </div>
+        <div id="dailyTagStrip" class="tag-strip"></div>
+
+        <div class="scratch-card-box" id="scratchCardBox">
+          <div class="scratch-under">
+            <div class="sc-label" id="scratchDateLabel">TODAY'S SURPRISE TAG</div>
+            <div class="sc-amt" id="surpriseAmtDisplay">₹ ??</div>
+            <div class="sc-sub" id="scratchStatusText">Scratch gold foil or tap to reveal</div>
           </div>
+          <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+          <div id="scratchLockCover" class="scratch-lock-cover" onclick="unlockTodayTagByClick()">
+            <div style="font-size:28px; margin-bottom:4px;">🏷️✨</div>
+            <div style="font-size:15px; font-weight:900;">Tap to Unlock Today's Tag</div>
+            <div style="font-size:12px; opacity:0.9; margin-top:2px;">Only today's card opens • Next card unlocks tomorrow</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-gold" style="flex:1;" id="btnScratchReveal" onclick="unlockAndScratchAll()">✨ Tap to Scratch</button>
+          <button class="btn btn-primary" style="flex:1.4; opacity:0.55;" id="btnDropSurprise" onclick="saveSurprise()" disabled>🪙 Drop in Gullak</button>
         </div>
 
         <div class="chip-row">
@@ -770,11 +980,16 @@
     <section id="tab-monthly" class="tab-panel">
       <div class="card">
         <div class="section-title">
-          <span id="calMonthTitle">📅 Monthly Gullak Calendar</span>
+          <span id="calMonthTitle">📅 Monthly Surprise Cards</span>
           <span class="badge badge-green" id="calDaysSavedBadge">0 days</span>
         </div>
-        <p class="muted">Tap any date to mark/unmark a daily saving deposit. Green days build your habit chain.</p>
+        <p class="muted">🔒 Every date is a locked surprise scratch card. Only <strong>today's card</strong> can be opened &amp; scratched—tomorrow's card unlocks tomorrow!</p>
         <div class="cal-grid" id="calendarGrid"></div>
+        <div class="cal-legend">
+          <span>✨ Today (Open)</span>
+          <span>✅ Scratched &amp; Saved</span>
+          <span>🔒 Locked (Next Day / Closed)</span>
+        </div>
       </div>
     </section>
 
@@ -861,7 +1076,8 @@
         <div style="display:flex; flex-direction:column; gap:9px;">
           <button class="btn btn-forest btn-block" onclick="exportCSV()">⬇️ Export Savings CSV</button>
           <a href="./privacy.html" class="btn btn-outline btn-block" style="text-decoration:none;">🔒 View Privacy Policy</a>
-          <button class="btn btn-outline btn-block" style="color:var(--danger); border-color:rgba(192,57,43,0.3);" onclick="resetAllData()">🗑️ Reset &amp; Logout</button>
+          <button class="btn btn-outline btn-block" onclick="logoutAccount()">🚪 Log Out (Keep Data on Device)</button>
+          <button class="btn btn-outline btn-block" style="color:var(--danger); border-color:rgba(192,57,43,0.3);" onclick="resetAllData()">🗑️ Reset All Data</button>
         </div>
       </div>
     </section>
@@ -893,6 +1109,31 @@
     </div>
     <p id="lbDesc" class="muted" style="margin-bottom:12px;"></p>
     <button class="btn btn-primary btn-block" id="lbAddBtn">Add to Bag</button>
+  </div>
+</div>
+
+<!-- MONTHLY CALENDAR SCRATCH MODAL -->
+<div id="calScratchModal" class="modal-bg" onclick="if(event.target===this) closeCalScratchModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="calModalTitle" style="color:var(--forest); font-size:17px;">🎁 Today's Surprise Card</strong>
+      <button class="btn btn-outline btn-sm" onclick="closeCalScratchModal()">✕</button>
+    </div>
+    <p class="muted" style="margin-bottom:10px;">Swipe your finger on the gold foil below to reveal today's Gullak saving surprise!</p>
+
+    <div class="scratch-card-box" id="calScratchCardBox">
+      <div class="scratch-under">
+        <div class="sc-label" id="calScratchDateLabel">TODAY'S SURPRISE CARD</div>
+        <div class="sc-amt" id="calScratchAmtDisplay">₹ ??</div>
+        <div class="sc-sub" id="calScratchStatusText">Scratch gold foil to reveal</div>
+      </div>
+      <canvas id="calScratchCanvas" class="scratch-canvas"></canvas>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-gold" style="flex:1;" id="calBtnScratchReveal" onclick="unlockAndScratchAll()">✨ Tap to Scratch</button>
+      <button class="btn btn-primary" style="flex:1.4; opacity:0.55;" id="calBtnDropSurprise" onclick="saveSurpriseFromCalendar()" disabled>🪙 Drop in Gullak</button>
+    </div>
   </div>
 </div>
 
@@ -1082,6 +1323,8 @@ function defaultState(name, city, goalName, goalTarget) {
     streak: 0,
     parentPhone: '',
     trialStart: origin,
+    loggedOut: false,
+    dailySurprises: {},
     sub: { active: false, paidAt: null, expiresAt: null, code: '' }
   };
 }
@@ -1091,12 +1334,40 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       state = JSON.parse(raw);
+      if (!state.dailySurprises) state.dailySurprises = {};
+      if (state.loggedOut === true) {
+        document.getElementById('returnUserName').textContent = (state.user && state.user.name) || 'Saver';
+        document.getElementById('returnUserBox').style.display = 'block';
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('appShell').style.display = 'none';
+        return;
+      }
       showApp();
       return;
     }
   } catch (e) {}
+  document.getElementById('returnUserBox').style.display = 'none';
   document.getElementById('authScreen').style.display = 'flex';
   document.getElementById('appShell').style.display = 'none';
+}
+
+function signInExisting() {
+  if (!state) return;
+  state.loggedOut = false;
+  saveState();
+  showApp();
+  showToast('Welcome back to Mera Gullak! 🏺');
+}
+
+function logoutAccount() {
+  if (!confirm('Log out of Mera Gullak? Your data will stay saved on this device until you sign back in.')) return;
+  state.loggedOut = true;
+  saveState();
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('returnUserName').textContent = (state.user && state.user.name) || 'Saver';
+  document.getElementById('returnUserBox').style.display = 'block';
+  document.getElementById('authScreen').style.display = 'flex';
+  showToast('Logged out safely');
 }
 
 function saveState() {
@@ -1109,6 +1380,7 @@ function createAccount() {
   const goalName = document.getElementById('authGoalName').value.trim() || 'My Gullak Goal';
   const goalTarget = Number(document.getElementById('authGoalTarget').value) || 25000;
   state = defaultState(name, city, goalName, goalTarget);
+  state.loggedOut = false;
   saveState();
   showApp();
   showToast('Welcome to Mera Gullak! 🏺');
@@ -1273,22 +1545,330 @@ function todayKey() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-/* ==================== GULLAK LOGIC ==================== */
-function revealSurprise() {
-  const pool = [20, 30, 50, 75, 100, 120, 150, 200, 250];
-  currentSurprise = pool[Math.floor(Math.random() * pool.length)];
-  document.getElementById('surpriseAmtDisplay').textContent = '₹' + currentSurprise;
-  const svg = document.getElementById('gullakSvg');
-  svg.classList.remove('bounce');
-  void svg.offsetWidth;
-  svg.classList.add('bounce');
+/* ==================== UNIFIED SAME-DAY SCRATCHABLE SURPRISE ENGINE ==================== */
+let scratchInitedForDay = null;
+let calScratchInitedForDay = null;
+
+function formatDateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getOrCreateTodaySurprise() {
+  if (!state.dailySurprises) state.dailySurprises = {};
+  const tk = todayKey();
+  if (!state.dailySurprises[tk]) {
+    const pool = [20, 30, 50, 75, 100, 120, 150, 200, 250];
+    let hash = 0;
+    const seed = tk + ':' + (state.user ? state.user.name : 'gullak');
+    for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+    const amt = pool[Math.abs(hash) % pool.length];
+    state.dailySurprises[tk] = { amount: amt, unlocked: false, scratched: false, claimed: false };
+    saveState();
+  }
+  return state.dailySurprises[tk];
+}
+
+function setupGoldFoilCanvas(canvasId, boxId) {
+  const canvas = document.getElementById(canvasId);
+  const box = document.getElementById(boxId);
+  if (!canvas || !box) return;
+  const w = box.clientWidth || 340;
+  const h = box.clientHeight || 164;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#F0C454');
+  grad.addColorStop(0.5, '#D99B26');
+  grad.addColorStop(1, '#B87B14');
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(255, 248, 220, 0.3)';
+  ctx.lineWidth = 10;
+  for (let x = -h; x < w + h; x += 34) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + h, h);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#3B2504';
+  ctx.textAlign = 'center';
+  ctx.font = '900 17px sans-serif';
+  ctx.fillText('✨ SCRATCH GOLD FOIL ✨', w / 2, h / 2 - 4);
+  ctx.font = '700 12px sans-serif';
+  ctx.fillText("Swipe finger to reveal today's ₹ surprise", w / 2, h / 2 + 18);
+
+  if (!canvas.dataset.bound) {
+    canvas.dataset.bound = '1';
+    let down = false;
+    let ticks = 0;
+
+    const scratchAt = (clientX, clientY) => {
+      const rec = getOrCreateTodaySurprise();
+      if (!rec.unlocked || rec.scratched || rec.claimed) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left) * (canvas.width / rect.width);
+      const y = (clientY - rect.top) * (canvas.height / rect.height);
+      const c = canvas.getContext('2d');
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      c.arc(x, y, 22, 0, Math.PI * 2);
+      c.fill();
+
+      ticks++;
+      if (ticks % 6 === 0) {
+        const data = c.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0, sampled = 0;
+        for (let i = 3; i < data.length; i += 64) {
+          sampled++;
+          if (data[i] < 128) cleared++;
+        }
+        if (cleared / sampled > 0.34) {
+          rec.scratched = true;
+          saveState();
+          renderScratchCard();
+          renderCalScratchModalUI();
+          showToast(`🎉 Scratched! Today's Surprise is ₹${rec.amount}!`);
+        }
+      }
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      down = true;
+      canvas.setPointerCapture(e.pointerId);
+      scratchAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (down) scratchAt(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerup', () => { down = false; });
+    canvas.addEventListener('pointercancel', () => { down = false; });
+  }
+}
+
+function renderDailyTagStrip() {
+  const strip = document.getElementById('dailyTagStrip');
+  if (!strip || !state) return;
+  const now = new Date();
+  const tk = todayKey();
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const items = [];
+
+  for (let offset = -2; offset <= 4; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const dk = formatDateKey(d);
+    const rec = state.dailySurprises && state.dailySurprises[dk];
+    const savedAmt = state.calDays && state.calDays[dk];
+    const isToday = dk === tk;
+    const isFuture = offset > 0;
+    const isTomorrow = offset === 1;
+
+    let cls = 'day-tag';
+    let statusIcon = '🔒';
+    if (isToday) {
+      cls += (rec && rec.claimed) ? ' is-today is-claimed' : ' is-today';
+      statusIcon = (rec && rec.claimed) ? '✅' : '✨';
+    } else if (!isFuture && ((rec && rec.claimed) || savedAmt)) {
+      cls += ' is-claimed';
+      statusIcon = '✅';
+    } else {
+      cls += ' is-locked';
+      statusIcon = '🔒';
+    }
+
+    const labelDate = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    items.push(`
+      <div class="${cls}" id="tag-${dk}" onclick="handleDayTagClick('${dk}', '${labelDate}', ${isToday}, ${isFuture}, ${isTomorrow})">
+        <div class="dt-day">${isToday ? 'TODAY' : dayNames[d.getDay()]}</div>
+        <div class="dt-num">${d.getDate()}</div>
+        <div class="dt-st">${statusIcon}</div>
+      </div>
+    `);
+  }
+  strip.innerHTML = items.join('');
+}
+
+function handleDayTagClick(dk, labelDate, isToday, isFuture, isTomorrow) {
+  if (!isToday) {
+    const el = document.getElementById('tag-' + dk);
+    if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    if (isTomorrow) {
+      showToast(`🔒 Locked! Udya (${labelDate}) scratch sathi open hoil!`);
+    } else if (isFuture) {
+      showToast(`🔒 Locked! ${labelDate} la open hoil!`);
+    } else {
+      const amt = (state.dailySurprises && state.dailySurprises[dk] && state.dailySurprises[dk].claimed)
+        ? state.dailySurprises[dk].amount
+        : (state.calDays && state.calDays[dk]);
+      if (amt) showToast(`✅ ${labelDate} la ₹${amt} save kele hote!`);
+      else showToast(`🔒 Closed! Fkt aajchi tarikh open karta yete.`);
+    }
+    return;
+  }
+  unlockTodayTagByClick();
+}
+
+function unlockTodayTagByClick() {
+  const rec = getOrCreateTodaySurprise();
+  if (rec.claimed) {
+    showToast(`✅ Aajcha ₹${rec.amount} card saved! Udya next card open hoil.`);
+    return;
+  }
+  if (!rec.unlocked) {
+    rec.unlocked = true;
+    saveState();
+    renderScratchCard();
+    showToast("🏷️ Today's card unlocked! Scratch the gold foil!");
+    const svg = document.getElementById('gullakSvg');
+    svg.classList.remove('bounce');
+    void svg.offsetWidth;
+    svg.classList.add('bounce');
+  } else if (!rec.scratched) {
+    showToast('👆 Scratch the gold foil or tap "Tap to Scratch"!');
+  }
+}
+
+function unlockAndScratchAll() {
+  const rec = getOrCreateTodaySurprise();
+  if (rec.claimed) {
+    showToast(`✅ Today's ₹${rec.amount} card already claimed!`);
+    return;
+  }
+  rec.unlocked = true;
+  rec.scratched = true;
+  saveState();
+  renderScratchCard();
+  renderCalScratchModalUI();
+  showToast(`🎉 Revealed Today's Surprise: ₹${rec.amount}!`);
+}
+
+function renderScratchCard() {
+  const tk = todayKey();
+  const rec = getOrCreateTodaySurprise();
+  const todayNice = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  document.getElementById('scratchDateLabel').textContent = `TODAY'S CARD • ${todayNice}`;
+  document.getElementById('surpriseAmtDisplay').textContent = (rec.scratched || rec.claimed) ? ('₹' + rec.amount) : '₹ ??';
+
+  const lockCover = document.getElementById('scratchLockCover');
+  const canvas = document.getElementById('scratchCanvas');
+  const btnScratch = document.getElementById('btnScratchReveal');
+  const btnDrop = document.getElementById('btnDropSurprise');
+  const statusText = document.getElementById('scratchStatusText');
+
+  if (rec.claimed) {
+    lockCover.classList.add('unlocked');
+    canvas.classList.add('revealed');
+    statusText.textContent = '✅ Dropped in Gullak! Next card unlocks tomorrow.';
+    btnScratch.textContent = '✅ Claimed Today';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = '✅ Saved Today';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+  } else if (rec.scratched) {
+    lockCover.classList.add('unlocked');
+    canvas.classList.add('revealed');
+    statusText.textContent = "Tap 'Drop in Gullak' to save today's surprise!";
+    btnScratch.textContent = '✨ Revealed';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = `🪙 Drop ₹${rec.amount} in Gullak`;
+    btnDrop.disabled = false; btnDrop.style.opacity = '1';
+  } else if (rec.unlocked) {
+    lockCover.classList.add('unlocked');
+    canvas.classList.remove('revealed');
+    statusText.textContent = 'Scratch the gold foil to reveal!';
+    btnScratch.textContent = '✨ Tap to Scratch';
+    btnScratch.disabled = false; btnScratch.style.opacity = '1';
+    btnDrop.textContent = '🔒 Scratch First';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+    if (scratchInitedForDay !== tk) {
+      scratchInitedForDay = tk;
+      setTimeout(() => setupGoldFoilCanvas('scratchCanvas', 'scratchCardBox'), 40);
+    }
+  } else {
+    lockCover.classList.remove('unlocked');
+    canvas.classList.remove('revealed');
+    statusText.textContent = "Click to unlock today's scratch card";
+    btnScratch.textContent = '🔓 Unlock & Scratch';
+    btnScratch.disabled = false; btnScratch.style.opacity = '1';
+    btnDrop.textContent = '🔒 Unlock Card First';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+    if (scratchInitedForDay !== tk) {
+      scratchInitedForDay = tk;
+      setTimeout(() => setupGoldFoilCanvas('scratchCanvas', 'scratchCardBox'), 40);
+    }
+  }
 }
 
 function saveSurprise() {
-  if (!currentSurprise) revealSurprise();
-  addDeposit(currentSurprise, 'Aaj Ka Surprise Drop');
-  currentSurprise = null;
-  document.getElementById('surpriseAmtDisplay').textContent = '₹ ??';
+  const rec = getOrCreateTodaySurprise();
+  if (rec.claimed) return showToast("✅ Today's surprise card is already saved!");
+  if (!rec.scratched) return showToast("✨ Scratch today's gold foil first!");
+  rec.claimed = true;
+  saveState();
+  addDeposit(rec.amount, `Surprise Card (${todayKey()})`);
+}
+
+function openCalScratchModal() {
+  const rec = getOrCreateTodaySurprise();
+  rec.unlocked = true;
+  saveState();
+  document.getElementById('calScratchModal').classList.add('open');
+  renderCalScratchModalUI();
+  const tk = todayKey();
+  if (!rec.scratched && !rec.claimed && calScratchInitedForDay !== tk) {
+    calScratchInitedForDay = tk;
+    setTimeout(() => setupGoldFoilCanvas('calScratchCanvas', 'calScratchCardBox'), 50);
+  }
+}
+
+function closeCalScratchModal() {
+  document.getElementById('calScratchModal').classList.remove('open');
+}
+
+function renderCalScratchModalUI() {
+  const modal = document.getElementById('calScratchModal');
+  if (!modal) return;
+  const rec = getOrCreateTodaySurprise();
+  const todayNice = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('calModalTitle').textContent = `🎁 ${todayNice} Surprise Card`;
+  document.getElementById('calScratchDateLabel').textContent = `TODAY'S CARD • ${todayNice}`;
+  document.getElementById('calScratchAmtDisplay').textContent = (rec.scratched || rec.claimed) ? ('₹' + rec.amount) : '₹ ??';
+
+  const canvas = document.getElementById('calScratchCanvas');
+  const btnScratch = document.getElementById('calBtnScratchReveal');
+  const btnDrop = document.getElementById('calBtnDropSurprise');
+  const statusText = document.getElementById('calScratchStatusText');
+
+  if (rec.claimed) {
+    canvas.classList.add('revealed');
+    statusText.textContent = '✅ Already dropped in Gullak! Tomorrow opens next card.';
+    btnScratch.textContent = '✅ Claimed';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = '✅ Saved Today';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+  } else if (rec.scratched) {
+    canvas.classList.add('revealed');
+    statusText.textContent = 'Tap below to drop this amount into your Gullak!';
+    btnScratch.textContent = '✨ Revealed';
+    btnScratch.disabled = true; btnScratch.style.opacity = '0.55';
+    btnDrop.textContent = `🪙 Drop ₹${rec.amount} in Gullak`;
+    btnDrop.disabled = false; btnDrop.style.opacity = '1';
+  } else {
+    canvas.classList.remove('revealed');
+    statusText.textContent = 'Swipe gold foil to reveal!';
+    btnScratch.textContent = '✨ Tap to Scratch';
+    btnScratch.disabled = false; btnScratch.style.opacity = '1';
+    btnDrop.textContent = '🔒 Scratch First';
+    btnDrop.disabled = true; btnDrop.style.opacity = '0.55';
+  }
+}
+
+function saveSurpriseFromCalendar() {
+  saveSurprise();
+  renderCalScratchModalUI();
+  setTimeout(closeCalScratchModal, 550);
 }
 
 function quickDrop(amt) {
@@ -1360,17 +1940,43 @@ function shareSquadWhatsApp() {
   window.open(`https://wa.me/?text=${msg}`, '_blank');
 }
 
-/* ==================== MONTHLY CALENDAR ==================== */
-function toggleCalDay(dateKey) {
-  if (state.calDays[dateKey]) {
-    delete state.calDays[dateKey];
-    showToast(`Cleared ${dateKey}`);
-  } else {
-    state.calDays[dateKey] = 100;
-    showToast(`Marked ₹100 saved on ${dateKey}`);
+/* ==================== MONTHLY CALENDAR (STRICT SAME-DAY LOCKED CARDS) ==================== */
+function handleCalendarCardClick(dayNum, dateKey, labelDate) {
+  const now = new Date();
+  const todayNum = now.getDate();
+  const tk = todayKey();
+  const el = document.getElementById('cal-day-' + dayNum);
+
+  if (dateKey === tk) {
+    const rec = getOrCreateTodaySurprise();
+    if (rec.claimed) {
+      showToast(`✅ Aaj (${labelDate}) ₹${rec.amount} save zale! Udya ${todayNum + 1} tarikh cha card open hoil.`);
+    } else {
+      openCalScratchModal();
+    }
+    return;
   }
-  saveState();
-  renderCalendar();
+
+  // Any other date (past or future) is STRICTLY LOCKED
+  if (el) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  if (dayNum === todayNum + 1) {
+    showToast(`🔒 Locked! ${dayNum} tarikh cha card udya scratch sathi open hoil!`);
+  } else if (dayNum > todayNum) {
+    showToast(`🔒 Locked! Ha card ${labelDate} la scratch sathi available hoil!`);
+  } else {
+    const savedAmt = (state.calDays && state.calDays[dateKey]) ||
+      (state.dailySurprises && state.dailySurprises[dateKey] && state.dailySurprises[dateKey].claimed && state.dailySurprises[dateKey].amount);
+    if (savedAmt) {
+      showToast(`✅ ${labelDate} la ₹${savedAmt} save kele hote! (Locked)`);
+    } else {
+      showToast(`🔒 Closed! Aaj fkt ${todayNum} tarikh cha card open karta yeto.`);
+    }
+  }
 }
 
 /* ==================== PARENTS ==================== */
@@ -1901,6 +2507,8 @@ function renderSquad() {
 function renderCalendar() {
   const now = new Date();
   const y = now.getFullYear(), m = now.getMonth();
+  const todayNum = now.getDate();
+  const tk = todayKey();
   const monthName = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
   document.getElementById('calMonthTitle').textContent = '📅 ' + monthName;
 
@@ -1909,13 +2517,34 @@ function renderCalendar() {
   const heads = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="cal-head">${d}</div>`).join('');
   let cells = '';
   for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+
   let savedCount = 0;
   for (let d = 1; d <= daysInMonth; d++) {
     const dk = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const amt = state.calDays[dk];
-    if (amt) savedCount++;
-    const isToday = d === now.getDate();
-    cells += `<div class="cal-day ${amt ? 'saved' : ''} ${isToday ? 'today' : ''}" onclick="toggleCalDay('${dk}')">${d}${amt ? `<small>₹${amt}</small>` : ''}</div>`;
+    const labelDate = new Date(y, m, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    const rec = state.dailySurprises && state.dailySurprises[dk];
+    const amt = (rec && rec.claimed) ? rec.amount : (state.calDays && state.calDays[dk]);
+    const isToday = (dk === tk);
+    const isFuture = d > todayNum;
+
+    let cls = 'cal-day';
+    let subHtml = '';
+    if (amt) {
+      savedCount++;
+      cls += ' saved';
+      subHtml = `<span class="cal-sub">₹${amt}</span>`;
+    } else if (isToday) {
+      cls += ' today-open';
+      subHtml = `<span class="cal-sub">✨ OPEN</span>`;
+    } else if (isFuture) {
+      cls += ' locked-future';
+      subHtml = `<span class="cal-sub">🔒</span>`;
+    } else {
+      cls += ' locked-past';
+      subHtml = `<span class="cal-sub">🔒</span>`;
+    }
+
+    cells += `<div id="cal-day-${d}" class="${cls}" onclick="handleCalendarCardClick(${d}, '${dk}', '${labelDate}')"><span>${d}</span>${subHtml}</div>`;
   }
   document.getElementById('calDaysSavedBadge').textContent = `${savedCount} days saved`;
   document.getElementById('calendarGrid').innerHTML = heads + cells;
@@ -1966,6 +2595,8 @@ function renderAll() {
   document.getElementById('profGoalTarget').value = state.user.goalTarget;
 
   renderSubscriptionUI();
+  renderDailyTagStrip();
+  renderScratchCard();
   renderSquad();
   renderCalendar();
   renderStore();
