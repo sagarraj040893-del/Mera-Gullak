@@ -3,839 +3,339 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mera Gullak — Daily Surprise Saving App</title>
-  <meta name="description" content="Zero-AutoPay, Zero-KYC Indian daily surprise saving app with Clay Gullak, Bachaya!, Squads, Monthly Locked Surprise Cards, Ghar Wale Connect, Gullak Store, and Helpline 8160303271." />
-  <meta name="theme-color" content="#C65D3B" />
-  <link rel="manifest" href="manifest.json" />
+  <title>Mera Gullak — Master Admin Manager App</title>
+  <meta name="theme-color" content="#2C3E35" />
+  <link rel="manifest" href="admin-manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <script>
-    try {
-      var _mgRaw = localStorage.getItem('mera_gullak_v2_state');
-      if (_mgRaw) {
-        var _mgS = JSON.parse(_mgRaw);
-        if (_mgS && _mgS.user && _mgS.loggedOut !== true) {
-          document.documentElement.classList.add('mg-skip-auth');
-        }
-      }
-    } catch (_e) {}
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
-  </script>
   <style>
-    :root {
-      --terracotta: #C65D3B;
-      --forest: #2C3E35;
-      --marigold: #D99B26;
-      --cream: #F5EFE6;
-      --sand: #E8C5B0;
-      --card: #FFFFFF;
-      --text: #241E1B;
-      --muted: #6E625B;
-      --border: rgba(44, 62, 53, 0.12);
-      --success: #2E7D4F;
-      --danger: #C0392B;
-      --info: #1E6BD6;
-      --shadow: 0 8px 24px rgba(44, 62, 53, 0.08);
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--cream); color: var(--text); min-height: 100vh; line-height: 1.45; overflow-x: hidden;
-    }
-    .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--cream); position: relative; padding-bottom: 86px; display: none; }
-    .auth-screen {
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 18px;
-      background: linear-gradient(165deg, #2C3E35 0%, #1E2C25 55%, #C65D3B 160%); color: #fff;
-    }
-    html.mg-skip-auth .auth-screen { display: none !important; }
-    html.mg-skip-auth .app-shell { display: block; }
-    html.mg-locked .app-shell { display: none !important; }
-    html.mg-locked .paywall-screen { display: flex !important; }
-
-    .auth-card { background: var(--cream); color: var(--text); border-radius: 24px; padding: 22px 20px; box-shadow: 0 18px 42px rgba(0,0,0,0.3); }
-    .brand-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(217,155,38,0.2); color: #F8D481; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 999px; letter-spacing: 0.4px; margin-bottom: 10px; }
-    .auth-title { font-size: 27px; font-weight: 900; margin-bottom: 4px; }
-    .auth-sub { font-size: 13px; opacity: 0.9; margin-bottom: 16px; }
-
-    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EAE0D5; border-radius: 13px; padding: 4px; margin-bottom: 15px; }
-    .auth-tab { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; padding: 9px 4px; border-radius: 10px; cursor: pointer; }
-    .auth-tab.active { background: #fff; color: var(--forest); box-shadow: 0 2px 8px rgba(44,62,53,0.12); }
-    .auth-pane { display: none; }
-    .auth-pane.active { display: block; animation: fadeIn 0.2s ease; }
-
-    .pw-wrap { position: relative; }
-    .pw-wrap input { padding-right: 42px; }
-    .pw-eye { position: absolute; right: 10px; top: 8px; background: none; border: none; font-size: 16px; cursor: pointer; color: var(--muted); padding: 4px; }
-    .auth-error { background: #FDECEA; border: 1px solid rgba(192,57,43,0.28); color: var(--danger); font-size: 12px; font-weight: 700; padding: 9px 11px; border-radius: 10px; margin-bottom: 11px; display: none; }
-    .auth-success { background: #E8F6EE; border: 1px solid rgba(46,125,79,0.28); color: var(--success); font-size: 12px; font-weight: 700; padding: 9px 11px; border-radius: 10px; margin-bottom: 11px; display: none; }
-    .auth-link { background: none; border: none; color: var(--terracotta); font-size: 12px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline; }
-    .helpline-strip { margin-top: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #fff; }
-    .helpline-strip a { color: #FDE59B; font-weight: 800; text-decoration: none; background: rgba(0,0,0,0.22); padding: 5px 9px; border-radius: 8px; white-space: nowrap; font-size: 11px; }
-
-    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(245,239,230,0.96); backdrop-filter: blur(10px); padding: 12px 14px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .topbar-left h1 { font-size: 17px; font-weight: 800; color: var(--forest); display: flex; align-items: center; gap: 5px; }
-    .topbar-left p { font-size: 11px; color: var(--muted); }
-    .streak-chip { background: linear-gradient(135deg, var(--terracotta), #DF7852); color: #fff; font-weight: 800; font-size: 11px; padding: 6px 11px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(198,93,59,0.25); }
-
-    .announce-bar { background: linear-gradient(90deg, var(--forest), #3B5749); color: #FDE7A2; font-size: 12px; font-weight: 700; padding: 8px 14px; display: none; align-items: center; gap: 8px; }
-    .announce-bar.show { display: flex; }
-
-    .trial-bar { background: #FFF3D6; border-bottom: 1px solid rgba(217,155,38,0.35); color: #6B4705; font-size: 12px; font-weight: 700; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .trial-bar.pro { background: #E8F6EE; border-bottom-color: rgba(46,125,79,0.28); color: #1E5A37; }
-    .trial-bar button { background: var(--terracotta); color: #fff; border: none; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-
-    .content { padding: 14px; }
-    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card { background: var(--card); border-radius: var(--radius); padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
-    .card-dark { background: linear-gradient(145deg, var(--forest), #1E2C25); color: #fff; border: none; }
-    .card-clay { background: linear-gradient(145deg, #FFF7F0, #F7E5D6); border: 1px solid rgba(198,93,59,0.22); }
-    .section-title { font-size: 15px; font-weight: 800; color: var(--forest); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(198,93,59,0.12); color: var(--terracotta); }
-    .badge-green { background: rgba(46,125,79,0.13); color: var(--success); }
-    .badge-gold { background: rgba(217,155,38,0.18); color: #946308; }
-
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--forest); margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(44,62,53,0.18); font-size: 14px; background: #fff; color: var(--text); margin-bottom: 11px; outline: none; font-family: inherit; }
-    input:focus, select:focus, textarea:focus { border-color: var(--terracotta); }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 13px; padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease; text-decoration: none; }
-    .btn:active { transform: scale(0.97); }
-    .btn-block { width: 100%; }
-    .btn-primary { background: var(--terracotta); color: #fff; box-shadow: 0 6px 16px rgba(198,93,59,0.26); }
-    .btn-forest { background: var(--forest); color: #fff; }
-    .btn-gold { background: var(--marigold); color: #241E1B; }
-    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--forest); }
-    .btn-whatsapp { background: #25D366; color: #fff; }
-    .btn-call { background: var(--info); color: #fff; }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #fff; border-radius: 15px; padding: 13px; border: 1px solid var(--border); }
-    .stat-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
-    .stat-box strong { font-size: 20px; font-weight: 800; color: var(--forest); }
-
-    .progress-wrap { background: rgba(255,255,255,0.2); height: 10px; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--marigold), #F7D47A); border-radius: 999px; transition: width 0.4s ease; }
-
-    .gullak-stage { text-align: center; padding: 10px 0 4px; position: relative; }
-    .gullak-svg { width: 184px; height: 184px; cursor: pointer; filter: drop-shadow(0 12px 16px rgba(130,52,24,0.22)); }
-    .gullak-svg.bounce { animation: gullakBounce 0.48s ease; }
-    @keyframes gullakBounce { 0% { transform: scale(1); } 30% { transform: scale(1.08, 0.92); } 60% { transform: scale(0.96, 1.05); } 100% { transform: scale(1); } }
-    .coin-drop { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); background: var(--marigold); color: #241E1B; font-weight: 900; font-size: 13px; padding: 4px 10px; border-radius: 999px; opacity: 0; pointer-events: none; }
-    .coin-drop.animate { animation: dropCoin 0.75s ease forwards; }
-    @keyframes dropCoin { 0% { opacity: 1; top: 0px; transform: translateX(-50%) scale(1.1); } 75% { opacity: 1; top: 68px; transform: translateX(-50%) scale(0.9); } 100% { opacity: 0; top: 90px; transform: translateX(-50%) scale(0.5); } }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-    .chip { background: #F4EAE0; color: var(--forest); border: 1px solid rgba(198,93,59,0.22); border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .chip:active { background: var(--terracotta); color: #fff; }
-
-    .list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
-    .list-item:last-child { border-bottom: none; }
-    .list-left strong { display: block; font-size: 14px; color: var(--forest); }
-    .list-left small { font-size: 12px; color: var(--muted); }
-    .amt-plus { font-weight: 800; color: var(--success); font-size: 14px; white-space: nowrap; }
-    .entry-actions { display:flex; align-items:center; gap:5px; }
-    .entry-act-btn { background:#F4EAE0; border:1px solid rgba(44,62,53,0.14); color:var(--forest); border-radius:8px; padding:4px 7px; font-size:11px; font-weight:800; cursor:pointer; }
-    .entry-act-btn.del { background:#FDECEA; color:var(--danger); border-color:rgba(192,57,43,0.25); }
-    .goal-pill-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; scrollbar-width:none; }
-    .goal-pill-row::-webkit-scrollbar { display:none; }
-    .goal-pill { border:1.5px solid var(--border); background:#fff; color:var(--forest); border-radius:999px; padding:6px 11px; font-size:11px; font-weight:800; white-space:nowrap; cursor:pointer; }
-    .goal-pill.active { background:var(--forest); color:#fff; border-color:var(--forest); }
-    .insight-box { background:#FFF9EC; border:1.5px solid rgba(217,155,38,0.45); border-radius:14px; padding:12px; margin-top:10px; font-size:12px; color:#4A3206; }
-    .insight-item { padding:7px 0; border-bottom:1px dashed rgba(44,62,53,0.14); }
-    .insight-item:last-child { border-bottom:none; }
-    .amt-minus { font-weight:800; color:var(--danger); font-size:14px; white-space:nowrap; }
-
-    .tag-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
-    .day-tag { background: #EFE7DE; border: 1.5px solid rgba(44,62,53,0.14); border-radius: 12px; padding: 7px 2px; text-align: center; cursor: pointer; user-select: none; }
-    .day-tag .dt-day { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .day-tag .dt-num { font-size: 13px; font-weight: 900; color: var(--forest); margin: 1px 0; }
-    .day-tag .dt-st { font-size: 11px; line-height: 1.1; }
-    .day-tag.is-today { background: linear-gradient(145deg, #FFF5E0, #FBE2AE); border-color: var(--terracotta); box-shadow: 0 4px 12px rgba(198,93,59,0.22); }
-    .day-tag.is-today .dt-day { color: var(--terracotta); }
-    .day-tag.is-claimed { background: #E6F6EC; border-color: var(--success); }
-    .day-tag.is-claimed .dt-num { color: var(--success); }
-    .day-tag.is-locked { opacity: 0.62; background: #EAE4DD; }
-
-    .scratch-card-box { position: relative; width: 100%; height: 158px; border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, #FFFDF8, #F7E8D0); border: 2px dashed var(--marigold); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 8px 0 12px; touch-action: none; user-select: none; }
-    .scratch-under { text-align: center; padding: 12px; z-index: 1; }
-    .scratch-under .sc-label { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: var(--forest); text-transform: uppercase; }
-    .scratch-under .sc-amt { font-size: 38px; font-weight: 900; color: var(--terracotta); line-height: 1.15; margin: 4px 0; }
-    .scratch-under .sc-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .scratch-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; cursor: pointer; transition: opacity 0.35s ease; }
-    .scratch-canvas.revealed { opacity: 0; pointer-events: none; }
-    .scratch-lock-cover { position: absolute; inset: 0; z-index: 3; background: linear-gradient(135deg, rgba(44,62,53,0.94), rgba(198,93,59,0.92)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px; cursor: pointer; transition: opacity 0.25s ease; }
-    .scratch-lock-cover.unlocked { opacity: 0; pointer-events: none; }
-
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .cal-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
-    .cal-day { aspect-ratio: 1 / 1.08; border-radius: 12px; background: #ECE5DC; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--forest); cursor: pointer; border: 1.5px solid rgba(44,62,53,0.12); user-select: none; }
-    .cal-day.locked-future { background: linear-gradient(145deg, #EFE9E2, #E3DAD0); color: #8A7F77; opacity: 0.78; }
-    .cal-day.locked-past { background: #EAE4DE; color: #9A9089; opacity: 0.62; }
-    .cal-day.today-open { background: linear-gradient(145deg, #FFE8A8, #F3B941); border: 2px solid var(--terracotta); color: #2C1E05; box-shadow: 0 5px 14px rgba(198,93,59,0.3); animation: pulseCard 1.8s infinite; }
-    @keyframes pulseCard { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-    .cal-day.saved { background: linear-gradient(145deg, #2E7D4F, #23643E); color: #fff; border-color: #1D5635; animation: none; }
-    .cal-day .cal-sub { font-size: 9px; font-weight: 800; margin-top: 2px; line-height: 1; }
-    .cal-day.shake, .day-tag.shake { animation: tagShake 0.36s ease; }
-    @keyframes tagShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-    .cal-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; font-weight: 700; color: var(--muted); }
-
-    .store-banner { background: linear-gradient(135deg, #2C3E35, #3F574A); color: #fff; border-radius: 18px; padding: 15px; margin-bottom: 14px; }
-    .owner-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 12px; margin-top: 10px; font-size: 12px; }
-    .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
-    .switch input { opacity: 0; width: 0; height: 0; margin: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: rgba(255,255,255,0.3); border-radius: 999px; transition: 0.25s; }
-    .slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
-    .switch input:checked + .slider { background: var(--marigold); }
-    .switch input:checked + .slider:before { transform: translateX(18px); }
-
-    .product-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .product-card { background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); }
-    .mockup-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #E8C5B0; cursor: pointer; overflow: hidden; }
-    .mockup-wrap canvas, .mockup-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .mockup-tag { position: absolute; top: 10px; left: 10px; background: rgba(44,62,53,0.9); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .mockup-zoom { position: absolute; bottom: 10px; right: 10px; background: rgba(255,255,255,0.92); color: var(--forest); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: none; cursor: pointer; }
-    .product-body { padding: 14px; }
-    .product-title { font-size: 16px; font-weight: 800; color: var(--forest); margin-bottom: 4px; }
-    .price-row { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
-    .price-now { font-size: 20px; font-weight: 900; color: var(--terracotta); }
-    .price-mrp { font-size: 13px; color: var(--muted); text-decoration: line-through; }
-    .profit-box { background: #F0FAF4; border: 1px solid rgba(46,125,79,0.25); border-radius: 10px; padding: 8px 10px; margin: 8px 0 10px; font-size: 12px; color: #1E5A37; display: none; }
-    .profit-box.show { display: block; }
-    .product-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px 4px 8px; z-index: 40; box-shadow: 0 -6px 20px rgba(0,0,0,0.06); }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 2px; border-radius: 10px; position: relative; }
-    .nav-btn span.ico { font-size: 18px; line-height: 1.1; }
-    .nav-btn.active { color: var(--terracotta); background: rgba(198,93,59,0.08); }
-    .cart-dot { position: absolute; top: 1px; right: 8px; background: var(--terracotta); color: #fff; font-size: 9px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 3px; }
-    .cart-dot.show { display: flex; }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(20,24,22,0.78); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
-    .modal-bg.open { display: flex; }
-    .modal-box { background: var(--cream); width: 100%; max-width: 420px; border-radius: 22px; padding: 18px; max-height: 90vh; overflow-y: auto; }
-
-    .paywall-screen { position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px 16px; background: linear-gradient(165deg, #1E2C25 0%, #2C3E35 52%, #9A3F22 145%); color: #fff; overflow-y: auto; }
-    .paywall-screen.locked { display: flex; }
-    .paywall-card { width: 100%; max-width: 420px; background: var(--cream); color: var(--text); border-radius: 24px; padding: 22px 18px; box-shadow: 0 22px 50px rgba(0,0,0,0.42); border: 2px solid rgba(217,155,38,0.45); }
-    .lock-icon-circle { width: 58px; height: 58px; border-radius: 50%; background: rgba(198,93,59,0.14); color: var(--terracotta); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 10px; }
-    .price-hero { background: linear-gradient(135deg, var(--forest), #1E2C25); color: #fff; border-radius: 16px; padding: 14px; text-align: center; margin: 12px 0; }
-    .price-hero .big-amt { font-size: 34px; font-weight: 900; color: #F7D47A; line-height: 1.1; }
-    .paywall-perks { list-style: none; margin: 8px 0 12px; font-size: 13px; color: var(--forest); }
-    .paywall-perks li { padding: 3px 0; font-weight: 600; }
-    .unlock-box { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 10px; }
-
-    .toast { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background: var(--forest); color: #fff; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; z-index: 12000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.22); max-width: 92vw; text-align: center; }
-    .toast.show { opacity: 1; }
+    :root { --terracotta:#C65D3B; --forest:#2C3E35; --forest-dark:#1C2923; --marigold:#D99B26; --cream:#F5EFE6; --card:#FFFFFF; --text:#221D1A; --muted:#6A5F58; --border:rgba(44,62,53,0.14); --success:#2E7D4F; --danger:#C0392B; --info:#1E6BD6; --shadow:0 8px 24px rgba(44,62,53,0.08); --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--cream); color:var(--text); min-height:100vh; line-height:1.45; }
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(155deg,#1C2923 0%,#2C3E35 55%,#A64627 150%); }
+    .login-card { width:100%; max-width:400px; background:var(--cream); border-radius:22px; padding:26px 22px; box-shadow:0 22px 48px rgba(0,0,0,0.36); }
+    .admin-shell { display:none; min-height:100vh; padding-bottom:60px; }
+    .topbar { position:sticky; top:0; z-index:40; background:var(--forest); color:#fff; padding:13px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 4px 16px rgba(0,0,0,0.14); }
+    .topbar h1 { font-size:17px; font-weight:800; }
+    .topbar small { display:block; font-size:11px; opacity:0.82; }
+    .sync-pill { font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.16); color:#FDE59B; border:none; cursor:pointer; }
+    .sync-pill.cloud { background:var(--success); color:#fff; }
+    .container { max-width:1040px; margin:0 auto; padding:14px; }
+    .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab-btn { border:1px solid var(--border); background:#fff; color:var(--forest); padding:9px 13px; border-radius:12px; font-size:13px; font-weight:800; white-space:nowrap; cursor:pointer; }
+    .tab-btn.active { background:var(--terracotta); color:#fff; border-color:var(--terracotta); }
+    .pane { display:none; }
+    .pane.active { display:block; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin-bottom:14px; }
+    .kpi { background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow); }
+    .kpi small { font-size:11px; color:var(--muted); font-weight:700; display:block; }
+    .kpi strong { font-size:24px; font-weight:900; color:var(--forest); }
+    .kpi.accent { background:linear-gradient(135deg,var(--forest),#1E2C25); color:#fff; }
+    .kpi.accent small { color:rgba(255,255,255,0.78); }
+    .kpi.accent strong { color:#FDE59B; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+    .card-title { font-size:15px; font-weight:800; color:var(--forest); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+    label { display:block; font-size:12px; font-weight:700; color:var(--forest); margin-bottom:4px; }
+    input, select, textarea { width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid rgba(44,62,53,0.18); font-size:14px; margin-bottom:10px; outline:none; background:#fff; font-family:inherit; }
+    input:focus, select:focus, textarea:focus { border-color:var(--terracotta); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; border:none; border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .btn:active { transform:scale(0.97); }
+    .btn-block { width:100%; }
+    .btn-primary { background:var(--terracotta); color:#fff; }
+    .btn-forest { background:var(--forest); color:#fff; }
+    .btn-green { background:var(--success); color:#fff; }
+    .btn-wa { background:#25D366; color:#fff; }
+    .btn-call { background:var(--info); color:#fff; }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-gold { background:var(--marigold); color:#241E1B; }
+    .btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--forest); }
+    .btn-sm { padding:6px 9px; font-size:11px; border-radius:8px; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:800; background:#EEE6DC; color:var(--forest); }
+    .badge-green { background:#E4F5EC; color:var(--success); }
+    .badge-gold { background:#FFF2D0; color:#8A5B06; }
+    .badge-red { background:#FDECEA; color:var(--danger); }
+    .badge-blue { background:#E6F0FF; color:var(--info); }
+    .item-row { border:1px solid var(--border); border-radius:13px; padding:12px; margin-bottom:10px; background:#FCF9F5; }
+    .item-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .action-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .token-output { background:#FFF9EC; border:2px dashed var(--marigold); border-radius:14px; padding:14px; text-align:center; margin:10px 0; display:none; }
+    .token-output strong { font-size:26px; font-weight:900; color:var(--terracotta); letter-spacing:1px; display:block; margin:4px 0; }
+    .modal-bg { position:fixed; inset:0; background:rgba(18,22,20,0.74); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .modal-box { background:var(--cream); width:100%; max-width:460px; border-radius:20px; padding:18px; max-height:90vh; overflow-y:auto; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--forest-dark); color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:200; opacity:0; pointer-events:none; transition:opacity 0.25s ease; }
+    .toast.show { opacity:1; }
+    .notice-box { background:#FFF5E2; border-left:4px solid var(--marigold); border-radius:8px; padding:10px 12px; font-size:12px; color:#5C3D04; margin-bottom:12px; }
+    code { background:rgba(44,62,53,0.09); padding:2px 5px; border-radius:5px; font-size:12px; }
   </style>
 </head>
 <body>
-<noscript><div style="padding:24px;text-align:center;font-family:sans-serif;color:#2C3E35;"><h2>Please enable JavaScript to use Mera Gullak.</h2></div></noscript>
 
-<!-- ==================== SIGN UP / LOGIN / FORGOT PASSWORD ==================== -->
-<div id="authScreen" class="auth-screen">
-  <div style="max-width:420px; margin:0 auto; width:100%;">
-    <div class="brand-pill">🏺 ZERO-KYC • ZERO-AUTOPAY • MADE FOR INDIA</div>
-    <div class="auth-title" id="authBrandTitle">Mera Gullak</div>
-    <div class="auth-sub" id="authBrandSub">Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.</div>
-
-    <div class="auth-card">
-      <div class="auth-tabs" role="tablist">
-        <button class="auth-tab active" data-pane="login" onclick="switchAuthPane('login')">🔐 Login</button>
-        <button class="auth-tab" data-pane="signup" onclick="switchAuthPane('signup')">✨ Sign Up</button>
-        <button class="auth-tab" data-pane="forgot" onclick="switchAuthPane('forgot')">🔑 Forgot</button>
-      </div>
-
-      <div id="authErrorBox" class="auth-error"></div>
-      <div id="authSuccessBox" class="auth-success"></div>
-
-      <!-- LOGIN PANE -->
-      <div id="pane-login" class="auth-pane active">
-        <label for="loginPhone">Registered Mobile Number (10 digits)</label>
-        <input id="loginPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" autocomplete="tel" />
-
-        <label for="loginPassword">Password</label>
-        <div class="pw-wrap">
-          <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" />
-          <button type="button" class="pw-eye" onclick="togglePw('loginPassword', this)" aria-label="Show password">👁️</button>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:-4px 0 12px;">
-          <small style="color:var(--muted); font-size:11px;">Stays logged in automatically</small>
-          <button type="button" class="auth-link" onclick="switchAuthPane('forgot')">Forgot Password?</button>
-        </div>
-
-        <button class="btn btn-primary btn-block" onclick="handleLogin()">🔓 Login to My Gullak</button>
-        <p style="text-align:center; margin-top:12px; font-size:12px; color:var(--muted);">
-          New user? <button type="button" class="auth-link" onclick="switchAuthPane('signup')">Create Account (10-Day Free Trial)</button>
-        </p>
-      </div>
-
-      <!-- SIGN UP PANE -->
-      <div id="pane-signup" class="auth-pane">
-        <label for="suName">Full Name</label>
-        <input id="suName" type="text" placeholder="e.g. Rahul Sharma" />
-
-        <label for="suPhone">Mobile Number (10 digits — Account ID)</label>
-        <input id="suPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" />
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div><label for="suCity">City</label><input id="suCity" type="text" placeholder="e.g. Surat" /></div>
-          <div><label for="suGoalTarget">Target (₹)</label><input id="suGoalTarget" type="number" value="25000" min="500" /></div>
-        </div>
-
-        <label for="suGoalName">Saving Goal Name</label>
-        <input id="suGoalName" type="text" value="Dream Goal 2026" placeholder="New Phone / Goa Trip" />
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label for="suPassword">Create Password</label>
-            <div class="pw-wrap">
-              <input id="suPassword" type="password" placeholder="Min 4 chars" />
-              <button type="button" class="pw-eye" onclick="togglePw('suPassword', this)">👁️</button>
-            </div>
-          </div>
-          <div><label for="suPassword2">Confirm Password</label><input id="suPassword2" type="password" placeholder="Repeat" /></div>
-        </div>
-
-        <label for="suSecQ">Security Question (for password reset)</label>
-        <select id="suSecQ">
-          <option value="pet">What is your pet's / childhood nickname?</option>
-          <option value="school">What is your first school name?</option>
-          <option value="city">Which city were you born in?</option>
-          <option value="food">What is your favorite food?</option>
-        </select>
-        <input id="suSecA" type="text" placeholder="Your secret answer (remember this!)" />
-
-        <button class="btn btn-primary btn-block" onclick="handleSignup()">🏺 Create Account &amp; Start Trial</button>
-        <p style="text-align:center; margin-top:10px; font-size:11px; color:var(--muted); font-weight:600;" id="signupTrialNote">
-          🎁 10-Day Free Trial • ₹49/month after trial (Zero AutoPay)
-        </p>
-      </div>
-
-      <!-- FORGOT PASSWORD PANE -->
-      <div id="pane-forgot" class="auth-pane">
-        <p class="muted" style="font-size:12px; margin-bottom:10px;">
-          Reset your password using your <strong>Security Answer</strong> OR a <strong>1-Time Reset Code</strong> from Helpline!
-        </p>
-        <label for="fpPhone">Registered Mobile Number (10 digits)</label>
-        <input id="fpPhone" type="tel" maxlength="10" placeholder="Enter your 10-digit number" />
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
-          <button type="button" class="btn btn-outline btn-sm" id="fpModeSecBtn" onclick="setForgotMode('sec')" style="border-color:var(--terracotta); color:var(--terracotta);">🛡️ Security Answer</button>
-          <button type="button" class="btn btn-outline btn-sm" id="fpModeCodeBtn" onclick="setForgotMode('code')">📞 Helpline Reset Code</button>
-        </div>
-
-        <div id="fpSecBox">
-          <div style="font-size:11px; color:var(--forest); font-weight:700; margin-bottom:4px;" id="fpQuestionText">Security Question: (Enter your registered number first)</div>
-          <button type="button" class="auth-link" style="margin-bottom:8px; display:inline-block;" onclick="loadSecurityQuestion()">Load My Question</button>
-          <label for="fpAnswer">Your Secret Answer</label>
-          <input id="fpAnswer" type="text" placeholder="Answer given at signup" />
-        </div>
-
-        <div id="fpCodeBox" style="display:none;">
-          <label for="fpResetCode">1-Time Reset Code from Manager (RST-XXXX)</label>
-          <input id="fpResetCode" type="text" placeholder="e.g. RST-4821" style="text-transform:uppercase;" />
-          <div style="display:flex; gap:6px; margin-bottom:10px;">
-            <a class="btn btn-call btn-sm js-helpline-call" style="flex:1;" href="tel:8160303271">📞 Call Helpline</a>
-            <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="requestResetOnWhatsApp()">📲 Ask on WhatsApp</button>
-          </div>
-        </div>
-
-        <label for="fpNewPassword">New Password</label>
-        <div class="pw-wrap">
-          <input id="fpNewPassword" type="password" placeholder="New password (min 4 chars)" />
-          <button type="button" class="pw-eye" onclick="togglePw('fpNewPassword', this)">👁️</button>
-        </div>
-        <button class="btn btn-forest btn-block" onclick="handleForgotReset()">🔄 Reset Password &amp; Login</button>
-      </div>
+<div id="adminLoginScreen" class="login-wrap">
+  <div class="login-card">
+    <div style="text-align:center; margin-bottom:14px;">
+      <div style="font-size:38px;">🛡️</div>
+      <h1 style="font-size:22px; font-weight:900; color:var(--forest);">Mera Gullak Master Admin</h1>
+      <p class="muted">Manage all linked customer apps, subscriptions, store, orders &amp; helpline <strong>8160303271</strong></p>
     </div>
-
-    <div class="helpline-strip">
-      <span>📞 Need Help? <strong class="js-helpline-num">8160303271</strong></span>
-      <div style="display:flex; gap:6px;">
-        <a class="js-helpline-call" href="tel:8160303271">Call</a>
-        <a class="js-helpline-wa" href="https://wa.me/918160303271?text=Namaste%20Mera%20Gullak%20Helpline%2C%20I%20need%20help!" target="_blank">WhatsApp</a>
-      </div>
-    </div>
+    <label for="admUser">Admin Helpline / ID</label>
+    <input id="admUser" type="tel" value="8160303271" placeholder="8160303271" />
+    <label for="admPass">Admin Password</label>
+    <input id="admPass" type="password" placeholder="Enter admin password" />
+    <p id="admErr" style="color:var(--danger); font-size:12px; font-weight:700; margin-bottom:8px; display:none;"></p>
+    <button class="btn btn-primary btn-block" onclick="handleAdminLogin()">🔓 Open Master Manager</button>
+    <p class="muted" style="text-align:center; margin-top:10px; font-size:11px;">Default password: <code>Admin@8160</code> (change inside Settings)</p>
   </div>
 </div>
 
-<!-- ==================== MAIN APP SHELL ==================== -->
-<div id="appShell" class="app-shell">
+<div id="adminShell" class="admin-shell">
   <header class="topbar">
-    <div class="topbar-left">
-      <h1 id="topBrandTitle">🏺 Mera Gullak</h1>
-      <p id="topUserMeta">User • India</p>
+    <div>
+      <h1>🛡️ Mera Gullak Master Admin</h1>
+      <small id="topHelplineMeta">Official Helpline: 8160303271 • All-App Control Hub</small>
     </div>
-    <div class="streak-chip" id="topStreak">🔥 0 Day Streak</div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button id="syncStatusPill" class="sync-pill" onclick="manualCloudSync()">⚡ Local Hub</button>
+      <a href="./index.html" target="_blank" class="btn btn-gold btn-sm">Open App ↗</a>
+    </div>
   </header>
-  <div id="announceBar" class="announce-bar"><span>📢</span><span id="announceText"></span></div>
-  <div id="trialBar" class="trial-bar">
-    <span id="trialBarText">🎁 Free Trial: 10 days left</span>
-    <button id="trialBarBtn" onclick="openPaywallManual()">₹49 Pro</button>
-  </div>
 
-  <main class="content">
-    <!-- TAB 1: GULLAK -->
-    <section id="tab-gullak" class="tab-panel active">
-      <div class="card card-dark">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-pane="dash" onclick="switchPane('dash')">📊 Dashboard</button>
+      <button class="tab-btn" data-pane="users" onclick="switchPane('users')">👥 Customers</button>
+      <button class="tab-btn" data-pane="codes" onclick="switchPane('codes')">🔑 Unlock &amp; Reset Codes</button>
+      <button class="tab-btn" data-pane="store" onclick="switchPane('store')">🛍️ Store &amp; Orders</button>
+      <button class="tab-btn" data-pane="tickets" onclick="switchPane('tickets')">🎫 Helpline Tickets</button>
+      <button class="tab-btn" data-pane="settings" onclick="switchPane('settings')">⚙️ App Control &amp; Cloud</button>
+    </nav>
+
+    <section id="pane-dash" class="pane active">
+      <div class="kpi-grid">
+        <div class="kpi accent"><small>Total Customers</small><strong id="kpiUsers">0</strong></div>
+        <div class="kpi"><small>Active Free Trials</small><strong id="kpiTrials">0</strong></div>
+        <div class="kpi"><small>Active Paid Pro</small><strong id="kpiPro" style="color:var(--success);">0</strong></div>
+        <div class="kpi"><small>Expired / Locked</small><strong id="kpiLocked" style="color:var(--danger);">0</strong></div>
+        <div class="kpi"><small>Pending Orders</small><strong id="kpiOrders">0</strong></div>
+        <div class="kpi"><small>Open Support Tickets</small><strong id="kpiTickets" style="color:var(--info);">0</strong></div>
+      </div>
+      <div class="notice-box" id="cloudHintBox"></div>
+      <div class="card">
+        <div class="card-title"><span>⚡ Quick Owner Actions</span></div>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="switchPane('codes')">🔑 Issue Pro / Reset Code</button>
+          <button class="btn btn-forest" onclick="openUserModal(null)">➕ Add Customer</button>
+          <button class="btn btn-gold" onclick="switchPane('store')">🛍️ Edit Store Prices</button>
+          <button class="btn btn-call" onclick="switchPane('tickets')">🎫 Helpline Issues</button>
+          <button class="btn btn-outline" onclick="exportUsersCSV()">⬇️ Export Users CSV</button>
+          <button class="btn btn-outline" onclick="manualCloudSync()">🔄 Sync Now</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📢 Live Broadcast Announcement (ALL Customer Apps)</span></div>
+        <input id="quickAnnText" type="text" placeholder="e.g. Offer: ₹50 OFF on Smart-QR Gullak! Call 8160303271" />
+        <div class="action-row">
+          <button class="btn btn-primary btn-sm" onclick="saveQuickAnnouncement(true)">📢 Push Banner ON</button>
+          <button class="btn btn-outline btn-sm" onclick="saveQuickAnnouncement(false)">Hide Banner</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-users" class="pane">
+      <div class="card">
+        <div class="card-title">
+          <span>👥 Customer Directory &amp; Remote Control</span>
+          <div style="display:flex; gap:6px;"><button class="btn btn-forest btn-sm" onclick="openUserModal(null)">➕ Add</button><button class="btn btn-outline btn-sm" onclick="exportUsersCSV()">⬇️ CSV</button></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="userSearch" type="text" placeholder="Search name, phone, or city..." oninput="renderUsers()" style="margin:0;" />
+          <select id="userFilter" onchange="renderUsers()" style="margin:0;">
+            <option value="all">All Customers</option><option value="trial">Active Free Trial</option>
+            <option value="pro">Active Paid Pro</option><option value="expired">Expired / Locked</option><option value="suspended">Suspended by Admin</option>
+          </select>
+        </div>
+        <div id="usersList"></div>
+      </div>
+    </section>
+
+    <section id="pane-codes" class="pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>👑 ₹49 Pro Unlock Code Generator</span></div>
+          <p class="muted" style="margin-bottom:10px;">Generates a phone-locked 30-day code (works <strong>even offline</strong>). Send to customer after receiving ₹49 on <strong>8160303271</strong>.</p>
+          <label for="genProPhone">Customer's 10-Digit Mobile Number</label>
+          <input id="genProPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" />
+          <button class="btn btn-primary btn-block" onclick="generateProCode()">Generate Unlock Code</button>
+          <div id="proTokenBox" class="token-output">
+            <small class="muted">Valid Activation Code (this month):</small><strong id="proTokenVal">MG49-0000</strong>
+            <div class="action-row" style="justify-content:center;"><button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('proTokenVal').textContent)">📋 Copy</button><button class="btn btn-wa btn-sm" onclick="sendProTokenWA()">📲 Send on WhatsApp</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🔑 Forgot Password Reset Code</span></div>
+          <p class="muted" style="margin-bottom:10px;">When a customer calls <strong>8160303271</strong> needing a password reset, issue this 1-time code.</p>
+          <label for="genResetPhone">Customer's 10-Digit Mobile Number</label>
+          <input id="genResetPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" />
+          <button class="btn btn-forest btn-block" onclick="generateResetCode()">Generate Reset Code</button>
+          <div id="resetTokenBox" class="token-output">
+            <small class="muted">Valid Reset Code (this month):</small><strong id="resetTokenVal">RST-0000</strong>
+            <div class="action-row" style="justify-content:center;"><button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('resetTokenVal').textContent)">📋 Copy</button><button class="btn btn-wa btn-sm" onclick="sendResetTokenWA()">📲 Send on WhatsApp</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🌐 Active Global Unlock Codes</span></div>
+        <div id="globalCodesDisplay" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+    </section>
+
+    <section id="pane-store" class="pane">
+      <div class="card"><div class="card-title"><span>🧾 Orders &amp; ₹49 Payment Proofs</span></div><div id="ordersList"></div></div>
+      <div class="card"><div class="card-title"><span>🛍️ Product Catalog Manager</span><button class="btn btn-primary btn-sm" onclick="openProductModal(null)">➕ Add Product</button></div><div id="productsAdminList"></div></div>
+    </section>
+
+    <section id="pane-tickets" class="pane">
+      <div class="card">
+        <div class="card-title"><span>🎫 Customer Support Tickets (Helpline: <span id="tktHelplineLbl">8160303271</span>)</span><button class="btn btn-outline btn-sm" onclick="manualCloudSync()">🔄 Refresh</button></div>
+        <div id="ticketsList"></div>
+      </div>
+    </section>
+
+    <section id="pane-settings" class="pane">
+      <div class="card">
+        <div class="card-title"><span>⚙️ Global App Settings (Pushes to ALL Customer Apps)</span></div>
+        <div class="grid-2">
+          <div><label for="stAppName">App Name</label><input id="stAppName" type="text" /></div>
+          <div><label for="stTrialDays">Free Trial Days</label><input id="stTrialDays" type="number" min="1" /></div>
+          <div><label for="stSubPrice">Subscription Price (₹)</label><input id="stSubPrice" type="number" min="1" /></div>
+          <div><label for="stSubDur">Validity per Payment (Days)</label><input id="stSubDur" type="number" min="1" /></div>
+          <div><label for="stUpi">Owner UPI ID</label><input id="stUpi" type="text" /></div>
+          <div><label for="stHelpline">Helpline Number</label><input id="stHelpline" type="tel" /></div>
+          <div><label for="stWhatsapp">Helpline WhatsApp (91XXXXXXXXXX)</label><input id="stWhatsapp" type="tel" /></div>
+          <div><label for="stUnlockCodes">Global Unlock Codes (comma-separated)</label><input id="stUnlockCodes" type="text" /></div>
+        </div>
+        <label for="stTagline">App Auth Tagline</label><input id="stTagline" type="text" />
+        <label for="stAnnText">Announcement Banner Text</label><input id="stAnnText" type="text" />
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;"><input id="stAnnEnabled" type="checkbox" style="width:auto;margin:0;" /> Enable Global Announcement Banner</label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer;color:var(--danger);"><input id="stMaintMode" type="checkbox" style="width:auto;margin:0;" /> 🚨 Enable Maintenance Mode (Locks ALL Apps)</label>
+        <input id="stMaintMsg" type="text" />
+        <button class="btn btn-primary btn-block" onclick="saveGlobalSettings()">💾 Save &amp; Push to All Linked Apps</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>☁️ Central Cloud Sync (Firebase Realtime DB — Free Tier)</span></div>
+        <p class="muted" style="margin-bottom:10px;">
+          To manage customers across <strong>all phones live</strong>: create a free database at <strong>console.firebase.google.com</strong> → Realtime Database → paste URL below, and put the same URL in <code>DEFAULT_FIREBASE_URL</code> inside <code>index.html</code>.
+        </p>
+        <label for="stFbUrl">Firebase Realtime Database URL</label>
+        <input id="stFbUrl" type="url" placeholder="https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app" />
+        <div class="action-row">
+          <button class="btn btn-forest btn-sm" onclick="saveFirebaseUrl()">💾 Save URL</button>
+          <button class="btn btn-green btn-sm" onclick="testAndPullCloud()">☁️ Test &amp; Pull Cloud</button>
+          <button class="btn btn-primary btn-sm" onclick="pushAllToCloud()">⬆️ Push Local → Cloud</button>
+          <button class="btn btn-outline btn-sm" onclick="clearFirebaseUrl()">Local Only</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔐 Admin Password &amp; Backup</span></div>
+        <div class="grid-2">
           <div>
-            <small style="opacity:0.8; font-size:12px;" id="goalTitleDisplay">Dream Goal 2026</small>
-            <div style="font-size:32px; font-weight:900; margin-top:2px;" id="totalSavedDisplay">₹0</div>
-          </div>
-          <span class="badge badge-gold" id="goalPctBadge">0%</span>
-        </div>
-        <div class="progress-wrap"><div class="progress-fill" id="goalProgressBar" style="width:0%;"></div></div>
-        <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.85;">
-          <span id="goalDaysDisplay">Day 0 / 365</span>
-          <span id="goalTargetDisplay">Target: ₹25,000</span>
-        </div>
-        <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.16);">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <small style="opacity:0.85; font-weight:700;">🎯 Custom Goals (Any Time Period)</small>
-            <button type="button" class="btn btn-gold btn-sm" onclick="openCustomGoalModal()">+ New Goal</button>
-          </div>
-          <div id="customGoalsStrip" class="goal-pill-row"></div>
-        </div>
-      </div>
-
-      <div class="card card-clay">
-        <div class="section-title"><span>✨ Aaj Ka Surprise Gullak</span><span class="badge">Zero AutoPay</span></div>
-        <div class="gullak-stage">
-          <div class="coin-drop" id="coinDropBadge">+₹50 🪙</div>
-          <svg id="gullakSvg" class="gullak-svg" viewBox="0 0 220 220" onclick="unlockTodayTagByClick()" aria-label="Interactive Clay Gullak">
-            <defs><radialGradient id="clayPot" cx="38%" cy="35%" r="65%"><stop offset="0%" stop-color="#E88862"/><stop offset="55%" stop-color="#C65D3B"/><stop offset="100%" stop-color="#8A371D"/></radialGradient></defs>
-            <ellipse cx="110" cy="196" rx="58" ry="11" fill="rgba(44,26,17,0.18)"/>
-            <path d="M72 68 C34 80, 26 128, 42 164 C54 188, 76 196, 110 196 C144 196, 166 188, 178 164 C194 128, 186 80, 148 68 Z" fill="url(#clayPot)"/>
-            <path d="M52 104 Q110 122 168 104" fill="none" stroke="#F5EFE6" stroke-width="3"/>
-            <path d="M48 114 Q110 132 172 114" fill="none" stroke="#F5CB69" stroke-width="2.5" stroke-dasharray="5 6"/>
-            <ellipse cx="110" cy="68" rx="42" ry="11" fill="#A64627"/>
-            <ellipse cx="110" cy="65" rx="38" ry="8" fill="#D9724B"/>
-            <rect x="86" y="61" width="48" height="7" rx="3.5" fill="#2E1108"/>
-            <circle cx="110" cy="148" r="22" fill="#F5EFE6" stroke="#D99B26" stroke-width="2.5"/>
-            <text x="110" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#2C3E35">₹</text>
-          </svg>
-          <p class="muted" style="margin-top:4px;">Unlock today's tag below &amp; scratch the gold foil to reveal!</p>
-        </div>
-
-        <div style="font-size:11px; font-weight:800; color:var(--forest); text-transform:uppercase; letter-spacing:0.4px; margin-top:6px;">
-          🏷️ Daily Surprise Tags <span style="color:var(--terracotta); font-weight:700;">(Today Only Unlocked)</span>
-        </div>
-        <div id="dailyTagStrip" class="tag-strip"></div>
-
-        <div class="scratch-card-box" id="scratchCardBox">
-          <div class="scratch-under">
-            <div class="sc-label" id="scratchDateLabel">TODAY'S SURPRISE TAG</div>
-            <div class="sc-amt" id="surpriseAmtDisplay">₹ ??</div>
-            <div class="sc-sub" id="scratchStatusText">Scratch gold foil or tap to reveal</div>
-          </div>
-          <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
-          <div id="scratchLockCover" class="scratch-lock-cover" onclick="unlockTodayTagByClick()">
-            <div style="font-size:28px; margin-bottom:4px;">🏷️✨</div>
-            <div style="font-size:15px; font-weight:900;">Tap to Unlock Today's Tag</div>
-            <div style="font-size:12px; opacity:0.9; margin-top:2px;">Only today's card opens • Next card unlocks tomorrow</div>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <button class="btn btn-gold" style="flex:1;" id="btnScratchReveal" onclick="unlockAndScratchAll()">✨ Tap to Scratch</button>
-          <button class="btn btn-primary" style="flex:1.4; opacity:0.55;" id="btnDropSurprise" onclick="saveSurprise()" disabled>🪙 Drop in Gullak</button>
-        </div>
-
-        <div class="chip-row">
-          <button class="chip" onclick="quickDrop(20)">+₹20</button>
-          <button class="chip" onclick="quickDrop(50)">+₹50</button>
-          <button class="chip" onclick="quickDrop(100)">+₹100</button>
-          <button class="chip" onclick="quickDrop(200)">+₹200</button>
-          <button class="chip" onclick="quickDrop(500)">+₹500</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title"><span>📜 Recent Gullak Drops</span><span class="muted" id="entryCountLabel">0 entries</span></div>
-        <div id="gullakHistoryList"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>💸 Kharcha Tracker &amp; Smart Cut</span>
-          <span class="badge badge-gold" id="expenseTotalBadge">₹0 spent</span>
-        </div>
-        <p class="muted" style="margin-bottom:10px;">Track daily expenses by category, then tap <strong>Kharcha Kam Karo!</strong> to see where you can save more.</p>
-        <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:8px;">
-          <div>
-            <label for="expCategory">Category</label>
-            <select id="expCategory" style="margin-bottom:8px;">
-              <option value="Food & Delivery">🍔 Food &amp; Delivery</option>
-              <option value="Shopping">🛍️ Shopping</option>
-              <option value="Travel / Auto">🛺 Travel / Auto</option>
-              <option value="Tea & Coffee">☕ Tea &amp; Coffee</option>
-              <option value="Subscriptions">📱 Subscriptions</option>
-              <option value="Bills / Other">🧾 Bills / Other</option>
-            </select>
+            <label for="stNewAdmPw">New Admin Password</label><input id="stNewAdmPw" type="password" placeholder="Min 6 chars" />
+            <button class="btn btn-forest btn-sm" onclick="changeAdminPassword()">Update Password</button>
           </div>
           <div>
-            <label for="expAmount">Amount (₹)</label>
-            <input id="expAmount" type="number" min="1" placeholder="e.g. 240" style="margin-bottom:8px;" />
+            <label>Database Backup / Restore</label>
+            <div class="action-row">
+              <button class="btn btn-outline btn-sm" onclick="exportFullBackup()">⬇️ Backup JSON</button>
+              <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">⬆️ Restore JSON<input type="file" accept="application/json" style="display:none;" onchange="importFullBackup(event)" /></label>
+              <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">🚪 Log Out</button>
+            </div>
           </div>
         </div>
-        <input id="expNote" type="text" placeholder="Optional note (e.g. Zomato dinner, cab)" style="margin-bottom:8px;" />
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <button type="button" class="btn btn-forest btn-sm" style="flex:1;" onclick="addExpenseLog()">+ Log Expense</button>
-          <button type="button" class="btn btn-gold btn-sm" style="flex:1.25;" onclick="runExpenseOptimizer()">🧠 Kharcha Kam Karo!</button>
-        </div>
-        <div id="expenseInsightBox" class="insight-box" style="display:none;"></div>
-        <div id="expenseList" style="margin-top:8px;"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: BACHAYA! -->
-    <section id="tab-bachaya" class="tab-panel">
-      <div class="card card-dark">
-        <small style="opacity:0.8;">IMPULSE SPEND RESCUED</small>
-        <div style="font-size:32px; font-weight:900; margin:4px 0;" id="bachayaTotalDisplay">₹0</div>
-        <p style="font-size:13px; opacity:0.88;">Skip an impulse Zomato/Myntra/Chai order, log it here &amp; move it to your Gullak!</p>
-      </div>
-      <div class="card">
-        <div class="section-title">🛡️ Log a "Bachaya!" Win</div>
-        <div class="chip-row">
-          <button class="chip" onclick="fillBachaya('Skipped Zomato Late Night', 350)">🍕 Zomato ₹350</button>
-          <button class="chip" onclick="fillBachaya('Skipped Fancy Coffee', 220)">☕ Coffee ₹220</button>
-          <button class="chip" onclick="fillBachaya('Skipped Impulse Myntra Sale', 899)">👕 Shopping ₹899</button>
-          <button class="chip" onclick="fillBachaya('Walked Instead of Auto', 80)">🛺 Auto ₹80</button>
-        </div>
-        <label for="bachayaReason">What did you resist buying?</label>
-        <input id="bachayaReason" type="text" placeholder="e.g. Midnight Biryani order" />
-        <label for="bachayaAmt">Amount Saved (₹)</label>
-        <input id="bachayaAmt" type="number" placeholder="e.g. 250" min="1" />
-        <button class="btn btn-primary btn-block" onclick="addBachaya()">🎉 Bachaya! Add to Gullak</button>
-      </div>
-      <div class="card">
-        <div class="section-title">🏆 Your Impulse Wins</div>
-        <div id="bachayaList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SQUAD -->
-    <section id="tab-squad" class="tab-panel">
-      <div class="card card-clay">
-        <div class="section-title"><span>🤝 Squad Gullak Challenge</span><span class="badge badge-green">Goa / Group Goal</span></div>
-        <p class="muted" style="margin-bottom:10px;">Save together with friends or siblings. Transparent &amp; zero pooled-account risk.</p>
-        <div style="display:flex; gap:8px;">
-          <input id="squadMemberName" type="text" placeholder="Friend's name" style="margin:0; flex:1.3;" />
-          <input id="squadMemberAmt" type="number" placeholder="₹ Saved" style="margin:0; flex:0.8;" />
-          <button class="btn btn-forest btn-sm" onclick="addSquadMember()">+ Add</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="section-title"><span>🏅 Squad Leaderboard</span><strong id="squadTotalDisplay" style="color:var(--terracotta);">₹0</strong></div>
-        <div id="squadList"></div>
-        <button class="btn btn-whatsapp btn-block" style="margin-top:12px;" onclick="shareSquadWhatsApp()">📲 Nudge Squad on WhatsApp</button>
-      </div>
-    </section>
-
-    <!-- TAB 4: MONTHLY -->
-    <section id="tab-monthly" class="tab-panel">
-      <div class="card">
-        <div class="section-title">
-          <span id="calMonthTitle">📅 Monthly Surprise Cards</span>
-          <span class="badge badge-green" id="calDaysSavedBadge">0 days</span>
-        </div>
-        <p class="muted">🔒 Every date is a locked surprise scratch card. Only <strong>today's card</strong> can be opened &amp; scratched—tomorrow's card unlocks tomorrow!</p>
-        <div class="cal-grid" id="calendarGrid"></div>
-        <div class="cal-legend">
-          <span>✨ Today (Open)</span>
-          <span>✅ Scratched &amp; Saved</span>
-          <span>🔒 Locked (Next Day / Closed)</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: PARENTS -->
-    <section id="tab-parents" class="tab-panel">
-      <div class="card card-dark">
-        <div class="badge badge-gold" style="margin-bottom:8px;">👨‍👩‍👦 GHAR WALE CONNECT</div>
-        <h2 style="font-size:20px; margin-bottom:4px;">Transparent Student &amp; Family Report</h2>
-        <p style="font-size:13px; opacity:0.85;">Share your real savings discipline with Mummy/Papa in 1 tap—builds trust without surveillance.</p>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-box"><small>Total Gullak Saved</small><strong id="parentTotalSaved">₹0</strong></div>
-        <div class="stat-box"><small>Impulse Rescued</small><strong id="parentBachaya">₹0</strong></div>
-        <div class="stat-box"><small>Current Streak</small><strong id="parentStreak">0 Days</strong></div>
-        <div class="stat-box"><small>Goal Progress</small><strong id="parentPct">0%</strong></div>
-      </div>
-      <div class="card">
-        <label for="parentPhone">Parent's WhatsApp Number (optional)</label>
-        <input id="parentPhone" type="tel" placeholder="e.g. 919876543210" />
-        <button class="btn btn-whatsapp btn-block" onclick="shareParentWhatsApp()">📲 Send Weekly Report to Ghar Wale</button>
-      </div>
-    </section>
-
-    <!-- TAB 6: STORE -->
-    <section id="tab-store" class="tab-panel">
-      <div class="store-banner">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <h2 style="font-size:19px; font-weight:800;">🛍️ Mera Gullak Store</h2>
-            <p style="font-size:12px; opacity:0.86;">Phygital saving tools • Free shipping above ₹499</p>
-          </div>
-          <button class="btn btn-gold btn-sm" onclick="openCartModal()">🛒 Bag (<span id="bagCountBtn">0</span>)</button>
-        </div>
-        <div id="rewardBanner" style="margin-top:10px; background:rgba(217,155,38,0.22); padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700;">
-          🔒 Unlock ₹50 OFF: Hit a 3-day streak or log 1 Bachaya! win
-        </div>
-        <div class="owner-bar">
-          <span>💼 <strong>Owner Profit View</strong> (Cost &amp; Margin %)</span>
-          <label class="switch">
-            <input type="checkbox" id="ownerToggle" onchange="toggleOwnerView()" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-      <div id="ownerSummaryCard" class="card" style="display:none; background:#F0FAF4; border-color:rgba(46,125,79,0.28);">
-        <div class="section-title" style="color:#1E5A37;">📊 Store Margin Snapshot</div>
-        <p style="font-size:13px; color:#1E5A37;" id="ownerSummaryText"></p>
-      </div>
-      <div class="product-grid" id="storeProductGrid"></div>
-    </section>
-
-    <!-- TAB 7: PROFILE & HELPLINE -->
-    <section id="tab-profile" class="tab-panel">
-      <div class="card">
-        <div class="section-title"><span>👤 Profile &amp; Account</span><span class="badge" id="profPhoneBadge"></span></div>
-        <label for="profName">Name</label><input id="profName" type="text" />
-        <label for="profCity">City</label><input id="profCity" type="text" />
-        <label for="profGoalName">Goal Title</label><input id="profGoalName" type="text" />
-        <label for="profGoalTarget">Goal Target (₹)</label><input id="profGoalTarget" type="number" />
-        <button class="btn btn-primary btn-block" onclick="saveProfile()">💾 Save Profile Changes</button>
       </div>
 
-      <div class="card card-clay">
-        <div class="section-title"><span>👑 Subscription Status</span><span class="badge badge-gold" id="profSubBadge">10-Day Free Trial</span></div>
-        <p class="muted" id="profSubDesc" style="margin-bottom:10px;"></p>
-        <button class="btn btn-primary btn-block btn-sm" id="profSubBtn" onclick="openPaywallManual()">💳 Activate Pro</button>
-      </div>
-
-      <div class="card" style="border:1.5px solid rgba(30,107,214,0.25); background:#F5FAFF;">
-        <div class="section-title" style="color:#124285;">
-          <span>📞 Customer Helpline &amp; Support</span>
-          <span class="badge js-helpline-num" style="background:#DCEBFF; color:#124285;" id="profHelplineBadge">8160303271</span>
-        </div>
-        <p class="muted" style="font-size:12px; margin-bottom:10px;">Facing any issue with login, payment, unlock code, or Gullak order? Call or WhatsApp directly.</p>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <a class="btn btn-call btn-sm js-helpline-call" style="flex:1;" href="tel:8160303271">📞 Call <span class="js-helpline-num">8160303271</span></a>
-          <a class="btn btn-whatsapp btn-sm js-helpline-wa" style="flex:1;" href="https://wa.me/918160303271" target="_blank">📲 WhatsApp</a>
-        </div>
-        <label for="ticketSubject">Report a Problem to Manager</label>
-        <select id="ticketSubject">
-          <option value="Payment / Unlock Code">Payment / ₹49 Unlock Code Issue</option>
-          <option value="Login / Password">Login / Password Help</option>
-          <option value="Store Order">Store Merchandise Order</option>
-          <option value="App Bug / Feature">App Bug / Other Problem</option>
-        </select>
-        <textarea id="ticketMsg" rows="2" placeholder="Describe your problem briefly..."></textarea>
-        <button class="btn btn-forest btn-block btn-sm" onclick="submitSupportTicket()">🎫 Submit Ticket to Manager</button>
-        <div id="myTicketsList" style="margin-top:10px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">🔐 Change Password</div>
-        <label for="cpOld">Current Password</label><input id="cpOld" type="password" placeholder="Enter current password" />
-        <label for="cpNew">New Password</label><input id="cpNew" type="password" placeholder="Min 4 characters" />
-        <button class="btn btn-outline btn-block btn-sm" onclick="changePasswordInApp()">Update Password</button>
-      </div>
-
-      <div class="card">
-        <div class="section-title">📦 Data &amp; Privacy</div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="btn btn-forest btn-block btn-sm" onclick="exportCSV()">⬇️ Export Savings CSV</button>
-          <a href="./privacy.html" class="btn btn-outline btn-block btn-sm">🔒 View Privacy Policy</a>
-          <button class="btn btn-outline btn-block btn-sm" onclick="logoutAccount()">🚪 Log Out (Keep Data on Device)</button>
-          <div style="background:#FFF8F0; border:1px dashed rgba(198,93,59,0.35); border-radius:10px; padding:9px 11px; font-size:12px; color:var(--muted); margin-top:4px;">🔒 <strong>Data Reset is Admin-Only:</strong> To reset your Gullak or account data, please contact Helpline <a href="tel:8160303271" style="color:var(--terracotta); font-weight:800; text-decoration:none;">8160303271</a>. Admin verifies your account details before resetting any data.</div>
-        </div>
+      <div class="card" style="border:2px solid rgba(192,57,43,0.45); background:#FFF5F5;">
+        <div class="card-title" style="color:var(--danger);"><span>🚨 1-Click Global Fresh Reset (All Users &amp; Cloud)</span></div>
+        <p class="muted" style="margin-bottom:10px; color:#7F1D1D;">
+          Wipes <strong>all customers, orders, and tickets</strong> from Admin + Firebase Cloud, and forces every customer phone to start <strong>100% fresh on the Sign Up screen</strong> (nobody remains an old user). Use whenever you want a brand-new launch!
+        </p>
+        <button class="btn btn-danger btn-block" onclick="oneClickGlobalFactoryReset()">🔄 1-Click Reset Everything to Fresh Start</button>
       </div>
     </section>
   </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="gullak" onclick="switchTab('gullak')"><span class="ico">🏺</span>Gullak</button>
-    <button class="nav-btn" data-tab="bachaya" onclick="switchTab('bachaya')"><span class="ico">🛡️</span>Bachaya</button>
-    <button class="nav-btn" data-tab="squad" onclick="switchTab('squad')"><span class="ico">🤝</span>Squad</button>
-    <button class="nav-btn" data-tab="monthly" onclick="switchTab('monthly')"><span class="ico">📅</span>Monthly</button>
-    <button class="nav-btn" data-tab="parents" onclick="switchTab('parents')"><span class="ico">👨‍👩‍👦</span>Parents</button>
-    <button class="nav-btn" data-tab="store" onclick="switchTab('store')"><span class="ico">🛍️</span>Store<span class="cart-dot" id="navCartDot">0</span></button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profile</button>
-  </nav>
 </div>
 
-<!-- MODALS -->
-<div id="lightboxModal" class="modal-bg" onclick="if(event.target===this) closeLightbox()">
+<div id="userModal" class="modal-bg" onclick="if(event.target===this) closeModal('userModal')">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong id="lbTitle" style="color:var(--forest); font-size:16px;">Product Preview</strong>
-      <button class="btn btn-outline btn-sm" onclick="closeLightbox()">✕</button>
-    </div>
-    <div id="lbMediaWrap" style="width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:#E8C5B0; margin-bottom:12px;"></div>
-    <div style="display:none; gap:8px; margin-bottom:10px;" id="lbFlipRow">
-      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="flipLightboxSide('front')">Front View</button>
-      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="flipLightboxSide('back')">Back View</button>
-    </div>
-    <p id="lbDesc" class="muted" style="margin-bottom:12px;"></p>
-    <button class="btn btn-primary btn-block" id="lbAddBtn">Add to Bag</button>
+    <div class="card-title"><span id="umTitle">Edit Customer</span><button class="btn btn-outline btn-sm" onclick="closeModal('userModal')">✕</button></div>
+    <label for="umPhone">Mobile Number (10 digits)</label><input id="umPhone" type="tel" maxlength="10" />
+    <label for="umName">Full Name</label><input id="umName" type="text" />
+    <label for="umCity">City</label><input id="umCity" type="text" />
+    <label for="umGoal">Goal Title</label><input id="umGoal" type="text" />
+    <label for="umTarget">Goal Target (₹)</label><input id="umTarget" type="number" />
+    <label for="umNewPw">Set / Reset Password (optional)</label><input id="umNewPw" type="text" placeholder="Leave blank to keep existing" />
+    <label for="umSuspendReason">Suspension Reason (if locked)</label><input id="umSuspendReason" type="text" placeholder="Call 8160303271" />
+    <button class="btn btn-primary btn-block" onclick="saveUserModal()">💾 Save Customer</button>
   </div>
 </div>
 
-<div id="calScratchModal" class="modal-bg" onclick="if(event.target===this) closeCalScratchModal()">
+<div id="prodModal" class="modal-bg" onclick="if(event.target===this) closeModal('prodModal')">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong id="calModalTitle" style="color:var(--forest); font-size:17px;">🎁 Today's Surprise Card</strong>
-      <button class="btn btn-outline btn-sm" onclick="closeCalScratchModal()">✕</button>
+    <div class="card-title"><span id="pmTitle">Edit Product</span><button class="btn btn-outline btn-sm" onclick="closeModal('prodModal')">✕</button></div>
+    <input id="pmId" type="hidden" />
+    <label for="pmName">Product Name</label><input id="pmName" type="text" />
+    <div class="grid-2" style="gap:8px;">
+      <div><label for="pmPrice">Sell Price (₹)</label><input id="pmPrice" type="number" /></div>
+      <div><label for="pmMrp">MRP (₹)</label><input id="pmMrp" type="number" /></div>
+      <div><label for="pmCost">Unit Cost (₹)</label><input id="pmCost" type="number" /></div>
+      <div><label for="pmTag">Badge Tag</label><input id="pmTag" type="text" /></div>
     </div>
-    <p class="muted" style="margin-bottom:10px;">Swipe your finger on the gold foil below to reveal today's Gullak saving surprise!</p>
-    <div class="scratch-card-box" id="calScratchCardBox">
-      <div class="scratch-under">
-        <div class="sc-label" id="calScratchDateLabel">TODAY'S SURPRISE CARD</div>
-        <div class="sc-amt" id="calScratchAmtDisplay">₹ ??</div>
-        <div class="sc-sub" id="calScratchStatusText">Scratch gold foil to reveal</div>
-      </div>
-      <canvas id="calScratchCanvas" class="scratch-canvas"></canvas>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-gold" style="flex:1;" id="calBtnScratchReveal" onclick="unlockAndScratchAll()">✨ Tap to Scratch</button>
-      <button class="btn btn-primary" style="flex:1.4; opacity:0.55;" id="calBtnDropSurprise" onclick="saveSurpriseFromCalendar()" disabled>🪙 Drop in Gullak</button>
-    </div>
+    <label for="pmDesc">Description</label><textarea id="pmDesc" rows="2"></textarea>
+    <label for="pmImg">Image URL (optional)</label><input id="pmImg" type="url" placeholder="https://..." />
+    <button class="btn btn-primary btn-block" onclick="saveProductModal()">💾 Save Product to All Apps</button>
   </div>
 </div>
 
-<div id="cartModal" class="modal-bg" onclick="if(event.target===this) closeCartModal()">
+<div id="resetUserModal" class="modal-bg" onclick="if(event.target===this) closeModal('resetUserModal')">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong style="color:var(--forest); font-size:18px;">🛒 Your Gullak Bag</strong>
-      <button class="btn btn-outline btn-sm" onclick="closeCartModal()">✕</button>
-    </div>
-    <div id="cartItemsWrap"></div>
-    <div id="cartSummaryWrap" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:14px;"></div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
-      <button class="btn btn-whatsapp btn-block" onclick="checkoutWhatsApp()">📲 Order via WhatsApp (<span class="js-helpline-num">8160303271</span>)</button>
-      <button class="btn btn-primary btn-block" onclick="checkoutPlaceOrder()">✅ Place Order (Sends to Admin App)</button>
-    </div>
+    <div class="card-title"><span style="color:var(--danger);">🔐 Verified Customer Data Reset</span><button class="btn btn-outline btn-sm" onclick="closeModal('resetUserModal')">✕</button></div>
+    <div class="notice-box" style="margin-bottom:10px;"><strong>Admin-Only Security Check:</strong> Only reset after verifying the customer's identity on Helpline <strong>8160303271</strong>.</div>
+    <div id="rumSummary" style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:12px; margin-bottom:10px;"></div>
+    <input id="rumTargetPhone" type="hidden" />
+    <label for="rumScope">Select Reset Scope</label>
+    <select id="rumScope">
+      <option value="savings">Reset Savings Data Only (Entries, Bachaya, Streak, Calendar — keeps account &amp; Pro)</option>
+      <option value="full">Full Account Data Reset (Wipes savings &amp; forces customer re-login)</option>
+    </select>
+    <label for="rumConfirmPhone">Step 1: Verify Customer's 10-Digit Mobile Number</label>
+    <input id="rumConfirmPhone" type="tel" maxlength="10" placeholder="Re-enter customer's 10-digit phone" />
+    <label for="rumConfirmWord">Step 2: Type <code>RESET</code> to confirm</label>
+    <input id="rumConfirmWord" type="text" placeholder="Type RESET in capital letters" style="text-transform:uppercase;" />
+    <label for="rumAdminPw">Step 3: Enter Your Admin Password</label>
+    <input id="rumAdminPw" type="password" placeholder="Admin password required" />
+    <p id="rumErr" style="color:var(--danger); font-size:12px; font-weight:700; margin-bottom:8px; display:none;"></p>
+    <button class="btn btn-danger btn-block" onclick="executeVerifiedUserReset()">🔄 Verify &amp; Reset Customer Data</button>
   </div>
 </div>
 
-<div id="editEntryModal" class="modal-bg" onclick="if(event.target===this) closeEditEntryModal()">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:var(--forest); font-size:17px;">✏️ Edit Gullak Entry</strong>
-      <button class="btn btn-outline btn-sm" onclick="closeEditEntryModal()">✕</button>
-    </div>
-    <input id="editEntryId" type="hidden" />
-    <label for="editEntryNote">Description / Note</label>
-    <input id="editEntryNote" type="text" placeholder="e.g. Quick Cash Drop" />
-    <label for="editEntryAmt">Amount (₹)</label>
-    <input id="editEntryAmt" type="number" min="1" placeholder="e.g. 100" />
-    <div style="display:flex; gap:8px; margin-top:4px;">
-      <button class="btn btn-primary" style="flex:1.4;" onclick="saveEditedEntry()">💾 Save Changes</button>
-      <button class="btn btn-outline" style="flex:1; color:var(--danger); border-color:rgba(192,57,43,0.35);" onclick="deleteEntryFromModal()">🗑️ Delete</button>
-    </div>
-  </div>
-</div>
-
-<div id="customGoalModal" class="modal-bg" onclick="if(event.target===this) closeCustomGoalModal()">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:var(--forest); font-size:17px;">🎯 Create Custom Saving Goal</strong>
-      <button class="btn btn-outline btn-sm" onclick="closeCustomGoalModal()">✕</button>
-    </div>
-    <label for="cgTitle">Goal Name</label>
-    <input id="cgTitle" type="text" placeholder="e.g. Bike Downpayment, iPhone, Emergency Fund" />
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-      <div>
-        <label for="cgTarget">Target Amount (₹)</label>
-        <input id="cgTarget" type="number" min="100" value="15000" />
-      </div>
-      <div>
-        <label for="cgDays">Time Period (Days)</label>
-        <input id="cgDays" type="number" min="1" max="3650" value="90" />
-      </div>
-    </div>
-    <div class="chip-row">
-      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=30">30 Days</button>
-      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=90">90 Days</button>
-      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=180">180 Days</button>
-      <button type="button" class="chip" onclick="document.getElementById('cgDays').value=365">365 Days</button>
-    </div>
-    <button type="button" class="btn btn-primary btn-block" onclick="saveCustomGoal()">💾 Save &amp; Activate Goal</button>
-  </div>
-</div>
-
-<!-- PAYWALL / SUSPENSION / MAINTENANCE LOCK -->
-<div id="paywallScreen" class="paywall-screen">
-  <div class="paywall-card">
-    <div class="lock-icon-circle" id="pwIcon">🔒</div>
-    <h2 style="text-align:center; font-size:20px; font-weight:900; color:var(--forest); margin-bottom:4px;" id="pwHeading">10-Day Free Trial Ended</h2>
-    <p style="text-align:center; font-size:13px; color:var(--muted);" id="pwSubtext">
-      Your <strong id="pwSavedAmt" style="color:var(--terracotta);">₹0</strong> Gullak savings &amp; <strong id="pwStreak">0-day</strong> streak are 100% safe.
-    </p>
-    <div id="pwPaymentSection">
-      <div class="price-hero">
-        <div style="font-size:11px; letter-spacing:0.6px; opacity:0.85; font-weight:700;">MERA GULLAK PRO • ZERO AUTOPAY</div>
-        <div class="big-amt">₹<span id="pwPriceAmt">49</span> <span style="font-size:15px; font-weight:600; color:#fff;">/ <span id="pwDurationLbl">30 days</span></span></div>
-        <div style="font-size:12px; opacity:0.85; margin-top:4px;">Manual UPI payment • No auto-debit ever</div>
-      </div>
-      <ul class="paywall-perks">
-        <li>✅ Unlimited Daily Surprise Gullak &amp; Scratch Cards</li>
-        <li>✅ Bachaya!, Squads, Monthly Calendar &amp; Parent Reports</li>
-        <li>✅ Automatic ₹50 OFF Store Reward &amp; CSV Export</li>
-      </ul>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="btn btn-primary btn-block" onclick="payViaUPI()">💳 Pay ₹<span class="js-sub-price">49</span> via UPI (GPay / PhonePe / Paytm)</button>
-        <button class="btn btn-whatsapp btn-block" onclick="sendPaymentProofWhatsApp()">📲 Send Screenshot to Helpline (<span class="js-helpline-num">8160303271</span>)</button>
-      </div>
-      <div class="unlock-box">
-        <label for="unlockCodeInput">Already paid? Enter Activation Code</label>
-        <div style="display:flex; gap:8px;">
-          <input id="unlockCodeInput" type="text" placeholder="MG49PRO or MG49-XXXX" style="margin:0; flex:1; text-transform:uppercase;" />
-          <button class="btn btn-forest btn-sm" onclick="verifyUnlockCode()">🔓 Unlock</button>
-        </div>
-        <p id="unlockErr" style="color:var(--danger); font-size:12px; font-weight:700; margin-top:6px; display:none;"></p>
-      </div>
-    </div>
-    <div style="display:flex; gap:8px; margin-top:10px;">
-      <a class="btn btn-call btn-sm js-helpline-call" style="flex:1;" href="tel:8160303271">📞 Call <span class="js-helpline-num">8160303271</span></a>
-      <button id="pwBackBtn" class="btn btn-outline btn-sm" style="flex:1; display:none;" onclick="closePaywallManual()">← Back to App</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast">Saved!</div>
+<div id="toast" class="toast">Done!</div>
 
 <script>
-const STORAGE_KEY = 'mera_gullak_v2_state';
-const PHOTO_KEY = 'mera_gullak_v2_photos';
-const TRIAL_ORIGIN_KEY = 'mera_gullak_trial_origin_v1';
 const HUB_DB_KEY = 'mera_gullak_hub_db_v1';
 const CLOUD_URL_KEY = 'mera_gullak_firebase_url_v1';
+const ADMIN_AUTH_KEY = 'mera_gullak_admin_creds_v1';
+const ADMIN_SESSION_KEY = 'mera_gullak_admin_session_v1';
 const TOKEN_SALT = 'MG_HUB_8160303271_V3';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_FIREBASE_URL = 'https://mera-gullak-default-rtdb.asia-southeast1.firebasedatabase.app';
 
 const DEFAULT_SETTINGS = {
-  appName: 'Mera Gullak',
-  tagline: 'Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.',
-  trialDays: 10, subPrice: 49, subDurationDays: 30,
-  upiId: 'meragullak@upi', helpline: '8160303271', whatsapp: '918160303271',
-  unlockCodes: ['MG49PRO', 'GULLAK49', 'PRO2026'],
-  announcementEnabled: false, announcementText: '',
+  appName: 'Mera Gullak', tagline: 'Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.',
+  trialDays: 10, subPrice: 49, subDurationDays: 30, upiId: 'meragullak@upi', helpline: '8160303271', whatsapp: '918160303271',
+  unlockCodes: ['MG49PRO', 'GULLAK49', 'PRO2026'], announcementEnabled: false, announcementText: '',
   maintenanceMode: false, maintenanceMsg: 'Scheduled update in progress. Please call helpline 8160303271 for urgent help.',
   appResetEpoch: 0
 };
@@ -852,10 +352,8 @@ const DEFAULT_PRODUCTS = [
   { id: 'squad-pack', name: 'Squad Challenge Pack (4 Gullaks + 4 Tags)', price: 999, mrp: 1599, cost: 340, tag: 'GOA TRIP PACK', desc: '4 handcrafted terracotta gullaks + 4 Kalawa Smart-QR tags for roommates or siblings.', hasBack: false, type: 'squad', imgUrl: '' }
 ];
 
-const _memStore = {};
-function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return _memStore[k] || null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { _memStore[k] = String(v); } }
-function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) { delete _memStore[k]; } }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function normPhone(p) { const d = String(p || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : d; }
 function mgHash(str) {
@@ -876,1017 +374,300 @@ function makePhoneToken(prefix, phone, mTag) {
 }
 function makePasswordHash(phone, pw) { return mgHash(`PW|${TOKEN_SALT}|${normPhone(phone)}|${String(pw)}`); }
 
-let APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
-let PRODUCTS = DEFAULT_PRODUCTS.slice();
-let state = null;
-let customPhotos = {};
-try { customPhotos = JSON.parse(lsGet(PHOTO_KEY) || '{}') || {}; } catch (e) { customPhotos = {}; }
-let activeLightboxProduct = null, activeLightboxSide = 'front', forgotMode = 'sec';
-let scratchInitedForDay = null, calScratchInitedForDay = null;
-
 let hubChannel = null;
-try {
-  if ('BroadcastChannel' in window) {
-    hubChannel = new BroadcastChannel('mera_gullak_hub');
-    hubChannel.onmessage = () => { loadHubDBLocal(); applyRemoteControls(); };
-  }
-} catch (e) {}
+try { if ('BroadcastChannel' in window) { hubChannel = new BroadcastChannel('mera_gullak_hub'); hubChannel.onmessage = () => { loadDB(); renderAll(); }; } } catch (e) {}
+let DB = null, editingUserPhone = null;
 
-function getFirebaseUrl() {
-  const u = (lsGet(CLOUD_URL_KEY) || DEFAULT_FIREBASE_URL || '').trim().replace(/\/+$/, '');
-  return u && u.startsWith('https://') ? u : '';
-}
-function readHubDB() {
+function getFirebaseUrl() { const u = (lsGet(CLOUD_URL_KEY) || DEFAULT_FIREBASE_URL || '').trim().replace(/\/+$/, ''); return u && u.startsWith('https://') ? u : ''; }
+function loadDB() {
   try {
     const raw = lsGet(HUB_DB_KEY);
     if (raw) {
-      const db = JSON.parse(raw);
-      if (db && typeof db === 'object') {
-        db.settings = Object.assign({}, DEFAULT_SETTINGS, db.settings || {});
-        if (!Array.isArray(db.products) || !db.products.length) db.products = DEFAULT_PRODUCTS.slice();
-        if (!db.users || typeof db.users !== 'object') db.users = {};
-        if (!Array.isArray(db.orders)) db.orders = [];
-        if (!Array.isArray(db.tickets)) db.tickets = [];
-        return db;
-      }
+      const p = JSON.parse(raw);
+      DB = { settings: Object.assign({}, DEFAULT_SETTINGS, p.settings || {}), products: (Array.isArray(p.products) && p.products.length) ? p.products : DEFAULT_PRODUCTS.slice(), users: (p.users && typeof p.users === 'object') ? p.users : {}, orders: Array.isArray(p.orders) ? p.orders : [], tickets: Array.isArray(p.tickets) ? p.tickets : [], updatedAt: p.updatedAt || Date.now() };
+      return DB;
     }
   } catch (e) {}
-  return { settings: Object.assign({}, DEFAULT_SETTINGS), products: DEFAULT_PRODUCTS.slice(), users: {}, orders: [], tickets: [], updatedAt: Date.now() };
+  DB = { settings: Object.assign({}, DEFAULT_SETTINGS), products: DEFAULT_PRODUCTS.slice(), users: {}, orders: [], tickets: [], updatedAt: Date.now() };
+  return DB;
 }
-function writeHubDB(db) {
-  db.updatedAt = Date.now(); lsSet(HUB_DB_KEY, JSON.stringify(db));
-  if (hubChannel) { try { hubChannel.postMessage({ type: 'hub_updated', at: db.updatedAt }); } catch (e) {} }
+function saveDB(pushCloud = false) {
+  DB.updatedAt = Date.now(); lsSet(HUB_DB_KEY, JSON.stringify(DB));
+  if (hubChannel) { try { hubChannel.postMessage({ type: 'hub_updated', at: DB.updatedAt }); } catch (e) {} }
+  if (pushCloud && getFirebaseUrl()) pushAllToCloud(true);
 }
-function loadHubDBLocal() {
-  const db = readHubDB();
-  APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, db.settings || {});
-  if (Array.isArray(db.products) && db.products.length) PRODUCTS = db.products;
-  if (checkGlobalFactoryReset(APP_SETTINGS)) return;
-  applySettingsToDOM();
-}
-const APP_EPOCH_KEY = 'mera_gullak_app_epoch_v1';
-
-function checkGlobalFactoryReset(settingsObj) {
-  if (!settingsObj || !settingsObj.appResetEpoch) return false;
-  const remoteEpoch = Number(settingsObj.appResetEpoch) || 0;
-  const localEpoch = Number(lsGet(APP_EPOCH_KEY) || 0);
-  if (remoteEpoch > 0 && remoteEpoch > localEpoch) {
-    lsSet(APP_EPOCH_KEY, String(remoteEpoch));
-    lsRemove(STORAGE_KEY);
-    lsRemove(PHOTO_KEY);
-    lsRemove(TRIAL_ORIGIN_KEY);
-    state = null;
-    customPhotos = {};
-    // Keep only fresh settings/products in hub cache
-    const freshDb = {
-      settings: Object.assign({}, DEFAULT_SETTINGS, settingsObj),
-      products: PRODUCTS.length ? PRODUCTS : DEFAULT_PRODUCTS.slice(),
-      users: {}, orders: [], tickets: [], updatedAt: Date.now()
-    };
-    lsSet(HUB_DB_KEY, JSON.stringify(freshDb));
-    showAuthScreen('signup');
-    showToast('🔄 App reset to fresh start by Admin. Please Sign Up as a new user.');
-    return true;
-  }
-  return false;
-}
-
-function applySettingsToDOM() {
-  const phone = APP_SETTINGS.helpline || '8160303271';
-  const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(phone));
-  document.title = `${APP_SETTINGS.appName || 'Mera Gullak'} — Daily Surprise Saving App`;
-  const at = document.getElementById('authBrandTitle'), tt = document.getElementById('topBrandTitle'), asub = document.getElementById('authBrandSub');
-  if (at) at.textContent = APP_SETTINGS.appName || 'Mera Gullak';
-  if (tt) tt.textContent = '🏺 ' + (APP_SETTINGS.appName || 'Mera Gullak');
-  if (asub && APP_SETTINGS.tagline) asub.textContent = APP_SETTINGS.tagline;
-  document.querySelectorAll('.js-helpline-num').forEach(el => { el.textContent = phone; });
-  document.querySelectorAll('.js-helpline-call').forEach(el => { el.setAttribute('href', 'tel:' + phone); });
-  document.querySelectorAll('.js-helpline-wa').forEach(el => { el.setAttribute('href', `https://wa.me/${wa}?text=${encodeURIComponent('Namaste Mera Gullak Helpline, I need help!')}`); });
-  document.querySelectorAll('.js-sub-price').forEach(el => { el.textContent = APP_SETTINGS.subPrice; });
-  const pp = document.getElementById('pwPriceAmt'), pd = document.getElementById('pwDurationLbl'), sn = document.getElementById('signupTrialNote');
-  if (pp) pp.textContent = APP_SETTINGS.subPrice;
-  if (pd) pd.textContent = `${APP_SETTINGS.subDurationDays} days`;
-  if (sn) sn.textContent = `🎁 ${APP_SETTINGS.trialDays}-Day Free Trial • ₹${APP_SETTINGS.subPrice}/month after trial (Zero AutoPay)`;
-  const ab = document.getElementById('announceBar'), ax = document.getElementById('announceText');
-  if (ab && ax) {
-    if (APP_SETTINGS.announcementEnabled && APP_SETTINGS.announcementText) { ax.textContent = APP_SETTINGS.announcementText; ab.classList.add('show'); }
-    else ab.classList.remove('show');
-  }
-}
-function getOrSetTrialOrigin() {
-  let o = Number(lsGet(TRIAL_ORIGIN_KEY));
-  if (!o || isNaN(o)) { o = Date.now(); lsSet(TRIAL_ORIGIN_KEY, String(o)); }
-  return o;
-}
-function getDeviceId() {
-  let id = lsGet('mera_gullak_device_id');
-  if (!id) { id = 'DEV-' + Math.random().toString(36).slice(2, 10).toUpperCase(); lsSet('mera_gullak_device_id', id); }
-  return id;
-}
-function buildUserSyncRecord() {
-  if (!state || !state.user) return null;
-  return {
-    phone: normPhone(state.user.phone), name: state.user.name, city: state.user.city,
-    goalName: state.user.goalName, goalTarget: Number(state.user.goalTarget) || 25000,
-    passHash: state.user.passHash || '', secQ: state.user.secQ || 'pet', secAHash: state.user.secAHash || '',
-    totalSaved: getTotalSaved(), totalBachaya: getTotalBachaya(), streak: state.streak || 0,
-    trialStart: state.trialStart, sub: state.sub || { active: false, paidAt: null, expiresAt: null, code: '' },
-    suspended: !!state.suspended, suspendReason: state.suspendReason || '',
-    deviceId: getDeviceId(), createdAt: state.createdAt || state.trialStart, lastActive: Date.now()
-  };
-}
-function syncUserToHubLocal() {
-  if (!state || !state.user || !state.user.phone) return;
-  const db = readHubDB(), p = normPhone(state.user.phone);
-  db.users[p] = Object.assign({}, db.users[p] || {}, buildUserSyncRecord());
-  writeHubDB(db);
-}
-async function fbRequest(path, method = 'GET', data = null) {
+async function fbReq(path, method = 'GET', data = null) {
   const base = getFirebaseUrl(); if (!base) return null;
-  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 5500);
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 7000);
   try {
     const opts = { method, signal: ctrl.signal, headers: { 'Content-Type': 'application/json' } };
     if (data !== null) opts.body = JSON.stringify(data);
-    const res = await fetch(`${base}/${path}.json`, opts);
-    clearTimeout(t);
+    const res = await fetch(`${base}/${path}.json`, opts); clearTimeout(t);
     return res.ok ? await res.json() : null;
   } catch (e) { clearTimeout(t); return null; }
 }
-async function syncWithCloud(forcePush = false) {
-  if (!getFirebaseUrl()) return;
-  try {
-    const [rs, rp] = await Promise.all([fbRequest('settings'), fbRequest('products')]);
-    const db = readHubDB();
-    if (rs && typeof rs === 'object') {
-      APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, rs);
-      db.settings = APP_SETTINGS;
-      if (checkGlobalFactoryReset(APP_SETTINGS)) return;
-    }
-    if (rp) {
-      const list = Array.isArray(rp) ? rp.filter(Boolean) : Object.values(rp).filter(Boolean);
-      if (list.length) { PRODUCTS = list; db.products = list; }
-    }
-    writeHubDB(db); applySettingsToDOM();
-    if (state && state.user && state.user.phone) {
-      const p = normPhone(state.user.phone);
-      const ru = await fbRequest(`users/${p}`);
-      if (ru && typeof ru === 'object') mergeAdminOverrides(ru);
-      if (forcePush || !ru) await fbRequest(`users/${p}`, 'PUT', buildUserSyncRecord());
-      else await fbRequest(`users/${p}`, 'PATCH', { totalSaved: getTotalSaved(), totalBachaya: getTotalBachaya(), streak: state.streak || 0, lastActive: Date.now(), deviceId: getDeviceId() });
-      const rt = await fbRequest('tickets');
-      if (rt && typeof rt === 'object') { db.tickets = (Array.isArray(rt) ? rt : Object.values(rt)).filter(Boolean); writeHubDB(db); }
-    }
-    if (state && !state.loggedOut) { enforceSubscriptionLock(); renderMyTickets(); renderStore(); renderSubscriptionUI(); }
-  } catch (e) {}
+async function manualCloudSync() {
+  const pill = document.getElementById('syncStatusPill');
+  if (!getFirebaseUrl()) { loadDB(); renderAll(); pill.textContent = '⚡ Local Hub'; pill.classList.remove('cloud'); return showToast('Local Hub refreshed'); }
+  pill.textContent = '🔄 Syncing...';
+  const r = await fbReq('');
+  if (r && typeof r === 'object') {
+    if (r.settings) DB.settings = Object.assign({}, DEFAULT_SETTINGS, r.settings);
+    if (r.products) DB.products = (Array.isArray(r.products) ? r.products : Object.values(r.products)).filter(Boolean);
+    if (r.users && typeof r.users === 'object') DB.users = r.users;
+    if (r.orders) DB.orders = (Array.isArray(r.orders) ? r.orders : Object.values(r.orders)).filter(Boolean).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    if (r.tickets) DB.tickets = (Array.isArray(r.tickets) ? r.tickets : Object.values(r.tickets)).filter(Boolean).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    saveDB(false); renderAll(); pill.textContent = '☁️ Cloud Live'; pill.classList.add('cloud'); showToast('☁️ Synced live from Firebase!');
+  } else { pill.textContent = '⚠️ Cloud Err'; pill.classList.remove('cloud'); showToast('Could not reach Firebase URL.'); }
 }
-function mergeAdminOverrides(ru) {
-  if (!state || !ru) return;
-  if (ru.name) state.user.name = ru.name;
-  if (ru.city) state.user.city = ru.city;
-  if (ru.goalName) state.user.goalName = ru.goalName;
-  if (ru.goalTarget) state.user.goalTarget = Number(ru.goalTarget) || state.user.goalTarget;
-  if (ru.passHash && ru.passUpdatedByAdminAt && ru.passUpdatedByAdminAt > (state.user.passUpdatedAt || 0)) {
-    state.user.passHash = ru.passHash; state.user.passUpdatedAt = ru.passUpdatedByAdminAt;
-  }
-  if (ru.trialStart && Number(ru.trialStart) > 0) state.trialStart = Number(ru.trialStart);
-  if (ru.sub && typeof ru.sub === 'object') {
-    if (ru.sub.forceRevoked || (Number(ru.sub.expiresAt) || 0) >= ((state.sub && Number(state.sub.expiresAt)) || 0)) state.sub = ru.sub;
-  }
-  state.suspended = !!ru.suspended; state.suspendReason = ru.suspendReason || '';
-  if (ru.forceResetAt && Number(ru.forceResetAt) > Number(state.lastAdminResetAt || 0)) {
-    state.lastAdminResetAt = Number(ru.forceResetAt);
-    state.entries = [];
-    state.bachaya = [];
-    state.calDays = {};
-    state.dailySurprises = {};
-    state.cart = [];
-    state.orders = [];
-    state.streak = 0;
-    if (state.squad && state.squad.length > 0) {
-      state.squad = [{ name: (state.user.name || 'Saver') + ' (You)', amount: 0 }];
-    }
-    if (ru.forceResetType === 'full') state.loggedOut = true;
-    saveState(false);
-    showToast('🔄 Your account data was reset by Admin after verification.');
-    if (ru.forceResetType === 'full') { showAuthScreen('login'); return; }
-  }
-  saveState(false);
+async function pushAllToCloud(silent = false) {
+  if (!getFirebaseUrl()) { if (!silent) showToast('Paste Firebase URL first'); return; }
+  const payload = { settings: DB.settings, products: DB.products, users: DB.users, orders: Object.fromEntries(DB.orders.map(o => [o.id, o])), tickets: Object.fromEntries(DB.tickets.map(t => [t.id, t])), updatedAt: Date.now() };
+  const ok = await fbReq('', 'PUT', payload); if (!silent) showToast(ok ? '⬆️ Full DB pushed to Cloud!' : 'Push failed — check Firebase rules');
 }
-function applyRemoteControls() {
-  if (!state || !state.user || !state.user.phone) return;
-  const ru = readHubDB().users[normPhone(state.user.phone)];
-  if (ru) mergeAdminOverrides(ru);
-  enforceSubscriptionLock(); renderAll();
+function saveFirebaseUrl() {
+  const url = document.getElementById('stFbUrl').value.trim().replace(/\/+$/, '');
+  if (url && !url.startsWith('https://')) return showToast('URL must start with https://');
+  lsSet(CLOUD_URL_KEY, url); updateSyncHint(); showToast(url ? 'Firebase URL saved!' : 'Switched to Local Hub mode.');
+}
+function clearFirebaseUrl() { document.getElementById('stFbUrl').value = ''; saveFirebaseUrl(); }
+async function testAndPullCloud() { saveFirebaseUrl(); await manualCloudSync(); }
+function updateSyncHint() {
+  const has = !!getFirebaseUrl(), pill = document.getElementById('syncStatusPill'), box = document.getElementById('cloudHintBox');
+  if (has) { pill.textContent = '☁️ Cloud Live'; pill.classList.add('cloud'); box.innerHTML = '<strong>☁️ Cloud Connected:</strong> Managing all customer phones live via <code>' + esc(getFirebaseUrl()) + '</code>.'; }
+  else { pill.textContent = '⚡ Local Hub'; pill.classList.remove('cloud'); box.innerHTML = '<strong>⚡ Local Hub Mode:</strong> Syncs live with <code>index.html</code> on this browser, and offline codes work for <em>all</em> phones. Paste your free Firebase Realtime DB URL inside <strong>⚙️ App Control &amp; Cloud</strong> to manage all customer phones live across India.'; }
 }
 
-// AUTH HANDLERS
-function showAuthMsg(msg, ok = false) {
-  const e = document.getElementById('authErrorBox'), s = document.getElementById('authSuccessBox');
-  e.style.display = 'none'; s.style.display = 'none';
-  if (!msg) return;
-  if (ok) { s.textContent = msg; s.style.display = 'block'; } else { e.textContent = msg; e.style.display = 'block'; }
+function getAdminCreds() { try { const r = lsGet(ADMIN_AUTH_KEY); if (r) return JSON.parse(r); } catch (e) {} return { id: '8160303271', passHash: mgHash(`ADM|${TOKEN_SALT}|8160303271|Admin@8160`) }; }
+function handleAdminLogin() {
+  const id = normPhone(document.getElementById('admUser').value), pw = document.getElementById('admPass').value, c = getAdminCreds(), err = document.getElementById('admErr');
+  if (id !== c.id || mgHash(`ADM|${TOKEN_SALT}|${id}|${pw}`) !== c.passHash) { err.textContent = 'Invalid Admin ID or Password. Default: 8160303271 / Admin@8160'; err.style.display = 'block'; return; }
+  err.style.display = 'none'; lsSet(ADMIN_SESSION_KEY, '1'); openAdminApp();
 }
-function switchAuthPane(pane) {
-  showAuthMsg('');
-  document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
-  document.querySelectorAll('.auth-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + pane));
-  if (pane === 'forgot' && state && state.user && state.user.phone) { document.getElementById('fpPhone').value = state.user.phone; loadSecurityQuestion(); }
-  if (pane === 'login' && state && state.user && state.user.phone) document.getElementById('loginPhone').value = state.user.phone;
+function changeAdminPassword() {
+  const np = document.getElementById('stNewAdmPw').value; if (!np || np.length < 6) return showToast('Min 6 characters');
+  const c = getAdminCreds(); c.passHash = mgHash(`ADM|${TOKEN_SALT}|${c.id}|${np}`); lsSet(ADMIN_AUTH_KEY, JSON.stringify(c)); document.getElementById('stNewAdmPw').value = ''; showToast('Admin password updated ✅');
 }
-function togglePw(id, btn) { const el = document.getElementById(id); if (!el) return; const show = el.type === 'password'; el.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁️'; }
-function setForgotMode(mode) {
-  forgotMode = mode;
-  document.getElementById('fpSecBox').style.display = mode === 'sec' ? 'block' : 'none';
-  document.getElementById('fpCodeBox').style.display = mode === 'code' ? 'block' : 'none';
-  document.getElementById('fpModeSecBtn').style.borderColor = mode === 'sec' ? 'var(--terracotta)' : 'var(--border)';
-  document.getElementById('fpModeSecBtn').style.color = mode === 'sec' ? 'var(--terracotta)' : 'var(--forest)';
-  document.getElementById('fpModeCodeBtn').style.borderColor = mode === 'code' ? 'var(--terracotta)' : 'var(--border)';
-  document.getElementById('fpModeCodeBtn').style.color = mode === 'code' ? 'var(--terracotta)' : 'var(--forest)';
-}
-function secQLabel(c) {
-  return ({ pet: "What is your pet's / childhood nickname?", school: 'What is your first school name?', city: 'Which city were you born in?', food: 'What is your favorite food?' })[c] || "What is your pet's / childhood nickname?";
-}
-function defaultState(u) {
-  const origin = getOrSetTrialOrigin();
-  return { user: u, entries: [], expenses: [], goals: [{ id: 'goal-default', title: u.goalName || 'Dream Goal 2026', target: Number(u.goalTarget) || 25000, days: 365, createdAt: Date.now() }], activeGoalId: 'goal-default', squad: [{ name: u.name + ' (You)', amount: 0 }], calDays: {}, cart: [], orders: [], streak: 0, parentPhone: '', trialStart: origin, createdAt: Date.now(), loggedOut: false, suspended: false, suspendReason: '', dailySurprises: {}, sub: { active: false, paidAt: null, expiresAt: null, code: '' } };
-}
-function sanitizeState(s) {
-  if (!s || typeof s !== 'object' || !s.user || typeof s.user !== 'object') return null;
-  s.user.name = s.user.name || 'Saver'; s.user.phone = normPhone(s.user.phone || ''); s.user.city = s.user.city || 'India';
-  s.user.goalName = s.user.goalName || 'Dream Goal 2026'; s.user.goalTarget = Math.max(1, Number(s.user.goalTarget) || 25000);
-  if (!Array.isArray(s.entries)) s.entries = []; if (!Array.isArray(s.bachaya)) s.bachaya = [];
-  if (!Array.isArray(s.squad) || !s.squad.length) s.squad = [{ name: s.user.name + ' (You)', amount: 0 }];
-  if (!s.calDays || typeof s.calDays !== 'object') s.calDays = {};
-  if (!Array.isArray(s.cart)) s.cart = []; if (!Array.isArray(s.orders)) s.orders = [];
-  if (typeof s.streak !== 'number' || isNaN(s.streak)) s.streak = 0;
-  if (typeof s.parentPhone !== 'string') s.parentPhone = '';
-  if (!s.trialStart || isNaN(Number(s.trialStart))) s.trialStart = getOrSetTrialOrigin();
-  if (!s.dailySurprises || typeof s.dailySurprises !== 'object') s.dailySurprises = {};
-  if (!s.sub || typeof s.sub !== 'object') s.sub = { active: false, paidAt: null, expiresAt: null, code: '' };
-  if (!Array.isArray(s.expenses)) s.expenses = [];
-  if (!Array.isArray(s.goals) || !s.goals.length) {
-    s.goals = [{ id: 'goal-default', title: s.user.goalName || 'Dream Goal 2026', target: Number(s.user.goalTarget) || 25000, days: 365, createdAt: Date.now() }];
-  }
-  if (!s.activeGoalId) s.activeGoalId = s.goals[0].id;
-  if (typeof s.loggedOut !== 'boolean') s.loggedOut = false;
-  return s;
-}
-function handleSignup() {
-  const name = document.getElementById('suName').value.trim();
-  const phone = normPhone(document.getElementById('suPhone').value);
-  const city = document.getElementById('suCity').value.trim() || 'India';
-  const goalName = document.getElementById('suGoalName').value.trim() || 'Dream Goal 2026';
-  const goalTarget = Math.max(500, Number(document.getElementById('suGoalTarget').value) || 25000);
-  const pw = document.getElementById('suPassword').value, pw2 = document.getElementById('suPassword2').value;
-  const secQ = document.getElementById('suSecQ').value, secA = document.getElementById('suSecA').value.trim().toLowerCase();
-  if (!name) return showAuthMsg('Please enter your full name.');
-  if (phone.length !== 10) return showAuthMsg('Please enter a valid 10-digit Indian mobile number.');
-  if (!pw || pw.length < 4) return showAuthMsg('Password must be at least 4 characters.');
-  if (pw !== pw2) return showAuthMsg('Passwords do not match.');
-  if (!secA) return showAuthMsg('Please enter a secret security answer for password recovery.');
-  if (readHubDB().users[phone]) {
-    switchAuthPane('login'); document.getElementById('loginPhone').value = phone;
-    return showAuthMsg('Account already exists for this number. Please Login or tap Forgot Password.');
-  }
-  state = defaultState({ name, phone, city, goalName, goalTarget, passHash: makePasswordHash(phone, pw), passUpdatedAt: Date.now(), secQ, secAHash: mgHash(`SEC|${TOKEN_SALT}|${phone}|${secA}`) });
-  saveState(true); syncWithCloud(true); showApp(); showToast('Welcome to Mera Gullak! 10-day free trial started 🏺');
-}
-async function handleLogin() {
-  const phone = normPhone(document.getElementById('loginPhone').value), pw = document.getElementById('loginPassword').value;
-  if (phone.length !== 10) return showAuthMsg('Enter your registered 10-digit mobile number.');
-  if (!pw) return showAuthMsg('Please enter your password.');
-  const h = makePasswordHash(phone, pw), db = readHubDB();
-  if (state && normPhone(state.user.phone) === phone && state.user.passHash === h) {
-    state.loggedOut = false; saveState(true); syncWithCloud(false); showApp(); return showToast('Welcome back! 🏺');
-  }
-  let found = db.users[phone] || null;
-  if (getFirebaseUrl()) { const cu = await fbRequest(`users/${phone}`); if (cu) found = Object.assign({}, found || {}, cu); }
-  if (!found) return showAuthMsg('No account found for this number. Please tap Sign Up.');
-  if (found.passHash !== h) return showAuthMsg(`Incorrect password. Tap "Forgot Password?" or call Helpline ${APP_SETTINGS.helpline}.`);
-  if (!state || normPhone(state.user.phone) !== phone) {
-    state = defaultState({ name: found.name || 'Saver', phone, city: found.city || 'India', goalName: found.goalName || 'Dream Goal 2026', goalTarget: Number(found.goalTarget) || 25000, passHash: found.passHash, passUpdatedAt: found.passUpdatedByAdminAt || found.passUpdatedAt || Date.now(), secQ: found.secQ || 'pet', secAHash: found.secAHash || '' });
-    if (found.trialStart) state.trialStart = Number(found.trialStart);
-    if (found.sub) state.sub = found.sub;
-    state.suspended = !!found.suspended; state.suspendReason = found.suspendReason || '';
-  } else mergeAdminOverrides(found);
-  state.loggedOut = false; saveState(true); showApp(); showToast(`Welcome back, ${state.user.name}! 🏺`);
-}
-function loadSecurityQuestion() {
-  const p = normPhone(document.getElementById('fpPhone').value), el = document.getElementById('fpQuestionText');
-  if (p.length !== 10) { el.textContent = 'Enter your 10-digit mobile number first.'; return; }
-  const u = (state && normPhone(state.user.phone) === p) ? state.user : readHubDB().users[p];
-  el.textContent = (u && u.secQ) ? ('Question: ' + secQLabel(u.secQ)) : `Account not found locally. Use "Helpline Reset Code" or call ${APP_SETTINGS.helpline}.`;
-}
-function requestResetOnWhatsApp() {
-  const p = normPhone(document.getElementById('fpPhone').value) || 'Not entered';
-  const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(APP_SETTINGS.helpline));
-  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`🔑 Mera Gullak Password Reset Help\nPhone: ${p}\nPlease send my Reset Code (RST-XXXX).`)}`, '_blank');
-}
-async function handleForgotReset() {
-  const phone = normPhone(document.getElementById('fpPhone').value), np = document.getElementById('fpNewPassword').value;
-  if (phone.length !== 10) return showAuthMsg('Enter your registered 10-digit mobile number.');
-  if (!np || np.length < 4) return showAuthMsg('New password must be at least 4 characters.');
-  const db = readHubDB();
-  let u = (state && normPhone(state.user.phone) === phone) ? state.user : db.users[phone];
-  if (!u && getFirebaseUrl()) u = await fbRequest(`users/${phone}`);
-  if (!u) return showAuthMsg(`No account found for ${phone}. Call Helpline ${APP_SETTINGS.helpline}.`);
-  if (forgotMode === 'sec') {
-    const ans = document.getElementById('fpAnswer').value.trim().toLowerCase();
-    if (!ans) return showAuthMsg('Please enter your security answer.');
-    if (mgHash(`SEC|${TOKEN_SALT}|${phone}|${ans}`) !== u.secAHash) return showAuthMsg(`Wrong answer. Try "Helpline Reset Code" or call ${APP_SETTINGS.helpline}.`);
-  } else {
-    const code = (document.getElementById('fpResetCode').value || '').trim().toUpperCase();
-    if (code !== makePhoneToken('RST', phone)) return showAuthMsg(`Invalid Reset Code. Call/WhatsApp Helpline ${APP_SETTINGS.helpline}.`);
-  }
-  const nh = makePasswordHash(phone, np);
-  if (state && normPhone(state.user.phone) === phone) { state.user.passHash = nh; state.user.passUpdatedAt = Date.now(); state.loggedOut = false; saveState(true); }
-  db.users[phone] = Object.assign({}, db.users[phone] || u, { passHash: nh, passUpdatedAt: Date.now() }); writeHubDB(db);
-  if (getFirebaseUrl()) await fbRequest(`users/${phone}`, 'PATCH', { passHash: nh, passUpdatedAt: Date.now() });
-  document.getElementById('fpNewPassword').value = ''; document.getElementById('fpAnswer').value = ''; document.getElementById('fpResetCode').value = '';
-  showAuthMsg('✅ Password reset! Logging you in...', true);
-  setTimeout(() => { if (state && normPhone(state.user.phone) === phone) showApp(); else { switchAuthPane('login'); document.getElementById('loginPhone').value = phone; } }, 750);
-}
-function showAuthScreen(pane = 'login') {
-  document.documentElement.classList.remove('mg-skip-auth', 'mg-locked');
-  document.getElementById('paywallScreen').classList.remove('locked');
-  document.getElementById('appShell').style.display = 'none';
-  document.getElementById('authScreen').style.display = 'flex';
-  switchAuthPane(pane);
-}
-function loadState() {
-  loadHubDBLocal();
-  try {
-    const raw = lsGet(STORAGE_KEY);
-    if (raw) {
-      const parsed = sanitizeState(JSON.parse(raw));
-      if (parsed) { state = parsed; if (state.loggedOut === true) { showAuthScreen('login'); return; } showApp(); return; }
-    }
-  } catch (e) {}
-  showAuthScreen('signup');
-}
-function saveState(push = true) { if (!state) return; lsSet(STORAGE_KEY, JSON.stringify(state)); if (push) { try { syncUserToHubLocal(); } catch (e) {} } }
-function logoutAccount() { if (!confirm('Log out? Your data stays safe on this device.')) return; state.loggedOut = true; saveState(true); showAuthScreen('login'); showToast('Logged out safely'); }
-function changePasswordInApp() {
-  const o = document.getElementById('cpOld').value, n = document.getElementById('cpNew').value;
-  if (!o || !n || n.length < 4) return showToast('Enter old & new password (min 4 chars)');
-  if (makePasswordHash(state.user.phone, o) !== state.user.passHash) return showToast('Current password is wrong');
-  state.user.passHash = makePasswordHash(state.user.phone, n); state.user.passUpdatedAt = Date.now(); saveState(true);
-  if (getFirebaseUrl()) fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', { passHash: state.user.passHash, passUpdatedAt: Date.now() });
-  document.getElementById('cpOld').value = ''; document.getElementById('cpNew').value = ''; showToast('Password updated ✅');
-}
+function logoutAdmin() { lsSet(ADMIN_SESSION_KEY, '0'); document.getElementById('adminShell').style.display = 'none'; document.getElementById('adminLoginScreen').style.display = 'flex'; }
+function openAdminApp() { document.getElementById('adminLoginScreen').style.display = 'none'; document.getElementById('adminShell').style.display = 'block'; loadDB(); renderAll(); updateSyncHint(); if (getFirebaseUrl()) manualCloudSync(); }
 
-// SUBSCRIPTION & LOCKS
-function getSubStatus() {
-  if (!state) return { mode: 'trial', locked: false, daysLeft: APP_SETTINGS.trialDays };
-  if (APP_SETTINGS.maintenanceMode) return { mode: 'maintenance', locked: true, daysLeft: 0 };
-  if (state.suspended) return { mode: 'suspended', locked: true, daysLeft: 0 };
+function switchPane(name) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === name)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name)); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function copyText(t) { try { navigator.clipboard.writeText(t); showToast(`Copied: ${t}`); } catch (e) { prompt('Copy code:', t); } }
+function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2500); }
+function getUserStatus(u) {
+  if (u.suspended) return { code: 'suspended', label: 'SUSPENDED', badge: 'badge-red', days: 0 };
   const now = Date.now();
-  if (state.sub && state.sub.active && state.sub.expiresAt && now < state.sub.expiresAt) return { mode: 'pro', locked: false, daysLeft: Math.max(1, Math.ceil((state.sub.expiresAt - now) / DAY_MS)) };
-  const end = (state.trialStart || getOrSetTrialOrigin()) + Math.max(1, Number(APP_SETTINGS.trialDays) || 10) * DAY_MS;
-  if (now < end) return { mode: 'trial', locked: false, daysLeft: Math.max(1, Math.ceil((end - now) / DAY_MS)) };
-  return { mode: 'expired', locked: true, daysLeft: 0 };
-}
-function enforceSubscriptionLock() {
-  if (!state || state.loggedOut) return false;
-  const st = getSubStatus(), pw = document.getElementById('paywallScreen'), shell = document.getElementById('appShell'), ps = document.getElementById('pwPaymentSection'), bb = document.getElementById('pwBackBtn');
-  document.getElementById('pwSavedAmt').textContent = '₹' + getTotalSaved().toLocaleString('en-IN');
-  document.getElementById('pwStreak').textContent = `${state.streak || 0}-day`;
-  if (st.locked) {
-    document.documentElement.classList.add('mg-locked'); document.documentElement.classList.remove('mg-skip-auth');
-    shell.style.display = 'none'; pw.classList.add('locked'); bb.style.display = 'none';
-    if (st.mode === 'maintenance') { document.getElementById('pwIcon').textContent = '🛠️'; document.getElementById('pwHeading').textContent = 'App Under Maintenance'; document.getElementById('pwSubtext').textContent = APP_SETTINGS.maintenanceMsg || `Call Helpline ${APP_SETTINGS.helpline}.`; ps.style.display = 'none'; }
-    else if (st.mode === 'suspended') { document.getElementById('pwIcon').textContent = '⛔'; document.getElementById('pwHeading').textContent = 'Account Locked by Admin'; document.getElementById('pwSubtext').textContent = state.suspendReason || `Call Helpline ${APP_SETTINGS.helpline}.`; ps.style.display = 'none'; }
-    else { document.getElementById('pwIcon').textContent = '🔒'; document.getElementById('pwHeading').textContent = `${APP_SETTINGS.trialDays}-Day Free Trial Ended`; document.getElementById('pwSubtext').innerHTML = `Your <strong style="color:var(--terracotta);">₹${getTotalSaved().toLocaleString('en-IN')}</strong> savings &amp; <strong>${state.streak || 0}-day</strong> streak are safe. Subscribe to unlock.`; ps.style.display = 'block'; }
-    return true;
-  }
-  document.documentElement.classList.remove('mg-locked'); document.documentElement.classList.add('mg-skip-auth');
-  pw.classList.remove('locked'); shell.style.display = 'block'; ps.style.display = 'block'; return false;
-}
-function openPaywallManual() {
-  const st = getSubStatus();
-  document.getElementById('pwIcon').textContent = '👑';
-  document.getElementById('pwHeading').textContent = st.mode === 'pro' ? 'Extend Mera Gullak Pro' : 'Upgrade to Mera Gullak Pro';
-  document.getElementById('pwPaymentSection').style.display = 'block';
-  document.getElementById('pwBackBtn').style.display = st.locked ? 'none' : 'block';
-  document.getElementById('paywallScreen').classList.add('locked');
-}
-function closePaywallManual() { if (!getSubStatus().locked) document.getElementById('paywallScreen').classList.remove('locked'); }
-function payViaUPI() {
-  window.location.href = `upi://pay?pa=${encodeURIComponent(APP_SETTINGS.upiId)}&pn=${encodeURIComponent(APP_SETTINGS.appName)}&am=${APP_SETTINGS.subPrice}&cu=INR&tn=${encodeURIComponent('Mera Gullak Pro ' + state.user.phone)}`;
-  showToast(`Opening UPI app for ₹${APP_SETTINGS.subPrice}...`);
-}
-function sendPaymentProofWhatsApp() {
-  const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(APP_SETTINGS.helpline));
-  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`Namaste! I paid ₹${APP_SETTINGS.subPrice} for Mera Gullak Pro.\nName: ${state.user.name}\nPhone: ${state.user.phone}\nCity: ${state.user.city}\nPlease unlock my app!`)}`, '_blank');
-  const order = { id: 'SUB-' + Date.now().toString().slice(-6), type: 'subscription', phone: normPhone(state.user.phone), customerName: state.user.name, city: state.user.city, items: `Mera Gullak Pro (${APP_SETTINGS.subDurationDays} days)`, total: Number(APP_SETTINGS.subPrice) || 49, status: 'Pending', date: todayKey(), createdAt: Date.now() };
-  const db = readHubDB(); db.orders.unshift(order); writeHubDB(db);
-  if (getFirebaseUrl()) fbRequest(`orders/${order.id}`, 'PUT', order);
-}
-function verifyUnlockCode() {
-  const inp = document.getElementById('unlockCodeInput'), err = document.getElementById('unlockErr');
-  const code = (inp.value || '').trim().toUpperCase();
-  const globals = (APP_SETTINGS.unlockCodes || []).map(c => String(c).trim().toUpperCase());
-  if (!globals.includes(code) && code !== makePhoneToken('MG49', state.user.phone)) {
-    err.textContent = `Invalid code. Pay ₹${APP_SETTINGS.subPrice} & contact Helpline ${APP_SETTINGS.helpline}.`; err.style.display = 'block'; return;
-  }
-  err.style.display = 'none';
-  const now = Date.now(), dur = Math.max(1, Number(APP_SETTINGS.subDurationDays) || 30);
-  const base = (state.sub && state.sub.expiresAt && state.sub.expiresAt > now) ? state.sub.expiresAt : now;
-  state.sub = { active: true, paidAt: now, expiresAt: base + dur * DAY_MS, code, forceRevoked: false };
-  saveState(true); if (getFirebaseUrl()) fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', { sub: state.sub });
-  inp.value = ''; enforceSubscriptionLock(); renderAll(); showToast(`🎉 Pro Unlocked for ${dur} Days!`);
-}
-function renderSubscriptionUI() {
-  const st = getSubStatus(), bar = document.getElementById('trialBar'), bt = document.getElementById('trialBarText'), bb = document.getElementById('trialBarBtn');
-  const pb = document.getElementById('profSubBadge'), pd = document.getElementById('profSubDesc'), pbtn = document.getElementById('profSubBtn');
-  if (st.mode === 'pro') {
-    bar.classList.add('pro'); bt.textContent = `👑 Pro Active • ${st.daysLeft}d left`; bb.textContent = 'Extend';
-    pb.textContent = 'PRO ACTIVE'; pd.textContent = `Subscribed (₹${APP_SETTINGS.subPrice}). ${st.daysLeft} days left.`; pbtn.textContent = `🔄 Extend +${APP_SETTINGS.subDurationDays}d (₹${APP_SETTINGS.subPrice})`;
-  } else if (st.mode === 'trial') {
-    bar.classList.remove('pro'); bt.textContent = `🎁 Free Trial: ${st.daysLeft}d left (₹${APP_SETTINGS.subPrice}/mo after)`; bb.textContent = `₹${APP_SETTINGS.subPrice} Pro`;
-    pb.textContent = `${st.daysLeft} DAYS LEFT`; pd.textContent = `${APP_SETTINGS.trialDays}-day trial ends in ${st.daysLeft} days. Unlocks for ₹${APP_SETTINGS.subPrice} after.`; pbtn.textContent = `💳 Unlock Pro Now (₹${APP_SETTINGS.subPrice})`;
-  }
-}
-
-// SUPPORT TICKETS
-function submitSupportTicket() {
-  const subject = document.getElementById('ticketSubject').value, message = document.getElementById('ticketMsg').value.trim();
-  if (!message) return showToast('Please describe your problem first');
-  const t = { id: 'TKT-' + Date.now().toString().slice(-6), phone: normPhone(state.user.phone), name: state.user.name, city: state.user.city, subject, message, status: 'Open', adminReply: '', date: todayKey(), createdAt: Date.now() };
-  const db = readHubDB(); db.tickets.unshift(t); writeHubDB(db);
-  if (getFirebaseUrl()) fbRequest(`tickets/${t.id}`, 'PUT', t);
-  document.getElementById('ticketMsg').value = ''; renderMyTickets(); showToast(`🎫 Ticket ${t.id} sent to Admin!`);
-}
-function renderMyTickets() {
-  const w = document.getElementById('myTicketsList'); if (!w || !state || !state.user) return;
-  const mine = (readHubDB().tickets || []).filter(t => normPhone(t.phone) === normPhone(state.user.phone)).slice(0, 4);
-  w.innerHTML = mine.map(t => `<div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:9px;margin-top:7px;font-size:12px;"><div style="display:flex;justify-content:space-between;"><strong>${esc(t.subject)}</strong><span class="badge ${t.status==='Resolved'?'badge-green':'badge-gold'}">${esc(t.status)}</span></div><div class="muted" style="font-size:11px;margin-top:2px;">${esc(t.message)}</div>${t.adminReply ? `<div style="margin-top:6px;background:#E8F6EE;color:#1E5A37;padding:6px 8px;border-radius:8px;font-weight:700;">Admin: ${esc(t.adminReply)}</div>` : ''}</div>`).join('');
-}
-
-// APP HELPERS
-function showApp() {
-  document.documentElement.classList.add('mg-skip-auth'); document.getElementById('authScreen').style.display = 'none';
-  try { if (!enforceSubscriptionLock()) { document.getElementById('appShell').style.display = 'block'; renderAll(); } } catch (e) { document.getElementById('appShell').style.display = 'block'; }
-  syncWithCloud(false);
-}
-function switchTab(tab) {
-  if (enforceSubscriptionLock()) return;
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-function getTotalSaved() { return state.entries.reduce((s, e) => s + Number(e.amount || 0), 0); }
-function getTotalBachaya() { return state.bachaya.reduce((s, b) => s + Number(b.amount || 0), 0); }
-function hasDiscountUnlocked() { return state.streak >= 3 || state.bachaya.length >= 1; }
-function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function formatDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-
-// SCRATCH CARDS & CALENDAR
-function getOrCreateTodaySurprise() {
-  if (!state.dailySurprises) state.dailySurprises = {};
-  const tk = todayKey();
-  if (!state.dailySurprises[tk]) {
-    const pool = [20, 30, 50, 75, 100, 120, 150, 200, 250]; let h = 0;
-    const seed = tk + ':' + (state.user ? state.user.phone || state.user.name : 'gullak');
-    for (let i = 0; i < seed.length; i++) h = ((h << 5) - h) + seed.charCodeAt(i);
-    state.dailySurprises[tk] = { amount: pool[Math.abs(h) % pool.length], unlocked: false, scratched: false, claimed: false };
-    saveState(false);
-  }
-  return state.dailySurprises[tk];
-}
-function setupGoldFoilCanvas(cid, bid) {
-  const canvas = document.getElementById(cid), box = document.getElementById(bid); if (!canvas || !box) return;
-  const w = box.clientWidth || 340, h = box.clientHeight || 158; canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d'), g = ctx.createLinearGradient(0,0,w,h);
-  g.addColorStop(0,'#F0C454'); g.addColorStop(0.5,'#D99B26'); g.addColorStop(1,'#B87B14');
-  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle = 'rgba(255,248,220,0.3)'; ctx.lineWidth = 10;
-  for (let x = -h; x < w + h; x += 34) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+h,h); ctx.stroke(); }
-  ctx.fillStyle = '#3B2504'; ctx.textAlign = 'center'; ctx.font = '900 17px sans-serif'; ctx.fillText('✨ SCRATCH GOLD FOIL ✨', w/2, h/2 - 4);
-  ctx.font = '700 12px sans-serif'; ctx.fillText("Swipe finger to reveal today's ₹ surprise", w/2, h/2 + 18);
-  if (!canvas.dataset.bound) {
-    canvas.dataset.bound = '1'; let down = false, ticks = 0;
-    const scratchAt = (cx, cy) => {
-      const rec = getOrCreateTodaySurprise(); if (!rec.unlocked || rec.scratched || rec.claimed) return;
-      const r = canvas.getBoundingClientRect(), c = canvas.getContext('2d');
-      c.globalCompositeOperation = 'destination-out'; c.beginPath();
-      c.arc((cx-r.left)*(canvas.width/r.width), (cy-r.top)*(canvas.height/r.height), 22, 0, Math.PI*2); c.fill();
-      if ((++ticks) % 6 === 0) {
-        const d = c.getImageData(0,0,canvas.width,canvas.height).data; let cl = 0, sm = 0;
-        for (let i = 3; i < d.length; i += 64) { sm++; if (d[i] < 128) cl++; }
-        if (cl / sm > 0.34) { rec.scratched = true; saveState(false); renderScratchCard(); renderCalScratchModalUI(); showToast(`🎉 Scratched! Today's Surprise is ₹${rec.amount}!`); }
-      }
-    };
-    canvas.addEventListener('pointerdown', e => { down = true; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} scratchAt(e.clientX, e.clientY); });
-    canvas.addEventListener('pointermove', e => { if (down) scratchAt(e.clientX, e.clientY); });
-    canvas.addEventListener('pointerup', () => { down = false; }); canvas.addEventListener('pointercancel', () => { down = false; });
-  }
-}
-function renderDailyTagStrip() {
-  const s = document.getElementById('dailyTagStrip'); if (!s || !state) return;
-  const now = new Date(), tk = todayKey(), dn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], arr = [];
-  for (let o = -2; o <= 4; o++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + o), dk = formatDateKey(d);
-    const rec = state.dailySurprises && state.dailySurprises[dk], saved = state.calDays && state.calDays[dk];
-    const isT = dk === tk, isF = o > 0, isTm = o === 1;
-    let cls = 'day-tag', ic = '🔒';
-    if (isT) { cls += (rec && rec.claimed) ? ' is-today is-claimed' : ' is-today'; ic = (rec && rec.claimed) ? '✅' : '✨'; }
-    else if (!isF && ((rec && rec.claimed) || saved)) { cls += ' is-claimed'; ic = '✅'; }
-    else cls += ' is-locked';
-    const lbl = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-    arr.push(`<div class="${cls}" id="tag-${dk}" onclick="handleDayTagClick('${dk}','${lbl}',${isT},${isF},${isTm})"><div class="dt-day">${isT?'TODAY':dn[d.getDay()]}</div><div class="dt-num">${d.getDate()}</div><div class="dt-st">${ic}</div></div>`);
-  }
-  s.innerHTML = arr.join('');
-}
-function handleDayTagClick(dk, lbl, isT, isF, isTm) {
-  if (!isT) {
-    const el = document.getElementById('tag-' + dk); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-    if (isTm) return showToast(`🔒 Locked! Udya (${lbl}) scratch sathi open hoil!`);
-    if (isF) return showToast(`🔒 Locked! ${lbl} la open hoil!`);
-    const a = (state.dailySurprises && state.dailySurprises[dk] && state.dailySurprises[dk].claimed) ? state.dailySurprises[dk].amount : (state.calDays && state.calDays[dk]);
-    return showToast(a ? `✅ ${lbl} la ₹${a} save kele hote!` : '🔒 Closed! Fkt aajchi tarikh open karta yete.');
-  }
-  unlockTodayTagByClick();
-}
-function unlockTodayTagByClick() {
-  const rec = getOrCreateTodaySurprise();
-  if (rec.claimed) return showToast(`✅ Aajcha ₹${rec.amount} card saved! Udya next card open hoil.`);
-  if (!rec.unlocked) { rec.unlocked = true; saveState(false); renderScratchCard(); showToast("🏷️ Today's card unlocked! Scratch the gold foil!"); const g = document.getElementById('gullakSvg'); if (g) { g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce'); } }
-  else if (!rec.scratched) showToast('👆 Scratch the gold foil or tap "Tap to Scratch"!');
-}
-function unlockAndScratchAll() {
-  const rec = getOrCreateTodaySurprise(); if (rec.claimed) return showToast(`✅ Today's ₹${rec.amount} card already claimed!`);
-  rec.unlocked = true; rec.scratched = true; saveState(false); renderScratchCard(); renderCalScratchModalUI(); showToast(`🎉 Revealed: ₹${rec.amount}!`);
-}
-function renderScratchCard() {
-  const tk = todayKey(), rec = getOrCreateTodaySurprise(), nice = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  document.getElementById('scratchDateLabel').textContent = `TODAY'S CARD • ${nice}`;
-  document.getElementById('surpriseAmtDisplay').textContent = (rec.scratched || rec.claimed) ? ('₹' + rec.amount) : '₹ ??';
-  const lc = document.getElementById('scratchLockCover'), cv = document.getElementById('scratchCanvas'), bs = document.getElementById('btnScratchReveal'), bd = document.getElementById('btnDropSurprise'), st = document.getElementById('scratchStatusText');
-  if (rec.claimed) { lc.classList.add('unlocked'); cv.classList.add('revealed'); st.textContent = '✅ Dropped! Next card unlocks tomorrow.'; bs.textContent = '✅ Claimed Today'; bs.disabled = true; bs.style.opacity = '0.55'; bd.textContent = '✅ Saved Today'; bd.disabled = true; bd.style.opacity = '0.55'; }
-  else if (rec.scratched) { lc.classList.add('unlocked'); cv.classList.add('revealed'); st.textContent = "Tap 'Drop in Gullak' to save!"; bs.textContent = '✨ Revealed'; bs.disabled = true; bs.style.opacity = '0.55'; bd.textContent = `🪙 Drop ₹${rec.amount} in Gullak`; bd.disabled = false; bd.style.opacity = '1'; }
-  else if (rec.unlocked) { lc.classList.add('unlocked'); cv.classList.remove('revealed'); st.textContent = 'Scratch the gold foil to reveal!'; bs.textContent = '✨ Tap to Scratch'; bs.disabled = false; bs.style.opacity = '1'; bd.textContent = '🔒 Scratch First'; bd.disabled = true; bd.style.opacity = '0.55'; if (scratchInitedForDay !== tk) { scratchInitedForDay = tk; setTimeout(() => setupGoldFoilCanvas('scratchCanvas', 'scratchCardBox'), 40); } }
-  else { lc.classList.remove('unlocked'); cv.classList.remove('revealed'); st.textContent = "Click to unlock today's card"; bs.textContent = '🔓 Unlock & Scratch'; bs.disabled = false; bs.style.opacity = '1'; bd.textContent = '🔒 Unlock First'; bd.disabled = true; bd.style.opacity = '0.55'; if (scratchInitedForDay !== tk) { scratchInitedForDay = tk; setTimeout(() => setupGoldFoilCanvas('scratchCanvas', 'scratchCardBox'), 40); } }
-}
-function saveSurprise() {
-  const rec = getOrCreateTodaySurprise();
-  if (rec.claimed) return showToast('✅ Already saved today!');
-  if (!rec.scratched) return showToast('✨ Scratch today\'s gold foil first!');
-  rec.claimed = true; saveState(true); addDeposit(rec.amount, `Surprise Card (${todayKey()})`);
-}
-function openCalScratchModal() {
-  const rec = getOrCreateTodaySurprise(); rec.unlocked = true; saveState(false);
-  document.getElementById('calScratchModal').classList.add('open'); renderCalScratchModalUI();
-  if (!rec.scratched && !rec.claimed && calScratchInitedForDay !== todayKey()) { calScratchInitedForDay = todayKey(); setTimeout(() => setupGoldFoilCanvas('calScratchCanvas', 'calScratchCardBox'), 50); }
-}
-function closeCalScratchModal() { document.getElementById('calScratchModal').classList.remove('open'); }
-function renderCalScratchModalUI() {
-  const rec = getOrCreateTodaySurprise(), nice = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  document.getElementById('calModalTitle').textContent = `🎁 ${nice} Surprise Card`;
-  document.getElementById('calScratchDateLabel').textContent = `TODAY'S CARD • ${nice}`;
-  document.getElementById('calScratchAmtDisplay').textContent = (rec.scratched || rec.claimed) ? ('₹' + rec.amount) : '₹ ??';
-  const cv = document.getElementById('calScratchCanvas'), bs = document.getElementById('calBtnScratchReveal'), bd = document.getElementById('calBtnDropSurprise'), st = document.getElementById('calScratchStatusText');
-  if (rec.claimed) { cv.classList.add('revealed'); st.textContent = '✅ Already saved! Tomorrow opens next card.'; bs.textContent = '✅ Claimed'; bs.disabled = true; bs.style.opacity = '0.55'; bd.textContent = '✅ Saved Today'; bd.disabled = true; bd.style.opacity = '0.55'; }
-  else if (rec.scratched) { cv.classList.add('revealed'); st.textContent = 'Tap below to drop into your Gullak!'; bs.textContent = '✨ Revealed'; bs.disabled = true; bs.style.opacity = '0.55'; bd.textContent = `🪙 Drop ₹${rec.amount} in Gullak`; bd.disabled = false; bd.style.opacity = '1'; }
-  else { cv.classList.remove('revealed'); st.textContent = 'Swipe gold foil to reveal!'; bs.textContent = '✨ Tap to Scratch'; bs.disabled = false; bs.style.opacity = '1'; bd.textContent = '🔒 Scratch First'; bd.disabled = true; bd.style.opacity = '0.55'; }
-}
-function saveSurpriseFromCalendar() { saveSurprise(); renderCalScratchModalUI(); setTimeout(closeCalScratchModal, 500); }
-function handleCalendarCardClick(dayNum, dk, lbl) {
-  const todayNum = new Date().getDate(), el = document.getElementById('cal-day-' + dayNum);
-  if (dk === todayKey()) { const rec = getOrCreateTodaySurprise(); if (rec.claimed) showToast(`✅ Aaj (${lbl}) ₹${rec.amount} save zale! Udya ${todayNum+1} tarikh cha card open hoil.`); else openCalScratchModal(); return; }
-  if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-  if (dayNum === todayNum + 1) showToast(`🔒 Locked! ${dayNum} tarikh cha card udya scratch sathi open hoil!`);
-  else if (dayNum > todayNum) showToast(`🔒 Locked! Ha card ${lbl} la scratch sathi available hoil!`);
-  else { const a = (state.calDays && state.calDays[dk]) || (state.dailySurprises && state.dailySurprises[dk] && state.dailySurprises[dk].claimed && state.dailySurprises[dk].amount); showToast(a ? `✅ ${lbl} la ₹${a} save kele hote! (Locked)` : `🔒 Closed! Aaj fkt ${todayNum} tarikh cha card open karta yeto.`); }
-}
-
-// DEPOSITS, BACHAYA, SQUAD, PARENTS
-function quickDrop(a) { addDeposit(a, 'Quick Cash Drop'); }
-function addDeposit(amount, note) {
-  const tk = todayKey(); state.entries.unshift({ id: Date.now(), amount: Number(amount), note, date: tk });
-  if (!state.calDays[tk]) state.streak = (state.streak || 0) + 1;
-  state.calDays[tk] = (state.calDays[tk] || 0) + Number(amount);
-  if (state.squad.length) state.squad[0].amount = getTotalSaved();
-  saveState(true);
-  if (getFirebaseUrl()) fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', { totalSaved: getTotalSaved(), streak: state.streak, lastActive: Date.now() });
-  const c = document.getElementById('coinDropBadge'); c.textContent = `+₹${amount} 🪙`; c.classList.remove('animate'); void c.offsetWidth; c.classList.add('animate');
-  const g = document.getElementById('gullakSvg'); g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce');
-  renderAll(); showToast(`+₹${amount} dropped into Mera Gullak! 🏺`);
-}
-function fillBachaya(r, a) { document.getElementById('bachayaReason').value = r; document.getElementById('bachayaAmt').value = a; }
-function addBachaya() {
-  const r = document.getElementById('bachayaReason').value.trim(), a = Number(document.getElementById('bachayaAmt').value);
-  if (!r || !a || a <= 0) return showToast('Enter what you skipped & the ₹ amount');
-  state.bachaya.unshift({ id: Date.now(), reason: r, amount: a, date: todayKey() });
-  document.getElementById('bachayaReason').value = ''; document.getElementById('bachayaAmt').value = '';
-  addDeposit(a, 'Bachaya: ' + r);
-}
-function addSquadMember() {
-  const n = document.getElementById('squadMemberName').value.trim(), a = Number(document.getElementById('squadMemberAmt').value) || 0;
-  if (!n) return showToast('Enter friend name');
-  state.squad.push({ name: n, amount: a }); document.getElementById('squadMemberName').value = ''; document.getElementById('squadMemberAmt').value = '';
-  saveState(false); renderSquad(); showToast(`${n} added to Squad!`);
-}
-function shareSquadWhatsApp() {
-  const tot = state.squad.reduce((s, m) => s + Number(m.amount), 0), lines = state.squad.map((m, i) => `${i+1}. ${m.name}: ₹${m.amount}`).join('%0A');
-  window.open(`https://wa.me/?text=🏺 *Mera Gullak Squad Update*%0A${lines}%0A%0ATotal: *₹${tot}*`, '_blank');
-}
-function shareParentWhatsApp() {
-  const p = (document.getElementById('parentPhone').value || '').replace(/\D/g, ''); state.parentPhone = p; saveState(false);
-  const tot = getTotalSaved(), b = getTotalBachaya(), t = Math.max(1, Number(state.user.goalTarget) || 25000);
-  const msg = `🙏 Namaste! *Mera Gullak Update* from ${state.user.name} (${state.user.city})%0A🏺 Saved: *₹${tot}* (${Math.min(100,Math.round((tot/t)*100))}% of ₹${t})%0A🛡️ Bachaya!: *₹${b}*%0A🔥 Streak: *${state.streak} days*`;
-  window.open(p ? `https://wa.me/${p}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
-}
-
-// STUDIO MOCKUPS & STORE
-function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function drawStudioMockup(canvas, product, side = 'front') {
-  const ctx = canvas.getContext('2d'), W = canvas.width = 600, H = canvas.height = 600;
-  const bg = ctx.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#F3DFCF'); bg.addColorStop(0.55,'#E8C5B0'); bg.addColorStop(1,'#D3A68A');
-  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
-  const sun = ctx.createRadialGradient(140,120,30,180,180,440); sun.addColorStop(0,'rgba(255,250,240,0.55)'); sun.addColorStop(1,'rgba(255,250,240,0)'); ctx.fillStyle = sun; ctx.fillRect(0,0,W,H);
-  ctx.save(); ctx.fillStyle = 'rgba(65,34,18,0.22)'; ctx.filter = 'blur(18px)'; ctx.beginPath(); ctx.ellipse(315,485,175,34,0,0,Math.PI*2); ctx.fill(); ctx.restore();
-  if (product.type === 'kalawa') {
-    ctx.strokeStyle='#B82924'; ctx.lineWidth=10; ctx.beginPath(); ctx.moveTo(300,40); ctx.lineTo(300,148); ctx.stroke();
-    ctx.strokeStyle='#E5B23A'; ctx.lineWidth=4; ctx.setLineDash([8,8]); ctx.beginPath(); ctx.moveTo(300,40); ctx.lineTo(300,148); ctx.stroke(); ctx.setLineDash([]);
-    const bd = ctx.createRadialGradient(294,130,3,300,136,18); bd.addColorStop(0,'#FFF1B5'); bd.addColorStop(0.5,'#D99B26'); bd.addColorStop(1,'#7A5007');
-    ctx.fillStyle=bd; ctx.beginPath(); ctx.arc(300,136,16,0,Math.PI*2); ctx.fill();
-    ctx.save(); ctx.shadowColor='rgba(40,20,10,0.28)'; ctx.shadowBlur=24; ctx.shadowOffsetY=14; ctx.fillStyle='#F7F1E7'; ctx.beginPath(); ctx.arc(300,322,168,0,Math.PI*2); ctx.fill(); ctx.restore();
-    ctx.strokeStyle='#D99B26'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(300,322,152,0,Math.PI*2); ctx.stroke();
-    ctx.lineWidth=2; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(300,322,141,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='#D3A68A'; ctx.beginPath(); ctx.arc(300,174,10,0,Math.PI*2); ctx.fill(); ctx.textAlign='center';
-    if (side === 'front') {
-      ctx.fillStyle='#2C3E35'; ctx.font='bold 28px Georgia, serif'; ctx.fillText('MERA GULLAK',300,234);
-      ctx.fillStyle='#FFFFFF'; ctx.fillRect(228,250,144,144); ctx.fillStyle='#1B221E';
-      for (let r=0;r<9;r++) for (let c=0;c<9;c++) if ((r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3)||((r*7+c*13)%3===0)) ctx.fillRect(237+c*14,259+r*14,12,12);
-      ctx.fillStyle='#2C3E35'; ctx.font='bold 20px sans-serif'; ctx.fillText('SCAN TO SAVE',300,434);
-    } else {
-      ctx.fillStyle='#C65D3B'; ctx.font='bold 24px sans-serif'; ctx.fillText('🏺',300,232);
-      ctx.fillStyle='#2C3E35'; ctx.font='bold 23px sans-serif'; ctx.fillText('1. SCAN DAILY',300,290); ctx.fillText('2. DROP CASH',300,330); ctx.fillText('3. HIT YOUR GOAL',300,370);
-      ctx.fillStyle='#C65D3B'; ctx.font='bold 22px Georgia, serif'; ctx.fillText('SHUBH BACHAT',300,428);
-    }
-    return;
-  }
-  if (product.type === 'cards') {
-    [{y:120,rot:-0.09,bg:'#C65D3B',fg:'#FFF6EB',t:'MUMMY DEKH',s:'RAHI HAI! 👀'},{y:245,rot:0.04,bg:'#2C3E35',fg:'#F5CB69',t:'SOCH LO',s:'EK BAAR! 🤔'},{y:365,rot:-0.04,bg:'#F7F1E7',fg:'#C65D3B',t:'PAISA PED PAR',s:'NAHI UGTA! 🌳'}].forEach(c => {
-      ctx.save(); ctx.translate(300,c.y+60); ctx.rotate(c.rot); ctx.shadowColor='rgba(30,15,8,0.28)'; ctx.shadowBlur=18; ctx.shadowOffsetY=10;
-      ctx.fillStyle=c.bg; roundRect(ctx,-175,-80,350,195,18); ctx.fill(); ctx.shadowColor='transparent';
-      ctx.fillStyle='#E5BE67'; roundRect(ctx,-140,-18,44,34,6); ctx.fill();
-      ctx.fillStyle=c.fg; ctx.textAlign='left'; ctx.font='bold 13px sans-serif'; ctx.fillText('MERA GULLAK',-80,-34);
-      ctx.font='900 26px sans-serif'; ctx.fillText(c.t,-80,2); ctx.fillText(c.s,-80,34); ctx.restore();
-    });
-    return;
-  }
-  ctx.save(); const pg = ctx.createRadialGradient(255,250,30,300,315,195);
-  if (product.type === 'wood') {
-    pg.addColorStop(0,'#B87A4B'); pg.addColorStop(1,'#6E4221'); ctx.fillStyle=pg; roundRect(ctx,130,140,340,320,22); ctx.fill();
-    ctx.strokeStyle='#F5EFE6'; ctx.lineWidth=3; ctx.strokeRect(160,170,280,260); ctx.fillStyle='#FFF7EB'; ctx.textAlign='center';
-    ctx.font='900 26px sans-serif'; ctx.fillText('₹1,00,000 CHALLENGE',300,225); ctx.font='bold 18px monospace'; ctx.fillText('₹50 • ₹100 • ₹200 • ₹500',300,285); ctx.fillText('MERA GULLAK WOOD BOX',300,345);
-  } else if (product.type === 'poster') {
-    ctx.fillStyle='#2C3E35'; roundRect(ctx,155,95,290,405,14); ctx.fill(); ctx.strokeStyle='#D99B26'; ctx.lineWidth=4; ctx.strokeRect(172,112,256,371);
-    ctx.fillStyle='#F5CB69'; ctx.textAlign='center'; ctx.font='900 24px sans-serif'; ctx.fillText('365-DAY GULLAK',300,165);
-    for (let r=0;r<6;r++) for (let c=0;c<6;c++) { ctx.fillStyle=(r+c)%3===0?'#C65D3B':'#E2B449'; ctx.beginPath(); ctx.arc(205+c*38,215+r*38,12,0,Math.PI*2); ctx.fill(); }
-  } else if (product.type === 'binder') {
-    ctx.fillStyle='#5E3422'; roundRect(ctx,165,110,270,370,20); ctx.fill(); ctx.fillStyle='#D99B26'; roundRect(ctx,395,260,56,66,10); ctx.fill();
-    ctx.fillStyle='#F5EFE6'; ctx.textAlign='center'; ctx.font='900 24px Georgia, serif'; ctx.fillText('DESI CASH',295,275); ctx.fillText('BINDER',295,310);
-  } else if (product.type === 'mug') {
-    ctx.strokeStyle='#C65D3B'; ctx.lineWidth=22; ctx.beginPath(); ctx.arc(415,300,58,-1.2,1.2); ctx.stroke();
-    pg.addColorStop(0,'#E3805B'); pg.addColorStop(1,'#A64627'); ctx.fillStyle=pg; roundRect(ctx,175,165,235,275,28); ctx.fill();
-    ctx.fillStyle='#FFF6EB'; ctx.textAlign='center'; ctx.font='900 25px sans-serif'; ctx.fillText('GHAR KI CHAI',292,285); ctx.fillStyle='#F5CB69'; ctx.font='900 22px sans-serif'; ctx.fillText('> ₹300 COFFEE',292,322);
-  } else {
-    pg.addColorStop(0,'#E88862'); pg.addColorStop(0.55,'#C65D3B'); pg.addColorStop(1,'#85331A'); ctx.fillStyle=pg;
-    ctx.beginPath(); ctx.moveTo(222,175); ctx.bezierCurveTo(125,205,115,345,160,420); ctx.bezierCurveTo(190,468,235,480,300,480); ctx.bezierCurveTo(365,480,410,468,440,420); ctx.bezierCurveTo(485,345,475,205,378,175); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#A64627'; ctx.beginPath(); ctx.ellipse(300,174,86,22,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#D9724B'; ctx.beginPath(); ctx.ellipse(300,168,76,16,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#2B1007'; roundRect(ctx,250,161,100,12,6); ctx.fill();
-    ctx.strokeStyle='#F5EFE6'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(168,240); ctx.quadraticCurveTo(300,278,432,240); ctx.stroke();
-    ctx.strokeStyle='#F5CB69'; ctx.lineWidth=3; ctx.setLineDash([7,8]); ctx.beginPath(); ctx.moveTo(160,258); ctx.quadraticCurveTo(300,296,440,258); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='#F7F1E7'; roundRect(ctx,238,295,124,138,14); ctx.fill(); ctx.fillStyle='#2C3E35'; ctx.textAlign='center'; ctx.font='bold 16px Georgia, serif'; ctx.fillText('Mera Gullak',300,322);
-    ctx.fillStyle='#1B221E'; for (let r=0;r<6;r++) for (let c=0;c<6;c++) if ((r+c*3)%2===0||(r<2&&c<2)) ctx.fillRect(262+c*13,334+r*13,10,10);
-    if (product.type === 'kit' || product.type === 'squad') { ctx.fillStyle='#2C3E35'; roundRect(ctx,180,495,240,42,21); ctx.fill(); ctx.fillStyle='#F5CB69'; ctx.font='bold 16px sans-serif'; ctx.fillText(product.type==='kit'?'4-IN-1 HOSTEL GIFT BOX':'PACK OF 4 SQUAD GULLAKS',300,522); }
-  }
-  ctx.restore();
-}
-
-function renderStore() {
-  const grid = document.getElementById('storeProductGrid'); if (!grid) return;
-  const show = document.getElementById('ownerToggle').checked;
-  document.getElementById('ownerSummaryCard').style.display = show ? 'block' : 'none';
-  if (show && PRODUCTS.length) {
-    const am = Math.round(PRODUCTS.reduce((s,p)=>s+((p.price-p.cost)/Math.max(1,p.price))*100,0)/PRODUCTS.length);
-    const ap = Math.round(PRODUCTS.reduce((s,p)=>s+(p.price-p.cost),0)/PRODUCTS.length);
-    document.getElementById('ownerSummaryText').innerHTML = `Avg Margin across <strong>${PRODUCTS.length} products</strong>: <strong>${am}%</strong> • Avg Profit: <strong>₹${ap}/unit</strong> (100 orders/mo ≈ <strong>₹${(ap*100).toLocaleString('en-IN')}</strong>).`;
-  }
-  document.getElementById('rewardBanner').innerHTML = hasDiscountUnlocked() ? '🎉 <strong>₹50 OFF Unlocked!</strong> Applied automatically in your Bag.' : '🔒 Unlock <strong>₹50 OFF</strong>: Hit a 3-day streak or log 1 Bachaya! win';
-  grid.innerHTML = PRODUCTS.map(p => {
-    const profit = p.price - p.cost, margin = Math.round((profit / Math.max(1, p.price)) * 100);
-    const img = customPhotos[p.id] || p.imgUrl || '', off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
-    return `<div class="product-card"><div class="mockup-wrap" onclick="openLightbox('${esc(p.id)}')">${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" />` : `<canvas id="canvas-${esc(p.id)}"></canvas>`}<span class="mockup-tag">${esc(p.tag||'STORE')}</span><button class="mockup-zoom" type="button">🔍 Preview</button></div><div class="product-body"><div class="product-title">${esc(p.name)}</div><p class="muted">${esc(p.desc)}</p><div class="price-row"><span class="price-now">₹${p.price}</span><span class="price-mrp">₹${p.mrp}</span>${off>0?`<span class="badge badge-green">${off}% OFF</span>`:''}</div><div class="profit-box ${show?'show':''}">💼 Cost: <strong>₹${p.cost}</strong> • Profit: <strong>₹${profit}/unit</strong> • Margin: <strong>${margin}%</strong></div><div class="product-actions"><button class="btn btn-primary" style="flex:1.4;" onclick="addToCart('${esc(p.id)}')">🛒 Add to Bag</button><label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">📷 Upload Photo<input type="file" accept="image/*" style="display:none;" onchange="uploadProductPhoto(event,'${esc(p.id)}')" /></label></div></div></div>`;
-  }).join('');
-  PRODUCTS.forEach(p => { if (!customPhotos[p.id] && !p.imgUrl) { const c = document.getElementById('canvas-' + p.id); if (c) drawStudioMockup(c, p, 'front'); } });
-}
-function toggleOwnerView() { renderStore(); }
-function uploadProductPhoto(e, pid) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { customPhotos[pid] = r.result; lsSet(PHOTO_KEY, JSON.stringify(customPhotos)); renderStore(); showToast('Photo updated! 📷'); }; r.readAsDataURL(f); }
-function openLightbox(pid) {
-  const p = PRODUCTS.find(x => x.id === pid); if (!p) return; activeLightboxProduct = p; activeLightboxSide = 'front';
-  document.getElementById('lbTitle').textContent = p.name; document.getElementById('lbDesc').textContent = p.desc;
-  document.getElementById('lbFlipRow').style.display = (p.hasBack && !customPhotos[p.id] && !p.imgUrl) ? 'flex' : 'none';
-  document.getElementById('lbAddBtn').onclick = () => { addToCart(p.id); closeLightbox(); };
-  renderLightboxMedia(); document.getElementById('lightboxModal').classList.add('open');
-}
-function renderLightboxMedia() {
-  const w = document.getElementById('lbMediaWrap'), p = activeLightboxProduct, src = customPhotos[p.id] || p.imgUrl || '';
-  if (src) w.innerHTML = `<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover;" />`;
-  else { w.innerHTML = '<canvas id="lbCanvas" style="width:100%;height:100%;display:block;"></canvas>'; drawStudioMockup(document.getElementById('lbCanvas'), p, activeLightboxSide); }
-}
-function flipLightboxSide(s) { activeLightboxSide = s; renderLightboxMedia(); }
-function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
-function addToCart(pid) { const ex = state.cart.find(c => c.id === pid); if (ex) ex.qty++; else state.cart.push({ id: pid, qty: 1 }); saveState(false); updateCartBadges(); showToast('Added to Bag 🛒'); }
-function updateCartBadges() { const n = state.cart.reduce((s, c) => s + c.qty, 0); document.getElementById('bagCountBtn').textContent = n; const d = document.getElementById('navCartDot'); d.textContent = n; d.classList.toggle('show', n > 0); }
-function openCartModal() { renderCart(); document.getElementById('cartModal').classList.add('open'); }
-function closeCartModal() { document.getElementById('cartModal').classList.remove('open'); }
-function changeCartQty(id, delta) { const it = state.cart.find(c => c.id === id); if (!it) return; it.qty += delta; if (it.qty <= 0) state.cart = state.cart.filter(c => c.id !== id); saveState(false); updateCartBadges(); renderCart(); }
-function getCartTotals() {
-  const sub = state.cart.reduce((s, c) => { const p = PRODUCTS.find(x => x.id === c.id); return s + (p ? p.price * c.qty : 0); }, 0);
-  const disc = (sub > 0 && hasDiscountUnlocked()) ? Math.min(50, sub) : 0;
-  const ship = (sub > 0 && sub < 499) ? 49 : 0;
-  return { subtotal: sub, discount: disc, shipping: ship, total: sub - disc + ship };
-}
-function renderCart() {
-  const w = document.getElementById('cartItemsWrap'), s = document.getElementById('cartSummaryWrap');
-  if (!state.cart.length) { w.innerHTML = '<p class="muted" style="text-align:center;padding:18px 0;">Your bag is empty.</p>'; s.innerHTML = ''; return; }
-  w.innerHTML = state.cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); return p ? `<div class="list-item"><div class="list-left"><strong>${esc(p.name)}</strong><small>₹${p.price} × ${c.qty} = ₹${p.price*c.qty}</small></div><div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-outline btn-sm" onclick="changeCartQty('${esc(c.id)}',-1)">−</button><strong>${c.qty}</strong><button class="btn btn-outline btn-sm" onclick="changeCartQty('${esc(c.id)}',1)">+</button></div></div>` : ''; }).join('');
-  const t = getCartTotals();
-  s.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Subtotal</span><strong>₹${t.subtotal}</strong></div><div style="display:flex;justify-content:space-between;margin-bottom:4px;color:var(--success);"><span>Reward Discount</span><strong>−₹${t.discount}</strong></div><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Delivery</span><strong>${t.shipping===0?'FREE':'₹'+t.shipping}</strong></div><div style="display:flex;justify-content:space-between;font-size:17px;color:var(--forest);"><strong>Total</strong><strong>₹${t.total}</strong></div>`;
-}
-function checkoutWhatsApp() {
-  if (!state.cart.length) return showToast('Bag is empty');
-  const t = getCartTotals(), wa = APP_SETTINGS.whatsapp || ('91' + normPhone(APP_SETTINGS.helpline));
-  const items = state.cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); return p ? `• ${p.name} (x${c.qty}) — ₹${p.price*c.qty}` : ''; }).filter(Boolean).join('%0A');
-  window.open(`https://wa.me/${wa}?text=🛍️ *New Mera Gullak Order*%0AName: ${state.user.name}%0APhone: ${state.user.phone}%0ACity: ${state.user.city}%0A%0A${items}%0A%0ADiscount: −₹${t.discount}%0ADelivery: ${t.shipping===0?'FREE':'₹'+t.shipping}%0A*Total: ₹${t.total}*`, '_blank');
-  checkoutPlaceOrder(true);
-}
-function checkoutPlaceOrder(silent = false) {
-  if (!state.cart.length) return showToast('Bag is empty');
-  const t = getCartTotals(), itemStr = state.cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); return p ? `${p.name} x${c.qty}` : ''; }).filter(Boolean).join(', ');
-  const o = { id: 'ORD-' + Date.now().toString().slice(-6), type: 'merch', phone: normPhone(state.user.phone), customerName: state.user.name, city: state.user.city, items: itemStr, total: t.total, status: 'Pending', date: todayKey(), createdAt: Date.now() };
-  state.orders.unshift(o); state.cart = []; saveState(true);
-  const db = readHubDB(); db.orders.unshift(o); writeHubDB(db);
-  if (getFirebaseUrl()) fbRequest(`orders/${o.id}`, 'PUT', o);
-  updateCartBadges(); closeCartModal(); if (!silent) showToast(`✅ Order ${o.id} sent to Admin App!`);
-}
-
-// PROFILE / CSV / RENDERERS
-function saveProfile() {
-  state.user.name = document.getElementById('profName').value.trim() || state.user.name;
-  state.user.city = document.getElementById('profCity').value.trim() || state.user.city;
-  state.user.goalName = document.getElementById('profGoalName').value.trim() || state.user.goalName;
-  state.user.goalTarget = Math.max(1, Number(document.getElementById('profGoalTarget').value) || state.user.goalTarget);
-  if (state.squad.length) state.squad[0].name = state.user.name + ' (You)';
-  saveState(true); if (getFirebaseUrl()) fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', { name: state.user.name, city: state.user.city, goalName: state.user.goalName, goalTarget: state.user.goalTarget });
-  renderAll(); showToast('Profile Updated ✅');
-}
-function exportCSV() {
-  let csv = 'Date,Type,Note,Amount (INR)\n';
-  state.entries.forEach(e => { csv += `"${e.date}","Gullak Deposit","${(e.note||'').replace(/"/g,'""')}",${e.amount}\n`; });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'mera-gullak-savings.csv'; a.click(); showToast('CSV Exported ⬇️');
-}
-// Data reset is restricted strictly to Master Admin after verification.
-function recalculateCalDaysFromEntries() {
-  const rebuilt = {};
-  (state.entries || []).forEach(e => {
-    if (!e || !e.date) return;
-    rebuilt[e.date] = (rebuilt[e.date] || 0) + Number(e.amount || 0);
-  });
-  state.calDays = rebuilt;
-  const uniqueDays = Object.keys(rebuilt).length;
-  state.streak = Math.min(state.streak || 0, uniqueDays);
-  if (state.entries.length === 0) state.streak = 0;
-}
-function syncEntriesMutationToCloud() {
-  recalculateCalDaysFromEntries();
-  if (state.squad && state.squad.length) state.squad[0].amount = getTotalSaved();
-  saveState(true);
-  if (getFirebaseUrl() && state.user && state.user.phone) {
-    fbRequest(`users/${normPhone(state.user.phone)}`, 'PATCH', {
-      totalSaved: getTotalSaved(),
-      totalBachaya: getTotalBachaya(),
-      streak: state.streak || 0,
-      lastActive: Date.now()
-    });
-  }
-}
-function deleteGullakEntry(entryId) {
-  const idxEntry = (state.entries || []).findIndex(e => Number(e.id) === Number(entryId));
-  if (idxEntry === -1) return showToast('Entry not found');
-  const target = state.entries[idxEntry];
-  if (!confirm(`Remove ₹${target.amount} (${target.note || 'Gullak Drop'})?`)) return;
-  state.entries.splice(idxEntry, 1);
-  if (target.note && String(target.note).startsWith('Bachaya:')) {
-    const reason = String(target.note).replace(/^Bachaya:\s*/, '');
-    const bIdx = (state.bachaya || []).findIndex(b => b.date === target.date && Number(b.amount) === Number(target.amount) && b.reason === reason);
-    if (bIdx !== -1) state.bachaya.splice(bIdx, 1);
-  }
-  if (target.note && String(target.note).startsWith('Surprise Card (')) {
-    const m = String(target.note).match(/\(([^)]+)\)/);
-    if (m && state.dailySurprises && state.dailySurprises[m[1]]) {
-      state.dailySurprises[m[1]].claimed = false;
-      state.dailySurprises[m[1]].scratched = false;
-    }
-  }
-  syncEntriesMutationToCloud();
-  renderAll();
-  showToast('🗑️ Transaction removed & balance updated');
-}
-function openEditEntryModal(entryId) {
-  const e = (state.entries || []).find(x => Number(x.id) === Number(entryId));
-  if (!e) return showToast('Entry not found');
-  document.getElementById('editEntryId').value = String(e.id);
-  document.getElementById('editEntryNote').value = e.note || '';
-  document.getElementById('editEntryAmt').value = Number(e.amount || 0);
-  document.getElementById('editEntryModal').classList.add('open');
-}
-function closeEditEntryModal() { document.getElementById('editEntryModal').classList.remove('open'); }
-function saveEditedEntry() {
-  const id = Number(document.getElementById('editEntryId').value);
-  const note = document.getElementById('editEntryNote').value.trim() || 'Gullak Deposit';
-  const amt = Number(document.getElementById('editEntryAmt').value);
-  if (!amt || amt <= 0) return showToast('Enter a valid amount greater than ₹0');
-  const e = (state.entries || []).find(x => Number(x.id) === id);
-  if (!e) return showToast('Entry not found');
-  e.note = note;
-  e.amount = amt;
-  syncEntriesMutationToCloud();
-  closeEditEntryModal();
-  renderAll();
-  showToast('✏️ Transaction updated');
-}
-function deleteEntryFromModal() {
-  const id = Number(document.getElementById('editEntryId').value);
-  closeEditEntryModal();
-  deleteGullakEntry(id);
-}
-
-function renderSquad() {
-  const s = [...state.squad].sort((a,b) => b.amount - a.amount), tot = s.reduce((a,m) => a + Number(m.amount), 0);
-  document.getElementById('squadTotalDisplay').textContent = '₹' + tot.toLocaleString('en-IN');
-  document.getElementById('squadList').innerHTML = s.map((m,i) => `<div class="list-item"><div class="list-left"><strong>${i===0?'🥇':i===1?'🥈':'🥉'} ${esc(m.name)}</strong><small>Active Squad Saver</small></div><span class="amt-plus">₹${Number(m.amount).toLocaleString('en-IN')}</span></div>`).join('');
-}
-function renderCalendar() {
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), tn = now.getDate(), tk = todayKey();
-  document.getElementById('calMonthTitle').textContent = '📅 ' + now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
-  const fd = new Date(y,m,1).getDay(), dim = new Date(y,m+1,0).getDate();
-  let cells = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="cal-head">${d}</div>`).join('');
-  for (let i = 0; i < fd; i++) cells += '<div></div>';
-  let sc = 0;
-  for (let d = 1; d <= dim; d++) {
-    const dk = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, lbl = new Date(y,m,d).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
-    const rec = state.dailySurprises && state.dailySurprises[dk], amt = (rec && rec.claimed) ? rec.amount : (state.calDays && state.calDays[dk]);
-    let cls = 'cal-day', sub = '<span class="cal-sub">🔒</span>';
-    if (amt) { sc++; cls += ' saved'; sub = `<span class="cal-sub">₹${amt}</span>`; }
-    else if (dk === tk) { cls += ' today-open'; sub = '<span class="cal-sub">✨ OPEN</span>'; }
-    else if (d > tn) cls += ' locked-future'; else cls += ' locked-past';
-    cells += `<div id="cal-day-${d}" class="${cls}" onclick="handleCalendarCardClick(${d},'${dk}','${lbl}')"><span>${d}</span>${sub}</div>`;
-  }
-  document.getElementById('calDaysSavedBadge').textContent = `${sc} days saved`; document.getElementById('calendarGrid').innerHTML = cells;
-}
-function getActiveGoal() {
-  if (!state) return { id: 'goal-default', title: 'Dream Goal 2026', target: 25000, days: 365 };
-  if (!Array.isArray(state.goals) || !state.goals.length) {
-    state.goals = [{ id: 'goal-default', title: state.user.goalName || 'Dream Goal 2026', target: Number(state.user.goalTarget) || 25000, days: 365, createdAt: Date.now() }];
-  }
-  return state.goals.find(g => g.id === state.activeGoalId) || state.goals[0];
-}
-function openCustomGoalModal() {
-  document.getElementById('cgTitle').value = '';
-  document.getElementById('cgTarget').value = '15000';
-  document.getElementById('cgDays').value = '90';
-  document.getElementById('customGoalModal').classList.add('open');
-}
-function closeCustomGoalModal() { document.getElementById('customGoalModal').classList.remove('open'); }
-function saveCustomGoal() {
-  const title = document.getElementById('cgTitle').value.trim();
-  const target = Math.max(100, Number(document.getElementById('cgTarget').value) || 0);
-  const days = Math.max(1, Math.min(3650, Number(document.getElementById('cgDays').value) || 30));
-  if (!title) return showToast('Enter a goal name');
-  const g = { id: 'goal-' + Date.now(), title, target, days, createdAt: Date.now() };
-  state.goals.push(g);
-  state.activeGoalId = g.id;
-  state.user.goalName = g.title;
-  state.user.goalTarget = g.target;
-  saveState(true);
-  closeCustomGoalModal();
-  renderAll();
-  showToast(`🎯 Goal "${g.title}" (${g.days} days) activated!`);
-}
-function selectGoal(goalId) {
-  const g = (state.goals || []).find(x => x.id === goalId);
-  if (!g) return;
-  state.activeGoalId = g.id;
-  state.user.goalName = g.title;
-  state.user.goalTarget = g.target;
-  saveState(true);
-  renderAll();
-}
-function renderCustomGoalsStrip() {
-  const strip = document.getElementById('customGoalsStrip');
-  if (!strip || !state) return;
-  const active = getActiveGoal();
-  strip.innerHTML = (state.goals || []).map(g =>
-    `<button type="button" class="goal-pill ${g.id === active.id ? 'active' : ''}" onclick="selectGoal('${esc(g.id)}')">${esc(g.title)} • ${Number(g.days || 365)}d</button>`
-  ).join('');
-}
-function getTotalExpenses() {
-  return (state.expenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
-}
-function addExpenseLog() {
-  const category = document.getElementById('expCategory').value;
-  const amount = Number(document.getElementById('expAmount').value);
-  const note = document.getElementById('expNote').value.trim();
-  if (!amount || amount <= 0) return showToast('Enter a valid expense amount');
-  state.expenses.unshift({ id: Date.now(), category, amount, note, date: todayKey() });
-  document.getElementById('expAmount').value = '';
-  document.getElementById('expNote').value = '';
-  saveState(false);
-  renderExpenses();
-  showToast(`💸 Logged ₹${amount} under ${category}`);
-}
-function deleteExpenseLog(id) {
-  state.expenses = (state.expenses || []).filter(x => Number(x.id) !== Number(id));
-  saveState(false);
-  renderExpenses();
-  showToast('Expense removed');
-}
-function renderExpenses() {
-  const listEl = document.getElementById('expenseList');
-  const badgeEl = document.getElementById('expenseTotalBadge');
-  if (!listEl || !state) return;
-  const totalExp = getTotalExpenses();
-  if (badgeEl) badgeEl.textContent = '₹' + totalExp.toLocaleString('en-IN') + ' spent';
-  const rows = (state.expenses || []).slice(0, 12);
-  listEl.innerHTML = rows.length
-    ? rows.map(x => `<div class="list-item"><div class="list-left"><strong>${esc(x.category)}${x.note ? ' — ' + esc(x.note) : ''}</strong><small>${esc(x.date)}</small></div><div class="entry-actions"><span class="amt-minus">−₹${Number(x.amount || 0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn del" onclick="deleteExpenseLog(${Number(x.id)})">🗑️</button></div></div>`).join('')
-    : '<p class="muted" style="font-size:12px;">No expenses logged yet.</p>';
-}
-function runExpenseOptimizer() {
-  const box = document.getElementById('expenseInsightBox');
-  if (!box || !state) return;
-  const exps = state.expenses || [];
-  const activeGoal = getActiveGoal();
-  const remaining = Math.max(0, Number(activeGoal.target || 25000) - getTotalSaved());
-  const daysLeft = Math.max(1, Number(activeGoal.days || 365));
-  const neededPerDay = Math.ceil(remaining / daysLeft);
-
-  if (!exps.length) {
-    box.style.display = 'block';
-    box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Analyzer:</strong> Log 2–3 expenses first. To hit <strong>${esc(activeGoal.title)}</strong> in <strong>${daysLeft} days</strong>, you need about <strong>₹${neededPerDay}/day</strong>.`;
-    return;
-  }
-  const byCat = {};
-  exps.forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount || 0); });
-  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  const tips = sorted.slice(0, 3).map(([cat, amt]) => {
-    const cutRate = (cat === 'Food & Delivery' || cat === 'Shopping' || cat === 'Tea & Coffee') ? 0.30 : 0.15;
-    const estSave = Math.round(amt * cutRate);
-    return `<div class="insight-item">• Cut <strong>${esc(cat)}</strong> (₹${amt.toLocaleString('en-IN')}) by <strong>${Math.round(cutRate*100)}%</strong> → save ~<strong>₹${estSave.toLocaleString('en-IN')}</strong>.</div>`;
-  });
-  const totalEst = sorted.slice(0, 3).reduce((s, [cat, amt]) => s + Math.round(amt * ((cat === 'Food & Delivery' || cat === 'Shopping' || cat === 'Tea & Coffee') ? 0.30 : 0.15)), 0);
-  box.style.display = 'block';
-  box.innerHTML = `<strong>🧠 Kharcha Kam Karo! Smart Plan:</strong> Potential savings ~<strong>₹${totalEst.toLocaleString('en-IN')}</strong> (Goal pace: <strong>₹${neededPerDay}/day</strong> for ${daysLeft}d).${tips.join('')}`;
+  if (u.sub && u.sub.active && u.sub.expiresAt && now < u.sub.expiresAt) return { code: 'pro', label: 'PRO ACTIVE', badge: 'badge-green', days: Math.max(1, Math.ceil((u.sub.expiresAt - now)/DAY_MS)) };
+  const end = (u.trialStart || now) + Math.max(1, Number(DB.settings.trialDays) || 10) * DAY_MS;
+  if (now < end) return { code: 'trial', label: 'FREE TRIAL', badge: 'badge-gold', days: Math.max(1, Math.ceil((end - now)/DAY_MS)) };
+  return { code: 'expired', label: 'LOCKED/EXPIRED', badge: 'badge-red', days: 0 };
 }
 
 function renderAll() {
-  if (!state) return;
-  const tot = getTotalSaved(), b = getTotalBachaya(), t = Math.max(1, Number(state.user.goalTarget) || 25000), pct = Math.min(100, Math.round((tot/t)*100));
-  document.getElementById('topUserMeta').textContent = `${state.user.name} • ${state.user.city}`;
-  document.getElementById('topStreak').textContent = `🔥 ${state.streak} Day Streak`;
-  document.getElementById('goalTitleDisplay').textContent = state.user.goalName;
-  document.getElementById('totalSavedDisplay').textContent = '₹' + tot.toLocaleString('en-IN');
-  document.getElementById('goalPctBadge').textContent = pct + '%'; document.getElementById('goalProgressBar').style.width = pct + '%';
-  document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / 365`;
-  document.getElementById('goalTargetDisplay').textContent = `Target: ₹${t.toLocaleString('en-IN')}`;
-  document.getElementById('entryCountLabel').textContent = `${state.entries.length} entries`;
-  document.getElementById('gullakHistoryList').innerHTML = state.entries.length ? state.entries.slice(0,25).map(e => `<div class="list-item"><div class="list-left"><strong>${esc(e.note)}</strong><small>${esc(e.date)}</small></div><div class="entry-actions"><span class="amt-plus">+₹${Number(e.amount||0).toLocaleString('en-IN')}</span><button type="button" class="entry-act-btn" onclick="openEditEntryModal(${Number(e.id)})" title="Edit">✏️</button><button type="button" class="entry-act-btn del" onclick="deleteGullakEntry(${Number(e.id)})" title="Remove">🗑️</button></div></div>`).join('') : '<p class="muted">No drops yet. Unlock today\'s tag above to start!</p>';
-  document.getElementById('bachayaTotalDisplay').textContent = '₹' + b.toLocaleString('en-IN');
-  document.getElementById('bachayaList').innerHTML = state.bachaya.length ? state.bachaya.map(x => `<div class="list-item"><div class="list-left"><strong>🛡️ ${esc(x.reason)}</strong><small>${esc(x.date)}</small></div><span class="amt-plus">+₹${x.amount}</span></div>`).join('') : '<p class="muted">Log your first impulse win to unlock ₹50 OFF in the Store!</p>';
-  document.getElementById('parentTotalSaved').textContent = '₹' + tot.toLocaleString('en-IN');
-  document.getElementById('parentBachaya').textContent = '₹' + b.toLocaleString('en-IN');
-  document.getElementById('parentStreak').textContent = `${state.streak} Days`; document.getElementById('parentPct').textContent = pct + '%';
-  document.getElementById('parentPhone').value = state.parentPhone || '';
-  document.getElementById('profPhoneBadge').textContent = state.user.phone || 'Local';
-  document.getElementById('profName').value = state.user.name; document.getElementById('profCity').value = state.user.city;
-  document.getElementById('profGoalName').value = state.user.goalName; document.getElementById('profGoalTarget').value = state.user.goalTarget;
-  try { applySettingsToDOM(); } catch (e) {} try { renderSubscriptionUI(); } catch (e) {}
-  try { renderDailyTagStrip(); } catch (e) {} try { renderScratchCard(); } catch (e) {}
-  try { renderSquad(); } catch (e) {} try { renderCalendar(); } catch (e) {}
-  try { renderStore(); } catch (e) {} try { renderMyTickets(); } catch (e) {} try { updateCartBadges(); } catch (e) {}
+  document.getElementById('topHelplineMeta').textContent = `Official Helpline: ${DB.settings.helpline} • All-App Control Hub`;
+  document.getElementById('tktHelplineLbl').textContent = DB.settings.helpline;
+  renderDashboard(); renderUsers(); renderStoreAdmin(); renderTickets(); renderSettingsForm();
+  document.getElementById('globalCodesDisplay').innerHTML = (DB.settings.unlockCodes || []).map(c => `<span class="badge badge-gold">${esc(c)}</span>`).join('');
 }
-function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2600); }
+function renderDashboard() {
+  const list = Object.values(DB.users || {}); let tr = 0, pr = 0, lk = 0;
+  list.forEach(u => { const c = getUserStatus(u).code; if (c==='trial') tr++; else if (c==='pro') pr++; else lk++; });
+  document.getElementById('kpiUsers').textContent = list.length; document.getElementById('kpiTrials').textContent = tr;
+  document.getElementById('kpiPro').textContent = pr; document.getElementById('kpiLocked').textContent = lk;
+  document.getElementById('kpiOrders').textContent = DB.orders.filter(o => o.status === 'Pending').length;
+  document.getElementById('kpiTickets').textContent = DB.tickets.filter(t => t.status !== 'Resolved').length;
+  document.getElementById('quickAnnText').value = DB.settings.announcementText || '';
+}
+function renderUsers() {
+  const q = (document.getElementById('userSearch').value || '').trim().toLowerCase(), flt = document.getElementById('userFilter').value, w = document.getElementById('usersList');
+  let list = Object.values(DB.users || {}).filter(u => u && u.phone).sort((a,b) => (b.lastActive||0) - (a.lastActive||0));
+  list = list.filter(u => (flt==='all' || getUserStatus(u).code===flt) && (!q || `${u.name} ${u.phone} ${u.city}`.toLowerCase().includes(q)));
+  if (!list.length) { w.innerHTML = '<p class="muted" style="text-align:center;padding:18px 0;">No customers yet. Users signing up in index.html appear here automatically.</p>'; return; }
+  w.innerHTML = list.map(u => {
+    const st = getUserStatus(u);
+    return `<div class="item-row"><div class="item-head"><div><strong>${esc(u.name)}</strong> <span class="muted">(${esc(u.phone)})</span><br/><span class="muted">${esc(u.city)} • Goal: ${esc(u.goalName)} (₹${Number(u.goalTarget||0).toLocaleString('en-IN')})</span><br/><span class="muted">Saved: <strong>₹${Number(u.totalSaved||0).toLocaleString('en-IN')}</strong> • Spent: <strong>₹${Number(u.totalExpenses||0).toLocaleString('en-IN')}</strong> • Streak: <strong>${u.streak||0}d</strong>${u.activeGoalTitle ? ` • Goal: <strong>${esc(u.activeGoalTitle)}</strong> (${Number(u.activeGoalDays||365)}d)` : ''}</span></div><span class="badge ${st.badge}">${st.label}${st.days?` • ${st.days}d`:''}</span></div><div class="action-row"><button class="btn btn-green btn-sm" onclick="activateUserPro('${esc(u.phone)}')">+30d Pro (₹${DB.settings.subPrice})</button><button class="btn btn-gold btn-sm" onclick="extendUserTrial('${esc(u.phone)}',5)">+5d Trial</button><button class="btn btn-outline btn-sm" onclick="openUserModal('${esc(u.phone)}')">✏️ Edit / Reset PW</button>${u.suspended ? `<button class="btn btn-forest btn-sm" onclick="toggleSuspend('${esc(u.phone)}',false)">🔓 Unlock</button>` : `<button class="btn btn-danger btn-sm" onclick="toggleSuspend('${esc(u.phone)}',true)">⛔ Lock</button>`}<a class="btn btn-call btn-sm" href="tel:${esc(u.phone)}">📞 Call</a><a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${normPhone(u.phone)}">📲 WA</a><button class="btn btn-outline btn-sm" style="color:#B45309; border-color:rgba(180,83,9,0.4);" onclick="openResetUserModal('${esc(u.phone)}')">🔄 Reset Data</button><button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteUser('${esc(u.phone)}')">🗑️</button></div></div>`;
+  }).join('');
+}
+function activateUserPro(phone) {
+  const u = DB.users[phone]; if (!u) return; const now = Date.now(), dur = Math.max(1, Number(DB.settings.subDurationDays) || 30);
+  const base = (u.sub && u.sub.expiresAt && u.sub.expiresAt > now) ? u.sub.expiresAt : now;
+  u.sub = { active: true, paidAt: now, expiresAt: base + dur * DAY_MS, code: 'ADMIN-GRANT', forceRevoked: false }; u.suspended = false;
+  saveDB(true); renderAll(); showToast(`✅ ${u.name} unlocked for ${dur} days!`);
+}
+function extendUserTrial(phone, d) { const u = DB.users[phone]; if (!u) return; u.trialStart = (u.trialStart || Date.now()) + d * DAY_MS; saveDB(true); renderAll(); showToast(`+${d} days added to trial`); }
+function toggleSuspend(phone, lock) { const u = DB.users[phone]; if (!u) return; u.suspended = lock; if (lock && !u.suspendReason) u.suspendReason = `Account paused. Call Helpline ${DB.settings.helpline}.`; saveDB(true); renderAll(); showToast(lock ? 'Account locked' : 'Account unlocked'); }
+function openResetUserModal(phone) {
+  const u = DB.users[phone]; if (!u) return;
+  document.getElementById('rumTargetPhone').value = phone;
+  document.getElementById('rumSummary').innerHTML = `<strong>${esc(u.name)}</strong> (${esc(u.phone)}) • ${esc(u.city || 'India')}<br/>Saved: <strong>₹${Number(u.totalSaved || 0).toLocaleString('en-IN')}</strong> • Streak: <strong>${u.streak || 0}d</strong> • Status: <strong>${esc(getUserStatus(u).label)}</strong>`;
+  document.getElementById('rumConfirmPhone').value = '';
+  document.getElementById('rumConfirmWord').value = '';
+  document.getElementById('rumAdminPw').value = '';
+  document.getElementById('rumScope').value = 'savings';
+  document.getElementById('rumErr').style.display = 'none';
+  document.getElementById('resetUserModal').classList.add('open');
+}
+function executeVerifiedUserReset() {
+  const phone = normPhone(document.getElementById('rumTargetPhone').value);
+  const confirmPhone = normPhone(document.getElementById('rumConfirmPhone').value);
+  const word = (document.getElementById('rumConfirmWord').value || '').trim().toUpperCase();
+  const pw = document.getElementById('rumAdminPw').value;
+  const scope = document.getElementById('rumScope').value;
+  const err = document.getElementById('rumErr');
+  const u = DB.users[phone];
+  if (!u) { err.textContent = 'Customer not found.'; err.style.display = 'block'; return; }
+  if (confirmPhone !== phone) { err.textContent = 'Phone verification failed. Enter the exact 10-digit customer phone.'; err.style.display = 'block'; return; }
+  if (word !== 'RESET') { err.textContent = 'Type RESET in capital letters to confirm.'; err.style.display = 'block'; return; }
+  const c = getAdminCreds();
+  if (mgHash(`ADM|${TOKEN_SALT}|${c.id}|${pw}`) !== c.passHash) { err.textContent = 'Incorrect Admin password. Reset denied.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  const ts = Date.now();
+  u.totalSaved = 0; u.totalBachaya = 0; u.streak = 0;
+  u.forceResetAt = ts; u.forceResetType = scope; u.lastActive = ts;
+  saveDB(true); closeModal('resetUserModal'); renderAll();
+  showToast(`✅ Verified reset sent for ${u.name} (${phone})`);
+}
+function deleteUser(phone) { if (!confirm(`Delete customer ${phone}?`)) return; delete DB.users[phone]; if (getFirebaseUrl()) fbReq(`users/${phone}`, 'DELETE'); saveDB(false); renderAll(); showToast('Deleted'); }
+function openUserModal(phone) {
+  editingUserPhone = phone; const u = phone ? DB.users[phone] : null;
+  document.getElementById('umTitle').textContent = u ? `Edit ${u.name}` : 'Add Customer';
+  document.getElementById('umPhone').value = u ? u.phone : ''; document.getElementById('umPhone').disabled = !!u;
+  document.getElementById('umName').value = u ? u.name : ''; document.getElementById('umCity').value = u ? u.city : '';
+  document.getElementById('umGoal').value = u ? u.goalName : 'Dream Goal 2026'; document.getElementById('umTarget').value = u ? u.goalTarget : 25000;
+  document.getElementById('umNewPw').value = ''; document.getElementById('umSuspendReason').value = u ? (u.suspendReason || '') : '';
+  document.getElementById('userModal').classList.add('open');
+}
+function saveUserModal() {
+  const phone = normPhone(editingUserPhone || document.getElementById('umPhone').value); if (phone.length !== 10) return showToast('Enter 10-digit phone');
+  const prev = DB.users[phone] || { trialStart: Date.now(), createdAt: Date.now(), totalSaved: 0, streak: 0, sub: { active: false, paidAt: null, expiresAt: null, code: '' } };
+  const upd = Object.assign({}, prev, { phone, name: document.getElementById('umName').value.trim() || 'Saver', city: document.getElementById('umCity').value.trim() || 'India', goalName: document.getElementById('umGoal').value.trim() || 'Dream Goal 2026', goalTarget: Math.max(500, Number(document.getElementById('umTarget').value) || 25000), suspendReason: document.getElementById('umSuspendReason').value.trim(), lastActive: Date.now() });
+  const np = document.getElementById('umNewPw').value;
+  if (np) { if (np.length < 4) return showToast('Min 4 chars'); upd.passHash = makePasswordHash(phone, np); upd.passUpdatedByAdminAt = Date.now(); }
+  DB.users[phone] = upd; saveDB(true); closeModal('userModal'); renderAll(); showToast('Customer saved ✅');
+}
+function exportUsersCSV() {
+  let csv = 'Phone,Name,City,Goal,Target,Saved,Streak,Status\n';
+  Object.values(DB.users || {}).forEach(u => { csv += `"${u.phone}","${(u.name||'').replace(/"/g,'""')}","${u.city||''}","${u.goalName||''}",${u.goalTarget||0},${u.totalSaved||0},${u.streak||0},"${getUserStatus(u).label}"\n`; });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'mera-gullak-customers.csv'; a.click();
+}
 
-try { loadState(); } catch (e) { console.error(e); showAuthScreen('signup'); }
-setInterval(() => { try { if (state && !state.loggedOut) enforceSubscriptionLock(); } catch (e) {} }, 60000);
-setInterval(() => { try { if (getFirebaseUrl() && state && !state.loggedOut) syncWithCloud(false); } catch (e) {} }, 45000);
+function generateProCode() { const p = normPhone(document.getElementById('genProPhone').value); if (p.length !== 10) return showToast('Enter 10-digit phone'); document.getElementById('proTokenVal').textContent = makePhoneToken('MG49', p); document.getElementById('proTokenBox').style.display = 'block'; }
+function sendProTokenWA() { const p = normPhone(document.getElementById('genProPhone').value), c = document.getElementById('proTokenVal').textContent; window.open(`https://wa.me/91${p}?text=${encodeURIComponent(`🎉 Mera Gullak Pro Code (${DB.settings.subDurationDays} days): ${c}\nEnter on lock screen to unlock. Helpline: ${DB.settings.helpline}`)}`, '_blank'); }
+function generateResetCode() { const p = normPhone(document.getElementById('genResetPhone').value); if (p.length !== 10) return showToast('Enter 10-digit phone'); document.getElementById('resetTokenVal').textContent = makePhoneToken('RST', p); document.getElementById('resetTokenBox').style.display = 'block'; }
+function sendResetTokenWA() { const p = normPhone(document.getElementById('genResetPhone').value), c = document.getElementById('resetTokenVal').textContent; window.open(`https://wa.me/91${p}?text=${encodeURIComponent(`🔑 Mera Gullak Forgot Password Reset Code: ${c}\nEnter in Forgot Password → Helpline Reset Code. Helpline: ${DB.settings.helpline}`)}`, '_blank'); }
+
+function renderStoreAdmin() {
+  const ow = document.getElementById('ordersList');
+  ow.innerHTML = DB.orders.length ? DB.orders.map(o => `<div class="item-row"><div class="item-head"><div><strong>${esc(o.id)}</strong> <span class="badge ${o.type==='subscription'?'badge-gold':'badge-blue'}">${o.type==='subscription'?'₹49 SUB':'MERCH'}</span><br/><span class="muted">${esc(o.customerName)} (${esc(o.phone)}) • ${esc(o.city)}</span><br/><span style="font-size:12px;">${esc(o.items)} — <strong>₹${o.total}</strong></span></div><span class="badge ${o.status==='Approved'||o.status==='Delivered'?'badge-green':'badge-gold'}">${esc(o.status)}</span></div><div class="action-row">${o.type==='subscription'?`<button class="btn btn-green btn-sm" onclick="approveSubOrder('${esc(o.id)}')">✅ Approve &amp; Unlock</button>`:''}<select style="width:auto;margin:0;padding:5px 8px;font-size:11px;" onchange="updateOrderStatus('${esc(o.id)}',this.value)">${['Pending','Confirmed','Approved','Shipped','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${normPhone(o.phone)}">📲 WA Buyer</a></div></div>`).join('') : '<p class="muted">No orders yet.</p>';
+  document.getElementById('productsAdminList').innerHTML = DB.products.map(p => {
+    const pf = p.price - p.cost, mg = Math.round((pf / Math.max(1, p.price)) * 100);
+    return `<div class="item-row"><div class="item-head"><div><strong>${esc(p.name)}</strong> <span class="badge">${esc(p.tag)}</span><br/><span class="muted">Sell: <strong>₹${p.price}</strong> | MRP: ₹${p.mrp} | Cost: ₹${p.cost} | Profit: <strong style="color:var(--success);">₹${pf} (${mg}%)</strong></span></div><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="openProductModal('${esc(p.id)}')">✏️ Edit</button><button class="btn btn-danger btn-sm" onclick="deleteProduct('${esc(p.id)}')">🗑️</button></div></div></div>`;
+  }).join('');
+}
+function updateOrderStatus(id, s) { const o = DB.orders.find(x => x.id === id); if (!o) return; o.status = s; saveDB(true); renderDashboard(); showToast(`Order → ${s}`); }
+function approveSubOrder(id) { const o = DB.orders.find(x => x.id === id); if (!o) return; o.status = 'Approved'; if (o.phone && DB.users[o.phone]) activateUserPro(o.phone); else { saveDB(true); renderAll(); showToast('Marked Approved'); } }
+function openProductModal(pid) {
+  const p = pid ? DB.products.find(x => x.id === pid) : null;
+  document.getElementById('pmTitle').textContent = p ? 'Edit Product' : 'Add Product';
+  document.getElementById('pmId').value = p ? p.id : ''; document.getElementById('pmName').value = p ? p.name : '';
+  document.getElementById('pmPrice').value = p ? p.price : 199; document.getElementById('pmMrp').value = p ? p.mrp : 399;
+  document.getElementById('pmCost').value = p ? p.cost : 50; document.getElementById('pmTag').value = p ? p.tag : 'NEW';
+  document.getElementById('pmDesc').value = p ? p.desc : ''; document.getElementById('pmImg').value = p ? (p.imgUrl || '') : '';
+  document.getElementById('prodModal').classList.add('open');
+}
+function saveProductModal() {
+  const id = document.getElementById('pmId').value || ('prod-' + Date.now()), name = document.getElementById('pmName').value.trim();
+  if (!name) return showToast('Enter product name');
+  const ex = DB.products.find(x => x.id === id);
+  const obj = { id, name, price: Number(document.getElementById('pmPrice').value)||0, mrp: Number(document.getElementById('pmMrp').value)||0, cost: Number(document.getElementById('pmCost').value)||0, tag: document.getElementById('pmTag').value.trim()||'STORE', desc: document.getElementById('pmDesc').value.trim(), imgUrl: document.getElementById('pmImg').value.trim(), type: ex ? ex.type : 'gullak', hasBack: ex ? !!ex.hasBack : false };
+  if (ex) Object.assign(ex, obj); else DB.products.unshift(obj);
+  saveDB(true); closeModal('prodModal'); renderAll(); showToast('Product synced ✅');
+}
+function deleteProduct(pid) { if (!confirm('Delete this product?')) return; DB.products = DB.products.filter(x => x.id !== pid); saveDB(true); renderAll(); showToast('Deleted'); }
+
+function renderTickets() {
+  const w = document.getElementById('ticketsList');
+  w.innerHTML = DB.tickets.length ? DB.tickets.map(t => `<div class="item-row"><div class="item-head"><div><strong>${esc(t.subject)}</strong> <span class="muted">(${esc(t.id)})</span><br/><span class="muted">${esc(t.name)} • ${esc(t.phone)} • ${esc(t.city)} • ${esc(t.date)}</span><p style="font-size:13px;margin-top:4px;">${esc(t.message)}</p></div><span class="badge ${t.status==='Resolved'?'badge-green':'badge-gold'}">${esc(t.status)}</span></div><div style="display:flex;gap:6px;margin-top:6px;"><input id="rep-${esc(t.id)}" type="text" value="${esc(t.adminReply||'')}" placeholder="Write reply..." style="margin:0;flex:1;font-size:12px;" /><button class="btn btn-forest btn-sm" onclick="replyTicket('${esc(t.id)}','Resolved')">✅ Reply &amp; Resolve</button></div><div class="action-row"><a class="btn btn-call btn-sm" href="tel:${esc(t.phone)}">📞 Call</a><a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${normPhone(t.phone)}">📲 WA</a></div></div>`).join('') : '<p class="muted">No support tickets yet.</p>';
+}
+function replyTicket(id, st) { const t = DB.tickets.find(x => x.id === id); if (!t) return; t.adminReply = document.getElementById('rep-' + id).value.trim(); t.status = st; saveDB(true); renderAll(); showToast(`Ticket ${id} resolved ✅`); }
+
+function renderSettingsForm() {
+  const s = DB.settings;
+  document.getElementById('stAppName').value = s.appName || 'Mera Gullak'; document.getElementById('stTrialDays').value = s.trialDays;
+  document.getElementById('stSubPrice').value = s.subPrice; document.getElementById('stSubDur').value = s.subDurationDays;
+  document.getElementById('stUpi').value = s.upiId || ''; document.getElementById('stHelpline').value = s.helpline || '8160303271';
+  document.getElementById('stWhatsapp').value = s.whatsapp || '918160303271'; document.getElementById('stUnlockCodes').value = (s.unlockCodes || []).join(', ');
+  document.getElementById('stTagline').value = s.tagline || ''; document.getElementById('stAnnText').value = s.announcementText || '';
+  document.getElementById('stAnnEnabled').checked = !!s.announcementEnabled; document.getElementById('stMaintMode').checked = !!s.maintenanceMode;
+  document.getElementById('stMaintMsg').value = s.maintenanceMsg || ''; document.getElementById('stFbUrl').value = lsGet(CLOUD_URL_KEY) || '';
+}
+function saveGlobalSettings() {
+  DB.settings = {
+    appName: document.getElementById('stAppName').value.trim() || 'Mera Gullak',
+    trialDays: Math.max(1, Number(document.getElementById('stTrialDays').value) || 10),
+    subPrice: Math.max(1, Number(document.getElementById('stSubPrice').value) || 49),
+    subDurationDays: Math.max(1, Number(document.getElementById('stSubDur').value) || 30),
+    upiId: document.getElementById('stUpi').value.trim() || 'meragullak@upi',
+    helpline: document.getElementById('stHelpline').value.trim() || '8160303271',
+    whatsapp: document.getElementById('stWhatsapp').value.replace(/\D/g, '') || '918160303271',
+    unlockCodes: document.getElementById('stUnlockCodes').value.split(',').map(x => x.trim().toUpperCase()).filter(Boolean),
+    tagline: document.getElementById('stTagline').value.trim(),
+    announcementText: document.getElementById('stAnnText').value.trim(),
+    announcementEnabled: document.getElementById('stAnnEnabled').checked,
+    maintenanceMode: document.getElementById('stMaintMode').checked,
+    maintenanceMsg: document.getElementById('stMaintMsg').value.trim(),
+    appResetEpoch: Number(DB.settings.appResetEpoch || 0)
+  };
+  saveDB(true); renderAll(); showToast('Settings pushed to ALL apps ✅');
+}
+function saveQuickAnnouncement(on) { DB.settings.announcementText = document.getElementById('quickAnnText').value.trim(); DB.settings.announcementEnabled = on && !!DB.settings.announcementText; saveDB(true); renderAll(); showToast(on ? 'Banner LIVE in all apps!' : 'Banner hidden'); }
+function exportFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)], { type: 'application/json' })); a.download = `mera-gullak-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); showToast('Backup downloaded'); }
+function importFullBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { DB = Object.assign({}, DB, JSON.parse(r.result)); saveDB(true); renderAll(); showToast('Restored ✅'); } catch (er) { showToast('Invalid JSON'); } }; r.readAsText(f); }
+
+async function oneClickGlobalFactoryReset() {
+  if (!confirm('🚨 DANGER: This will wipe ALL customers, orders, and tickets from Admin, Firebase Cloud, and every connected phone so everyone starts fresh as a new Sign Up.\n\nContinue?')) return;
+  const epoch = Date.now();
+  DB.users = {};
+  DB.orders = [];
+  DB.tickets = [];
+  DB.settings.appResetEpoch = epoch;
+  DB.settings.announcementEnabled = false;
+  DB.settings.announcementText = '';
+  DB.updatedAt = epoch;
+
+  // Clear local hub + any customer state saved in this same browser
+  try {
+    localStorage.removeItem('mera_gullak_v2_state');
+    localStorage.removeItem('mera_gullak_v2_photos');
+    localStorage.removeItem('mera_gullak_trial_origin_v1');
+    localStorage.setItem('mera_gullak_app_epoch_v1', String(epoch));
+  } catch (e) {}
+
+  saveDB(false);
+
+  if (getFirebaseUrl()) {
+    const cleanPayload = {
+      settings: DB.settings,
+      products: DB.products,
+      users: {},
+      orders: {},
+      tickets: {},
+      updatedAt: epoch
+    };
+    const ok = await fbReq('', 'PUT', cleanPayload);
+    if (ok) {
+      showToast('✅ Global Fresh Reset complete! Admin & Cloud are 100% clean.');
+    } else {
+      showToast('⚠️ Local reset done, but Firebase push failed. Check Rules.');
+    }
+  } else {
+    showToast('✅ Local Fresh Reset complete! Add Firebase URL to wipe cloud.');
+  }
+  renderAll();
+}
+
+if (lsGet(ADMIN_SESSION_KEY) === '1') openAdminApp();
 </script>
 </body>
 </html>
