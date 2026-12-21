@@ -500,6 +500,109 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; }
+  
+    /* Trial Banner */
+    .trial-bar {
+      background: #FFF3D6;
+      border-bottom: 1px solid rgba(217, 155, 38, 0.35);
+      color: #6B4705;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .trial-bar.pro {
+      background: #E8F6EE;
+      border-bottom-color: rgba(46, 125, 79, 0.28);
+      color: #1E5A37;
+    }
+    .trial-bar button {
+      background: var(--terracotta);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Hard Lock Paywall Screen */
+    .paywall-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+      background: linear-gradient(165deg, #1E2C25 0%, #2C3E35 52%, #9A3F22 145%);
+      color: #fff;
+      overflow-y: auto;
+    }
+    .paywall-screen.locked { display: flex; }
+    .paywall-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--cream);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.42);
+      border: 2px solid rgba(217, 155, 38, 0.45);
+    }
+    .lock-icon-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: rgba(198, 93, 59, 0.14);
+      color: var(--terracotta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 12px;
+    }
+    .price-hero {
+      background: linear-gradient(135deg, var(--forest), #1E2C25);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .price-hero .big-amt {
+      font-size: 36px;
+      font-weight: 900;
+      color: #F7D47A;
+      line-height: 1.1;
+    }
+    .paywall-perks {
+      list-style: none;
+      margin: 10px 0 14px;
+      font-size: 13px;
+      color: var(--forest);
+    }
+    .paywall-perks li {
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .unlock-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -526,8 +629,7 @@
       <input id="authGoalTarget" type="number" value="25000" min="500" />
 
       <button class="btn btn-primary btn-block" onclick="createAccount()">🏺 Open My Gullak</button>
-      <div style="text-align:center; margin:12px 0; font-size:12px; color:var(--muted);">— OR —</div>
-      <button class="btn btn-forest btn-block" onclick="loginDemo()">⚡ Try Demo Account (Rahul Sharma — Surat)</button>
+      <p style="text-align:center; margin-top:12px; font-size:12px; color:var(--muted); font-weight:600;">🎁 Includes 10-Day Free Trial • ₹49/month after trial</p>
     </div>
   </div>
 </div>
@@ -541,6 +643,10 @@
     </div>
     <div class="streak-chip" id="topStreak">🔥 0 Day Streak</div>
   </header>
+  <div id="trialBar" class="trial-bar">
+    <span id="trialBarText">🎁 Free Trial: 10 days left</span>
+    <button id="trialBarBtn" onclick="openPaywallManual()">₹49 Pro</button>
+  </div>
 
   <main class="content">
     <!-- TAB 1: GULLAK -->
@@ -743,6 +849,12 @@
         <button class="btn btn-primary btn-block" onclick="saveProfile()">💾 Save Changes</button>
       </div>
 
+      <div class="card card-clay">
+        <div class="section-title"><span>👑 Subscription Status</span><span class="badge badge-gold" id="profSubBadge">10-Day Free Trial</span></div>
+        <p class="muted" id="profSubDesc" style="margin-bottom:10px;">Your free trial is active. After 10 days, unlock full access for ₹49/month.</p>
+        <button class="btn btn-primary btn-block btn-sm" id="profSubBtn" onclick="openPaywallManual()">💳 Activate ₹49/Month Pro</button>
+      </div>
+
       <div class="card">
         <div class="section-title">📦 Data &amp; Privacy</div>
         <p class="muted" style="margin-bottom:12px;">All your data stays 100% offline on your device. Export anytime.</p>
@@ -775,7 +887,7 @@
       <button class="btn btn-outline btn-sm" onclick="closeLightbox()">✕</button>
     </div>
     <div id="lbMediaWrap" style="width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:#E8C5B0; margin-bottom:12px;"></div>
-    <div style="display:flex; gap:8px; margin-bottom:10px;" id="lbFlipRow" style="display:none;">
+    <div style="display:none; gap:8px; margin-bottom:10px;" id="lbFlipRow">
       <button class="btn btn-outline btn-sm" style="flex:1;" onclick="flipLightboxSide('front')">Front View</button>
       <button class="btn btn-outline btn-sm" style="flex:1;" onclick="flipLightboxSide('back')">Back View</button>
     </div>
@@ -800,11 +912,63 @@
   </div>
 </div>
 
+<!-- ==================== ₹49 SUBSCRIPTION LOCK SCREEN ==================== -->
+<div id="paywallScreen" class="paywall-screen">
+  <div class="paywall-card">
+    <div class="lock-icon-circle">🔒</div>
+    <h2 style="text-align:center; font-size:21px; font-weight:900; color:var(--forest); margin-bottom:4px;" id="pwHeading">10-Day Free Trial Ended</h2>
+    <p style="text-align:center; font-size:13px; color:var(--muted);" id="pwSubtext">
+      Your <strong id="pwSavedAmt" style="color:var(--terracotta);">₹0</strong> Gullak savings &amp; <strong id="pwStreak">0-day</strong> streak are 100% safe. Subscribe to unlock your app.
+    </p>
+
+    <div class="price-hero">
+      <div style="font-size:11px; letter-spacing:0.6px; opacity:0.85; font-weight:700;">MERA GULLAK PRO • ZERO AUTOPAY</div>
+      <div class="big-amt">₹49 <span style="font-size:15px; font-weight:600; color:#fff;">/ month</span></div>
+      <div style="font-size:12px; opacity:0.85; margin-top:4px;">Manual UPI payment • No hidden auto-debit ever</div>
+    </div>
+
+    <ul class="paywall-perks">
+      <li>✅ Unlimited Daily Surprise Gullak &amp; Streak Tracking</li>
+      <li>✅ Bachaya! Impulse Tracker, Squads &amp; Monthly Calendar</li>
+      <li>✅ Ghar Wale Connect Reports &amp; CSV Export</li>
+      <li>✅ Automatic ₹50 OFF Reward in Mera Gullak Store</li>
+    </ul>
+
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-primary btn-block" onclick="payViaUPI()">💳 Pay ₹49 via UPI (GPay / PhonePe / Paytm)</button>
+      <button class="btn btn-whatsapp btn-block" onclick="sendPaymentProofWhatsApp()">📲 Send ₹49 Screenshot on WhatsApp for Code</button>
+    </div>
+
+    <div class="unlock-box">
+      <label for="unlockCodeInput">Already paid ₹49? Enter Activation Code</label>
+      <div style="display:flex; gap:8px;">
+        <input id="unlockCodeInput" type="text" placeholder="Enter code (e.g. MG49PRO)" style="margin:0; flex:1; text-transform:uppercase;" />
+        <button class="btn btn-forest btn-sm" onclick="verifyUnlockCode()">🔓 Unlock</button>
+      </div>
+      <p id="unlockErr" style="color:var(--danger); font-size:12px; font-weight:700; margin-top:6px; display:none;"></p>
+    </div>
+
+    <button id="pwBackBtn" class="btn btn-outline btn-block btn-sm" style="margin-top:10px; display:none;" onclick="closePaywallManual()">← Back to App (Trial Active)</button>
+  </div>
+</div>
+
 <div id="toast" class="toast">Saved!</div>
 
 <script>
 const STORAGE_KEY = 'mera_gullak_v2_state';
 const PHOTO_KEY = 'mera_gullak_v2_photos';
+const TRIAL_ORIGIN_KEY = 'mera_gullak_trial_origin_v1';
+
+// ====== OWNER SUBSCRIPTION SETTINGS (Edit before GitHub upload) ======
+const TRIAL_DAYS = 10;                 // Free trial length in days
+const SUB_PRICE_INR = 49;              // Subscription price in ₹
+const SUB_DURATION_DAYS = 30;          // Unlocked validity per ₹49 payment
+const OWNER_UPI_ID = 'meragullak@upi'; // Replace with your real UPI ID
+const OWNER_NAME = 'Mera Gullak';
+const OWNER_WHATSAPP = '919876543210'; // Replace with your WhatsApp number (with 91)
+const VALID_UNLOCK_CODES = ['MG49PRO', 'GULLAK49', 'PRO2026']; // Change/rotate monthly
+const DAY_MS = 24 * 60 * 60 * 1000;
+// ======================================================================
 
 const PRODUCTS = [
   {
@@ -896,7 +1060,17 @@ let customPhotos = JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}');
 let activeLightboxProduct = null;
 let activeLightboxSide = 'front';
 
+function getOrSetTrialOrigin() {
+  let origin = Number(localStorage.getItem(TRIAL_ORIGIN_KEY));
+  if (!origin || isNaN(origin)) {
+    origin = Date.now();
+    localStorage.setItem(TRIAL_ORIGIN_KEY, String(origin));
+  }
+  return origin;
+}
+
 function defaultState(name, city, goalName, goalTarget) {
+  const origin = getOrSetTrialOrigin();
   return {
     user: { name, city, goalName, goalTarget: Number(goalTarget) || 25000 },
     entries: [],
@@ -906,7 +1080,9 @@ function defaultState(name, city, goalName, goalTarget) {
     cart: [],
     orders: [],
     streak: 0,
-    parentPhone: ''
+    parentPhone: '',
+    trialStart: origin,
+    sub: { active: false, paidAt: null, expiresAt: null, code: '' }
   };
 }
 
@@ -938,48 +1114,143 @@ function createAccount() {
   showToast('Welcome to Mera Gullak! 🏺');
 }
 
-function loginDemo() {
-  const today = new Date();
-  const y = today.getFullYear(), m = today.getMonth();
-  const key = (d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-  state = {
-    user: { name: 'Rahul Sharma', city: 'Surat, Gujarat', goalName: 'New Phone + Goa Trip', goalTarget: 25000 },
-    entries: [
-      { id: 1, amount: 150, note: 'Surprise Gullak Drop', date: key(Math.max(1, today.getDate()-2)) },
-      { id: 2, amount: 200, note: 'Surprise Gullak Drop', date: key(Math.max(1, today.getDate()-1)) },
-      { id: 3, amount: 350, note: 'Bachaya: Skipped Zomato Late Night', date: key(today.getDate()) }
-    ],
-    bachaya: [
-      { id: 101, reason: 'Skipped Zomato Late Night', amount: 350, date: key(today.getDate()) },
-      { id: 102, reason: 'Ghar Ki Chai instead of Café', amount: 220, date: key(Math.max(1, today.getDate()-1)) }
-    ],
-    squad: [
-      { name: 'Rahul Sharma (You)', amount: 700 },
-      { name: 'Priya Patel', amount: 1250 },
-      { name: 'Aarav Mehta', amount: 900 }
-    ],
-    calDays: {
-      [key(Math.max(1, today.getDate()-2))]: 150,
-      [key(Math.max(1, today.getDate()-1))]: 200,
-      [key(today.getDate())]: 350
-    },
-    cart: [],
-    orders: [],
-    streak: 3,
-    parentPhone: ''
+function ensureSubscriptionFields() {
+  if (!state) return;
+  const origin = getOrSetTrialOrigin();
+  if (!state.trialStart || state.trialStart > origin) {
+    state.trialStart = origin;
+  }
+  if (!state.sub) {
+    state.sub = { active: false, paidAt: null, expiresAt: null, code: '' };
+  }
+}
+
+function getSubStatus() {
+  ensureSubscriptionFields();
+  const now = Date.now();
+  if (state.sub && state.sub.active && state.sub.expiresAt && now < state.sub.expiresAt) {
+    const daysLeft = Math.max(1, Math.ceil((state.sub.expiresAt - now) / DAY_MS));
+    return { mode: 'pro', locked: false, daysLeft };
+  }
+  const elapsedMs = now - state.trialStart;
+  const trialEnd = state.trialStart + TRIAL_DAYS * DAY_MS;
+  if (now < trialEnd) {
+    const daysLeft = Math.max(1, Math.ceil((trialEnd - now) / DAY_MS));
+    return { mode: 'trial', locked: false, daysLeft };
+  }
+  return { mode: 'expired', locked: true, daysLeft: 0 };
+}
+
+function enforceSubscriptionLock() {
+  if (!state) return false;
+  const st = getSubStatus();
+  const pw = document.getElementById('paywallScreen');
+  const shell = document.getElementById('appShell');
+  const backBtn = document.getElementById('pwBackBtn');
+
+  document.getElementById('pwSavedAmt').textContent = '₹' + getTotalSaved().toLocaleString('en-IN');
+  document.getElementById('pwStreak').textContent = `${state.streak || 0}-day`;
+
+  if (st.locked) {
+    shell.style.display = 'none';
+    pw.classList.add('locked');
+    backBtn.style.display = 'none';
+    document.getElementById('pwHeading').textContent = '10-Day Free Trial Ended';
+    return true;
+  } else {
+    pw.classList.remove('locked');
+    shell.style.display = 'block';
+    return false;
+  }
+}
+
+function openPaywallManual() {
+  const st = getSubStatus();
+  document.getElementById('pwSavedAmt').textContent = '₹' + getTotalSaved().toLocaleString('en-IN');
+  document.getElementById('pwStreak').textContent = `${state.streak || 0}-day`;
+  document.getElementById('pwHeading').textContent = st.mode === 'pro' ? 'Extend Mera Gullak Pro' : 'Upgrade to Mera Gullak Pro';
+  document.getElementById('pwBackBtn').style.display = st.locked ? 'none' : 'block';
+  document.getElementById('paywallScreen').classList.add('locked');
+}
+
+function closePaywallManual() {
+  if (getSubStatus().locked) return; // Never allow closing if locked
+  document.getElementById('paywallScreen').classList.remove('locked');
+}
+
+function payViaUPI() {
+  const note = encodeURIComponent(`Mera Gullak Pro 30 Days - ${state.user.name}`);
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(OWNER_UPI_ID)}&pn=${encodeURIComponent(OWNER_NAME)}&am=${SUB_PRICE_INR}&cu=INR&tn=${note}`;
+  window.location.href = upiUrl;
+  showToast('Opening UPI app for ₹49 payment...');
+}
+
+function sendPaymentProofWhatsApp() {
+  const msg = `🙏 Namaste! I just paid *₹${SUB_PRICE_INR}* for *Mera Gullak Pro (30 Days)*.%0AName: ${state.user.name}%0ACity: ${state.user.city}%0A%0AAttaching my payment screenshot/UTR. Please send my Activation Code! 🔓`;
+  const url = OWNER_WHATSAPP ? `https://wa.me/${OWNER_WHATSAPP}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  window.open(url, '_blank');
+}
+
+function verifyUnlockCode() {
+  const input = document.getElementById('unlockCodeInput');
+  const err = document.getElementById('unlockErr');
+  const code = (input.value || '').trim().toUpperCase();
+  if (!VALID_UNLOCK_CODES.includes(code)) {
+    err.textContent = 'Invalid code. Pay ₹49 & message on WhatsApp to get your valid Activation Code.';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  const now = Date.now();
+  const base = (state.sub && state.sub.expiresAt && state.sub.expiresAt > now) ? state.sub.expiresAt : now;
+  state.sub = {
+    active: true,
+    paidAt: now,
+    expiresAt: base + SUB_DURATION_DAYS * DAY_MS,
+    code
   };
   saveState();
-  showApp();
-  showToast('Demo Account Loaded — ₹50 Store Discount Unlocked! 🎉');
+  input.value = '';
+  enforceSubscriptionLock();
+  renderAll();
+  showToast('🎉 Mera Gullak Pro Unlocked for 30 Days!');
+}
+
+function renderSubscriptionUI() {
+  const st = getSubStatus();
+  const bar = document.getElementById('trialBar');
+  const barText = document.getElementById('trialBarText');
+  const barBtn = document.getElementById('trialBarBtn');
+  const profBadge = document.getElementById('profSubBadge');
+  const profDesc = document.getElementById('profSubDesc');
+  const profBtn = document.getElementById('profSubBtn');
+
+  if (st.mode === 'pro') {
+    bar.classList.add('pro');
+    barText.textContent = `👑 Mera Gullak Pro Active • ${st.daysLeft} day${st.daysLeft > 1 ? 's' : ''} left`;
+    barBtn.textContent = 'Extend';
+    profBadge.textContent = 'PRO ACTIVE';
+    profDesc.textContent = `Subscribed (₹${SUB_PRICE_INR}/mo). Valid for ${st.daysLeft} more day${st.daysLeft > 1 ? 's' : ''}.`;
+    profBtn.textContent = '🔄 Extend +30 Days (₹49)';
+  } else if (st.mode === 'trial') {
+    bar.classList.remove('pro');
+    barText.textContent = `🎁 Free Trial: ${st.daysLeft} day${st.daysLeft > 1 ? 's' : ''} left (₹${SUB_PRICE_INR}/mo after)`;
+    barBtn.textContent = '₹49 Pro';
+    profBadge.textContent = `${st.daysLeft} DAYS LEFT`;
+    profDesc.textContent = `Your 10-day free trial ends in ${st.daysLeft} day${st.daysLeft > 1 ? 's' : ''}. After that, the app locks until ₹${SUB_PRICE_INR}/month is paid.`;
+    profBtn.textContent = '💳 Unlock Pro Now (₹49)';
+  }
 }
 
 function showApp() {
   document.getElementById('authScreen').style.display = 'none';
-  document.getElementById('appShell').style.display = 'block';
-  renderAll();
+  if (!enforceSubscriptionLock()) {
+    renderAll();
+  }
 }
 
 function switchTab(tab) {
+  if (enforceSubscriptionLock()) return;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
@@ -1694,6 +1965,7 @@ function renderAll() {
   document.getElementById('profGoalName').value = state.user.goalName;
   document.getElementById('profGoalTarget').value = state.user.goalTarget;
 
+  renderSubscriptionUI();
   renderSquad();
   renderCalendar();
   renderStore();
@@ -1709,6 +1981,7 @@ function showToast(msg) {
 }
 
 loadState();
+setInterval(() => { if (state) enforceSubscriptionLock(); }, 60000);
 </script>
 </body>
 </html>
