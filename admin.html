@@ -291,6 +291,28 @@
   </div>
 </div>
 
+<div id="resetUserModal" class="modal-bg" onclick="if(event.target===this) closeModal('resetUserModal')">
+  <div class="modal-box">
+    <div class="card-title"><span style="color:var(--danger);">🔐 Verified Customer Data Reset</span><button class="btn btn-outline btn-sm" onclick="closeModal('resetUserModal')">✕</button></div>
+    <div class="notice-box" style="margin-bottom:10px;"><strong>Admin-Only Security Check:</strong> Only reset after verifying the customer's identity on Helpline <strong>8160303271</strong>.</div>
+    <div id="rumSummary" style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:12px; margin-bottom:10px;"></div>
+    <input id="rumTargetPhone" type="hidden" />
+    <label for="rumScope">Select Reset Scope</label>
+    <select id="rumScope">
+      <option value="savings">Reset Savings Data Only (Entries, Bachaya, Streak, Calendar — keeps account &amp; Pro)</option>
+      <option value="full">Full Account Data Reset (Wipes savings &amp; forces customer re-login)</option>
+    </select>
+    <label for="rumConfirmPhone">Step 1: Verify Customer's 10-Digit Mobile Number</label>
+    <input id="rumConfirmPhone" type="tel" maxlength="10" placeholder="Re-enter customer's 10-digit phone" />
+    <label for="rumConfirmWord">Step 2: Type <code>RESET</code> to confirm</label>
+    <input id="rumConfirmWord" type="text" placeholder="Type RESET in capital letters" style="text-transform:uppercase;" />
+    <label for="rumAdminPw">Step 3: Enter Your Admin Password</label>
+    <input id="rumAdminPw" type="password" placeholder="Admin password required" />
+    <p id="rumErr" style="color:var(--danger); font-size:12px; font-weight:700; margin-bottom:8px; display:none;"></p>
+    <button class="btn btn-danger btn-block" onclick="executeVerifiedUserReset()">🔄 Verify &amp; Reset Customer Data</button>
+  </div>
+</div>
+
 <div id="toast" class="toast">Done!</div>
 
 <script>
@@ -455,7 +477,7 @@ function renderUsers() {
   if (!list.length) { w.innerHTML = '<p class="muted" style="text-align:center;padding:18px 0;">No customers yet. Users signing up in index.html appear here automatically.</p>'; return; }
   w.innerHTML = list.map(u => {
     const st = getUserStatus(u);
-    return `<div class="item-row"><div class="item-head"><div><strong>${esc(u.name)}</strong> <span class="muted">(${esc(u.phone)})</span><br/><span class="muted">${esc(u.city)} • Goal: ${esc(u.goalName)} (₹${Number(u.goalTarget||0).toLocaleString('en-IN')})</span><br/><span class="muted">Saved: <strong>₹${Number(u.totalSaved||0).toLocaleString('en-IN')}</strong> • Streak: <strong>${u.streak||0}d</strong></span></div><span class="badge ${st.badge}">${st.label}${st.days?` • ${st.days}d`:''}</span></div><div class="action-row"><button class="btn btn-green btn-sm" onclick="activateUserPro('${esc(u.phone)}')">+30d Pro (₹${DB.settings.subPrice})</button><button class="btn btn-gold btn-sm" onclick="extendUserTrial('${esc(u.phone)}',5)">+5d Trial</button><button class="btn btn-outline btn-sm" onclick="openUserModal('${esc(u.phone)}')">✏️ Edit / Reset PW</button>${u.suspended ? `<button class="btn btn-forest btn-sm" onclick="toggleSuspend('${esc(u.phone)}',false)">🔓 Unlock</button>` : `<button class="btn btn-danger btn-sm" onclick="toggleSuspend('${esc(u.phone)}',true)">⛔ Lock</button>`}<a class="btn btn-call btn-sm" href="tel:${esc(u.phone)}">📞 Call</a><a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${normPhone(u.phone)}">📲 WA</a><button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteUser('${esc(u.phone)}')">🗑️</button></div></div>`;
+    return `<div class="item-row"><div class="item-head"><div><strong>${esc(u.name)}</strong> <span class="muted">(${esc(u.phone)})</span><br/><span class="muted">${esc(u.city)} • Goal: ${esc(u.goalName)} (₹${Number(u.goalTarget||0).toLocaleString('en-IN')})</span><br/><span class="muted">Saved: <strong>₹${Number(u.totalSaved||0).toLocaleString('en-IN')}</strong> • Streak: <strong>${u.streak||0}d</strong></span></div><span class="badge ${st.badge}">${st.label}${st.days?` • ${st.days}d`:''}</span></div><div class="action-row"><button class="btn btn-green btn-sm" onclick="activateUserPro('${esc(u.phone)}')">+30d Pro (₹${DB.settings.subPrice})</button><button class="btn btn-gold btn-sm" onclick="extendUserTrial('${esc(u.phone)}',5)">+5d Trial</button><button class="btn btn-outline btn-sm" onclick="openUserModal('${esc(u.phone)}')">✏️ Edit / Reset PW</button>${u.suspended ? `<button class="btn btn-forest btn-sm" onclick="toggleSuspend('${esc(u.phone)}',false)">🔓 Unlock</button>` : `<button class="btn btn-danger btn-sm" onclick="toggleSuspend('${esc(u.phone)}',true)">⛔ Lock</button>`}<a class="btn btn-call btn-sm" href="tel:${esc(u.phone)}">📞 Call</a><a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${normPhone(u.phone)}">📲 WA</a><button class="btn btn-outline btn-sm" style="color:#B45309; border-color:rgba(180,83,9,0.4);" onclick="openResetUserModal('${esc(u.phone)}')">🔄 Reset Data</button><button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteUser('${esc(u.phone)}')">🗑️</button></div></div>`;
   }).join('');
 }
 function activateUserPro(phone) {
@@ -466,6 +488,37 @@ function activateUserPro(phone) {
 }
 function extendUserTrial(phone, d) { const u = DB.users[phone]; if (!u) return; u.trialStart = (u.trialStart || Date.now()) + d * DAY_MS; saveDB(true); renderAll(); showToast(`+${d} days added to trial`); }
 function toggleSuspend(phone, lock) { const u = DB.users[phone]; if (!u) return; u.suspended = lock; if (lock && !u.suspendReason) u.suspendReason = `Account paused. Call Helpline ${DB.settings.helpline}.`; saveDB(true); renderAll(); showToast(lock ? 'Account locked' : 'Account unlocked'); }
+function openResetUserModal(phone) {
+  const u = DB.users[phone]; if (!u) return;
+  document.getElementById('rumTargetPhone').value = phone;
+  document.getElementById('rumSummary').innerHTML = `<strong>${esc(u.name)}</strong> (${esc(u.phone)}) • ${esc(u.city || 'India')}<br/>Saved: <strong>₹${Number(u.totalSaved || 0).toLocaleString('en-IN')}</strong> • Streak: <strong>${u.streak || 0}d</strong> • Status: <strong>${esc(getUserStatus(u).label)}</strong>`;
+  document.getElementById('rumConfirmPhone').value = '';
+  document.getElementById('rumConfirmWord').value = '';
+  document.getElementById('rumAdminPw').value = '';
+  document.getElementById('rumScope').value = 'savings';
+  document.getElementById('rumErr').style.display = 'none';
+  document.getElementById('resetUserModal').classList.add('open');
+}
+function executeVerifiedUserReset() {
+  const phone = normPhone(document.getElementById('rumTargetPhone').value);
+  const confirmPhone = normPhone(document.getElementById('rumConfirmPhone').value);
+  const word = (document.getElementById('rumConfirmWord').value || '').trim().toUpperCase();
+  const pw = document.getElementById('rumAdminPw').value;
+  const scope = document.getElementById('rumScope').value;
+  const err = document.getElementById('rumErr');
+  const u = DB.users[phone];
+  if (!u) { err.textContent = 'Customer not found.'; err.style.display = 'block'; return; }
+  if (confirmPhone !== phone) { err.textContent = 'Phone verification failed. Enter the exact 10-digit customer phone.'; err.style.display = 'block'; return; }
+  if (word !== 'RESET') { err.textContent = 'Type RESET in capital letters to confirm.'; err.style.display = 'block'; return; }
+  const c = getAdminCreds();
+  if (mgHash(`ADM|${TOKEN_SALT}|${c.id}|${pw}`) !== c.passHash) { err.textContent = 'Incorrect Admin password. Reset denied.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  const ts = Date.now();
+  u.totalSaved = 0; u.totalBachaya = 0; u.streak = 0;
+  u.forceResetAt = ts; u.forceResetType = scope; u.lastActive = ts;
+  saveDB(true); closeModal('resetUserModal'); renderAll();
+  showToast(`✅ Verified reset sent for ${u.name} (${phone})`);
+}
 function deleteUser(phone) { if (!confirm(`Delete customer ${phone}?`)) return; delete DB.users[phone]; if (getFirebaseUrl()) fbReq(`users/${phone}`, 'DELETE'); saveDB(false); renderAll(); showToast('Deleted'); }
 function openUserModal(phone) {
   editingUserPhone = phone; const u = phone ? DB.users[phone] : null;

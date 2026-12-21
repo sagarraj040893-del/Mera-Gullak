@@ -611,7 +611,7 @@
           <button class="btn btn-forest btn-block btn-sm" onclick="exportCSV()">⬇️ Export Savings CSV</button>
           <a href="./privacy.html" class="btn btn-outline btn-block btn-sm">🔒 View Privacy Policy</a>
           <button class="btn btn-outline btn-block btn-sm" onclick="logoutAccount()">🚪 Log Out (Keep Data on Device)</button>
-          <button class="btn btn-outline btn-block btn-sm" style="color:var(--danger); border-color:rgba(192,57,43,0.3);" onclick="resetAllData()">🗑️ Reset All Data</button>
+          <div style="background:#FFF8F0; border:1px dashed rgba(198,93,59,0.35); border-radius:10px; padding:9px 11px; font-size:12px; color:var(--muted); margin-top:4px;">🔒 <strong>Data Reset is Admin-Only:</strong> To reset your Gullak or account data, please contact Helpline <a href="tel:8160303271" style="color:var(--terracotta); font-weight:800; text-decoration:none;">8160303271</a>. Admin verifies your account details before resetting any data.</div>
         </div>
       </div>
     </section>
@@ -924,6 +924,23 @@ function mergeAdminOverrides(ru) {
     if (ru.sub.forceRevoked || (Number(ru.sub.expiresAt) || 0) >= ((state.sub && Number(state.sub.expiresAt)) || 0)) state.sub = ru.sub;
   }
   state.suspended = !!ru.suspended; state.suspendReason = ru.suspendReason || '';
+  if (ru.forceResetAt && Number(ru.forceResetAt) > Number(state.lastAdminResetAt || 0)) {
+    state.lastAdminResetAt = Number(ru.forceResetAt);
+    state.entries = [];
+    state.bachaya = [];
+    state.calDays = {};
+    state.dailySurprises = {};
+    state.cart = [];
+    state.orders = [];
+    state.streak = 0;
+    if (state.squad && state.squad.length > 0) {
+      state.squad = [{ name: (state.user.name || 'Saver') + ' (You)', amount: 0 }];
+    }
+    if (ru.forceResetType === 'full') state.loggedOut = true;
+    saveState(false);
+    showToast('🔄 Your account data was reset by Admin after verification.');
+    if (ru.forceResetType === 'full') { showAuthScreen('login'); return; }
+  }
   saveState(false);
 }
 function applyRemoteControls() {
@@ -1501,7 +1518,7 @@ function exportCSV() {
   state.entries.forEach(e => { csv += `"${e.date}","Gullak Deposit","${(e.note||'').replace(/"/g,'""')}",${e.amount}\n`; });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'mera-gullak-savings.csv'; a.click(); showToast('CSV Exported ⬇️');
 }
-function resetAllData() { if (!confirm('Reset all local data on this device?')) return; lsRemove(STORAGE_KEY); location.reload(); }
+// Data reset is restricted strictly to Master Admin after verification.
 function renderSquad() {
   const s = [...state.squad].sort((a,b) => b.amount - a.amount), tot = s.reduce((a,m) => a + Number(m.amount), 0);
   document.getElementById('squadTotalDisplay').textContent = '₹' + tot.toLocaleString('en-IN');
