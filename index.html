@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mera Gullak — Daily Surprise Saving App</title>
+  <title>Sikka — Daily Saving & Expense App</title>
   <meta name="description" content="Zero-AutoPay, Zero-KYC Indian daily surprise saving app with Clay Gullak, Bachaya!, Squads, Monthly Locked Surprise Cards, Ghar Wale Connect, Gullak Store, and Helpline 8160303271." />
   <meta name="theme-color" content="#C65D3B" />
   <link rel="manifest" href="manifest.json" />
@@ -312,13 +312,13 @@
 </style>
 </head>
 <body>
-<noscript><div style="padding:24px;text-align:center;font-family:sans-serif;color:#2C3E35;"><h2>Please enable JavaScript to use Mera Gullak.</h2></div></noscript>
+<noscript><div style="padding:24px;text-align:center;font-family:sans-serif;color:#2C3E35;"><h2>Please enable JavaScript to use Sikka.</h2></div></noscript>
 
 <!-- ==================== SIGN UP / LOGIN / FORGOT PASSWORD ==================== -->
 <div id="authScreen" class="auth-screen">
   <div style="max-width:420px; margin:0 auto; width:100%;">
     <div class="brand-pill">🏺 ZERO-KYC • ZERO-AUTOPAY • MADE FOR INDIA</div>
-    <div class="auth-title" id="authBrandTitle">Mera Gullak</div>
+    <div class="auth-title" id="authBrandTitle">Sikka</div>
     <div class="auth-sub" id="authBrandSub">Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.</div>
 
     <div class="auth-card">
@@ -447,7 +447,7 @@
 <div id="appShell" class="app-shell">
   <header class="topbar">
     <div class="topbar-left">
-      <h1 id="topBrandTitle">🏺 Mera Gullak</h1>
+      <h1 id="topBrandTitle">🏺 Sikka</h1>
       <p id="topUserMeta">User • India</p>
     </div>
     <div class="streak-chip" id="topStreak">🔥 0 Day Streak</div>
@@ -711,7 +711,7 @@
       <div class="store-banner">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <h2 style="font-size:19px; font-weight:800;">🛍️ Mera Gullak Store</h2>
+            <h2 style="font-size:19px; font-weight:800;">🛍️ Sikka Store</h2>
             <p style="font-size:12px; opacity:0.86;">Phygital saving tools • Free shipping above ₹499</p>
           </div>
           <button class="btn btn-gold btn-sm" onclick="openCartModal()">🛒 Bag (<span id="bagCountBtn">0</span>)</button>
@@ -909,7 +909,7 @@
       </label>
     </div>
     <div class="flex-preview" id="flexPreviewBox">
-      <div style="font-size:11px; letter-spacing:0.8px; opacity:0.85; font-weight:800;">🏺 MERA GULLAK STREAK</div>
+      <div style="font-size:11px; letter-spacing:0.8px; opacity:0.85; font-weight:800;">🏺 SIKKA STREAK</div>
       <div class="flex-pct" id="flexPctVal">0%</div>
       <div style="font-size:14px; font-weight:800;" id="flexGoalLabel">Priority Goal</div>
       <div class="flex-bar"><div class="flex-bar-fill" id="flexBarFill" style="width:0%;"></div></div>
@@ -929,7 +929,7 @@
     </p>
     <div id="pwPaymentSection">
       <div class="price-hero">
-        <div style="font-size:11px; letter-spacing:0.6px; opacity:0.85; font-weight:700;">MERA GULLAK PRO • ZERO AUTOPAY</div>
+        <div style="font-size:11px; letter-spacing:0.6px; opacity:0.85; font-weight:700;">SIKKA PRO • ZERO AUTOPAY</div>
         <div class="big-amt">₹<span id="pwPriceAmt">49</span> <span style="font-size:15px; font-weight:600; color:#fff;">/ <span id="pwDurationLbl">30 days</span></span></div>
         <div style="font-size:12px; opacity:0.85; margin-top:4px;">Manual UPI payment • No auto-debit ever</div>
       </div>
@@ -971,7 +971,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_FIREBASE_URL = 'https://mera-gullak-default-rtdb.asia-southeast1.firebasedatabase.app';
 
 const DEFAULT_SETTINGS = {
-  appName: 'Mera Gullak',
+  appName: 'Sikka',
   tagline: 'Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.',
   trialDays: 10, subPrice: 49, subDurationDays: 30,
   upiId: 'meragullak@upi', helpline: '8160303271', whatsapp: '918160303271',
@@ -1095,14 +1095,14 @@ function checkGlobalFactoryReset(settingsObj) {
 function applySettingsToDOM() {
   const phone = APP_SETTINGS.helpline || '8160303271';
   const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(phone));
-  document.title = `${APP_SETTINGS.appName || 'Mera Gullak'} — Daily Surprise Saving App`;
+  document.title = `${APP_SETTINGS.appName || 'Sikka'} — Daily Surprise Saving App`;
   const at = document.getElementById('authBrandTitle'), tt = document.getElementById('topBrandTitle'), asub = document.getElementById('authBrandSub');
-  if (at) at.textContent = APP_SETTINGS.appName || 'Mera Gullak';
-  if (tt) tt.textContent = '🏺 ' + (APP_SETTINGS.appName || 'Mera Gullak');
+  if (at) at.textContent = APP_SETTINGS.appName || 'Sikka';
+  if (tt) tt.textContent = '🏺 ' + (APP_SETTINGS.appName || 'Sikka');
   if (asub && APP_SETTINGS.tagline) asub.textContent = APP_SETTINGS.tagline;
   document.querySelectorAll('.js-helpline-num').forEach(el => { el.textContent = phone; });
   document.querySelectorAll('.js-helpline-call').forEach(el => { el.setAttribute('href', 'tel:' + phone); });
-  document.querySelectorAll('.js-helpline-wa').forEach(el => { el.setAttribute('href', `https://wa.me/${wa}?text=${encodeURIComponent('Namaste Mera Gullak Helpline, I need help!')}`); });
+  document.querySelectorAll('.js-helpline-wa').forEach(el => { el.setAttribute('href', `https://wa.me/${wa}?text=${encodeURIComponent('Namaste Sikka Helpline, I need help!')}`); });
   document.querySelectorAll('.js-sub-price').forEach(el => { el.textContent = APP_SETTINGS.subPrice; });
   const pp = document.getElementById('pwPriceAmt'), pd = document.getElementById('pwDurationLbl'), sn = document.getElementById('signupTrialNote');
   if (pp) pp.textContent = APP_SETTINGS.subPrice;
@@ -1319,7 +1319,7 @@ function handleSignup() {
     return showAuthMsg('Account already exists for this number. Please Login or tap Forgot Password.');
   }
   state = defaultState({ name, phone, city, goalName, goalTarget, passHash: makePasswordHash(phone, pw), passUpdatedAt: Date.now(), secQ, secAHash: mgHash(`SEC|${TOKEN_SALT}|${phone}|${secA}`) });
-  saveState(true); syncWithCloud(true); showApp(); showToast('Welcome to Mera Gullak! 10-day free trial started 🏺');
+  saveState(true); syncWithCloud(true); showApp(); showToast('Welcome to Sikka! 10-day free trial started 🏺');
 }
 async function handleLogin() {
   const phone = normPhone(document.getElementById('loginPhone').value), pw = document.getElementById('loginPassword').value;
@@ -1350,7 +1350,7 @@ function loadSecurityQuestion() {
 function requestResetOnWhatsApp() {
   const p = normPhone(document.getElementById('fpPhone').value) || 'Not entered';
   const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(APP_SETTINGS.helpline));
-  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`🔑 Mera Gullak Password Reset Help\nPhone: ${p}\nPlease send my Reset Code (RST-XXXX).`)}`, '_blank');
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`🔑 Sikka Password Reset Help\nPhone: ${p}\nPlease send my Reset Code (RST-XXXX).`)}`, '_blank');
 }
 async function handleForgotReset() {
   const phone = normPhone(document.getElementById('fpPhone').value), np = document.getElementById('fpNewPassword').value;
@@ -1435,20 +1435,20 @@ function enforceSubscriptionLock() {
 function openPaywallManual() {
   const st = getSubStatus();
   document.getElementById('pwIcon').textContent = '👑';
-  document.getElementById('pwHeading').textContent = st.mode === 'pro' ? 'Extend Mera Gullak Pro' : 'Upgrade to Mera Gullak Pro';
+  document.getElementById('pwHeading').textContent = st.mode === 'pro' ? 'Extend Sikka Pro' : 'Upgrade to Sikka Pro';
   document.getElementById('pwPaymentSection').style.display = 'block';
   document.getElementById('pwBackBtn').style.display = st.locked ? 'none' : 'block';
   document.getElementById('paywallScreen').classList.add('locked');
 }
 function closePaywallManual() { if (!getSubStatus().locked) document.getElementById('paywallScreen').classList.remove('locked'); }
 function payViaUPI() {
-  window.location.href = `upi://pay?pa=${encodeURIComponent(APP_SETTINGS.upiId)}&pn=${encodeURIComponent(APP_SETTINGS.appName)}&am=${APP_SETTINGS.subPrice}&cu=INR&tn=${encodeURIComponent('Mera Gullak Pro ' + state.user.phone)}`;
+  window.location.href = `upi://pay?pa=${encodeURIComponent(APP_SETTINGS.upiId)}&pn=${encodeURIComponent(APP_SETTINGS.appName)}&am=${APP_SETTINGS.subPrice}&cu=INR&tn=${encodeURIComponent('Sikka Pro ' + state.user.phone)}`;
   showToast(`Opening UPI app for ₹${APP_SETTINGS.subPrice}...`);
 }
 function sendPaymentProofWhatsApp() {
   const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(APP_SETTINGS.helpline));
-  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`Namaste! I paid ₹${APP_SETTINGS.subPrice} for Mera Gullak Pro.\nName: ${state.user.name}\nPhone: ${state.user.phone}\nCity: ${state.user.city}\nPlease unlock my app!`)}`, '_blank');
-  const order = { id: 'SUB-' + Date.now().toString().slice(-6), type: 'subscription', phone: normPhone(state.user.phone), customerName: state.user.name, city: state.user.city, items: `Mera Gullak Pro (${APP_SETTINGS.subDurationDays} days)`, total: Number(APP_SETTINGS.subPrice) || 49, status: 'Pending', date: todayKey(), createdAt: Date.now() };
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`Namaste! I paid ₹${APP_SETTINGS.subPrice} for Sikka Pro.\nName: ${state.user.name}\nPhone: ${state.user.phone}\nCity: ${state.user.city}\nPlease unlock my app!`)}`, '_blank');
+  const order = { id: 'SUB-' + Date.now().toString().slice(-6), type: 'subscription', phone: normPhone(state.user.phone), customerName: state.user.name, city: state.user.city, items: `Sikka Pro (${APP_SETTINGS.subDurationDays} days)`, total: Number(APP_SETTINGS.subPrice) || 49, status: 'Pending', date: todayKey(), createdAt: Date.now() };
   const db = readHubDB(); db.orders.unshift(order); writeHubDB(db);
   if (getFirebaseUrl()) fbRequest(`orders/${order.id}`, 'PUT', order);
 }
@@ -1683,9 +1683,9 @@ function addDeposit(amount, note) {
   renderAll();
   if (_pgPctAfter >= 100 || state.streak === 7 || state.streak === 14 || state.streak === 30) {
     launchConfetti();
-    showToast(`🎉 Milestone hit! +₹${amount} added to ${pg ? pg.title : 'Mera Gullak'}!`);
+    showToast(`🎉 Milestone hit! +₹${amount} added to ${pg ? pg.title : 'Sikka'}!`);
   } else {
-    showToast(`+₹${amount} dropped into Mera Gullak! 🏺`);
+    showToast(`+₹${amount} dropped into Sikka! 🏺`);
   }
 }
 function fillBachaya(r, a) { document.getElementById('bachayaReason').value = r; document.getElementById('bachayaAmt').value = a; }
@@ -1704,12 +1704,12 @@ function addSquadMember() {
 }
 function shareSquadWhatsApp() {
   const tot = state.squad.reduce((s, m) => s + Number(m.amount), 0), lines = state.squad.map((m, i) => `${i+1}. ${m.name}: ₹${m.amount}`).join('%0A');
-  window.open(`https://wa.me/?text=🏺 *Mera Gullak Squad Update*%0A${lines}%0A%0ATotal: *₹${tot}*`, '_blank');
+  window.open(`https://wa.me/?text=🏺 *Sikka Squad Update*%0A${lines}%0A%0ATotal: *₹${tot}*`, '_blank');
 }
 function shareParentWhatsApp() {
   const p = (document.getElementById('parentPhone').value || '').replace(/\D/g, ''); state.parentPhone = p; saveState(false);
   const tot = getTotalSaved(), b = getTotalBachaya(), t = Math.max(1, Number(state.user.goalTarget) || 25000);
-  const msg = `🙏 Namaste! *Mera Gullak Update* from ${state.user.name} (${state.user.city})%0A🏺 Saved: *₹${tot}* (${Math.min(100,Math.round((tot/t)*100))}% of ₹${t})%0A🛡️ Bachaya!: *₹${b}*%0A🔥 Streak: *${state.streak} days*`;
+  const msg = `🙏 Namaste! *Sikka Update* from ${state.user.name} (${state.user.city})%0A🏺 Saved: *₹${tot}* (${Math.min(100,Math.round((tot/t)*100))}% of ₹${t})%0A🛡️ Bachaya!: *₹${b}*%0A🔥 Streak: *${state.streak} days*`;
   window.open(p ? `https://wa.me/${p}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
 }
 
@@ -1731,7 +1731,7 @@ function drawStudioMockup(canvas, product, side = 'front') {
     ctx.lineWidth=2; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(300,322,141,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle='#D3A68A'; ctx.beginPath(); ctx.arc(300,174,10,0,Math.PI*2); ctx.fill(); ctx.textAlign='center';
     if (side === 'front') {
-      ctx.fillStyle='#2C3E35'; ctx.font='bold 28px Georgia, serif'; ctx.fillText('MERA GULLAK',300,234);
+      ctx.fillStyle='#2C3E35'; ctx.font='bold 28px Georgia, serif'; ctx.fillText('SIKKA',300,234);
       ctx.fillStyle='#FFFFFF'; ctx.fillRect(228,250,144,144); ctx.fillStyle='#1B221E';
       for (let r=0;r<9;r++) for (let c=0;c<9;c++) if ((r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3)||((r*7+c*13)%3===0)) ctx.fillRect(237+c*14,259+r*14,12,12);
       ctx.fillStyle='#2C3E35'; ctx.font='bold 20px sans-serif'; ctx.fillText('SCAN TO SAVE',300,434);
@@ -1747,7 +1747,7 @@ function drawStudioMockup(canvas, product, side = 'front') {
       ctx.save(); ctx.translate(300,c.y+60); ctx.rotate(c.rot); ctx.shadowColor='rgba(30,15,8,0.28)'; ctx.shadowBlur=18; ctx.shadowOffsetY=10;
       ctx.fillStyle=c.bg; roundRect(ctx,-175,-80,350,195,18); ctx.fill(); ctx.shadowColor='transparent';
       ctx.fillStyle='#E5BE67'; roundRect(ctx,-140,-18,44,34,6); ctx.fill();
-      ctx.fillStyle=c.fg; ctx.textAlign='left'; ctx.font='bold 13px sans-serif'; ctx.fillText('MERA GULLAK',-80,-34);
+      ctx.fillStyle=c.fg; ctx.textAlign='left'; ctx.font='bold 13px sans-serif'; ctx.fillText('SIKKA',-80,-34);
       ctx.font='900 26px sans-serif'; ctx.fillText(c.t,-80,2); ctx.fillText(c.s,-80,34); ctx.restore();
     });
     return;
@@ -1756,7 +1756,7 @@ function drawStudioMockup(canvas, product, side = 'front') {
   if (product.type === 'wood') {
     pg.addColorStop(0,'#B87A4B'); pg.addColorStop(1,'#6E4221'); ctx.fillStyle=pg; roundRect(ctx,130,140,340,320,22); ctx.fill();
     ctx.strokeStyle='#F5EFE6'; ctx.lineWidth=3; ctx.strokeRect(160,170,280,260); ctx.fillStyle='#FFF7EB'; ctx.textAlign='center';
-    ctx.font='900 26px sans-serif'; ctx.fillText('₹1,00,000 CHALLENGE',300,225); ctx.font='bold 18px monospace'; ctx.fillText('₹50 • ₹100 • ₹200 • ₹500',300,285); ctx.fillText('MERA GULLAK WOOD BOX',300,345);
+    ctx.font='900 26px sans-serif'; ctx.fillText('₹1,00,000 CHALLENGE',300,225); ctx.font='bold 18px monospace'; ctx.fillText('₹50 • ₹100 • ₹200 • ₹500',300,285); ctx.fillText('SIKKA WOOD BOX',300,345);
   } else if (product.type === 'poster') {
     ctx.fillStyle='#2C3E35'; roundRect(ctx,155,95,290,405,14); ctx.fill(); ctx.strokeStyle='#D99B26'; ctx.lineWidth=4; ctx.strokeRect(172,112,256,371);
     ctx.fillStyle='#F5CB69'; ctx.textAlign='center'; ctx.font='900 24px sans-serif'; ctx.fillText('365-DAY GULLAK',300,165);
@@ -1775,7 +1775,7 @@ function drawStudioMockup(canvas, product, side = 'front') {
     ctx.fillStyle='#2B1007'; roundRect(ctx,250,161,100,12,6); ctx.fill();
     ctx.strokeStyle='#F5EFE6'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(168,240); ctx.quadraticCurveTo(300,278,432,240); ctx.stroke();
     ctx.strokeStyle='#F5CB69'; ctx.lineWidth=3; ctx.setLineDash([7,8]); ctx.beginPath(); ctx.moveTo(160,258); ctx.quadraticCurveTo(300,296,440,258); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='#F7F1E7'; roundRect(ctx,238,295,124,138,14); ctx.fill(); ctx.fillStyle='#2C3E35'; ctx.textAlign='center'; ctx.font='bold 16px Georgia, serif'; ctx.fillText('Mera Gullak',300,322);
+    ctx.fillStyle='#F7F1E7'; roundRect(ctx,238,295,124,138,14); ctx.fill(); ctx.fillStyle='#2C3E35'; ctx.textAlign='center'; ctx.font='bold 16px Georgia, serif'; ctx.fillText('Sikka',300,322);
     ctx.fillStyle='#1B221E'; for (let r=0;r<6;r++) for (let c=0;c<6;c++) if ((r+c*3)%2===0||(r<2&&c<2)) ctx.fillRect(262+c*13,334+r*13,10,10);
     if (product.type === 'kit' || product.type === 'squad') { ctx.fillStyle='#2C3E35'; roundRect(ctx,180,495,240,42,21); ctx.fill(); ctx.fillStyle='#F5CB69'; ctx.font='bold 16px sans-serif'; ctx.fillText(product.type==='kit'?'4-IN-1 HOSTEL GIFT BOX':'PACK OF 4 SQUAD GULLAKS',300,522); }
   }
@@ -1831,7 +1831,7 @@ function checkoutWhatsApp() {
   if (!state.cart.length) return showToast('Bag is empty');
   const t = getCartTotals(), wa = APP_SETTINGS.whatsapp || ('91' + normPhone(APP_SETTINGS.helpline));
   const items = state.cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); return p ? `• ${p.name} (x${c.qty}) — ₹${p.price*c.qty}` : ''; }).filter(Boolean).join('%0A');
-  window.open(`https://wa.me/${wa}?text=🛍️ *New Mera Gullak Order*%0AName: ${state.user.name}%0APhone: ${state.user.phone}%0ACity: ${state.user.city}%0A%0A${items}%0A%0ADiscount: −₹${t.discount}%0ADelivery: ${t.shipping===0?'FREE':'₹'+t.shipping}%0A*Total: ₹${t.total}*`, '_blank');
+  window.open(`https://wa.me/${wa}?text=🛍️ *New Sikka Order*%0AName: ${state.user.name}%0APhone: ${state.user.phone}%0ACity: ${state.user.city}%0A%0A${items}%0A%0ADiscount: −₹${t.discount}%0ADelivery: ${t.shipping===0?'FREE':'₹'+t.shipping}%0A*Total: ₹${t.total}*`, '_blank');
   checkoutPlaceOrder(true);
 }
 function checkoutPlaceOrder(silent = false) {
@@ -2382,7 +2382,7 @@ function shareFlexCardWhatsApp() {
   const pct = Math.min(100, Math.round((saved / target) * 100));
   const goalText = showGoal ? ` on "${pg ? pg.title : 'My Goal'}"` : '';
   const amtText = showAmt ? ` (₹${saved.toLocaleString('en-IN')} saved)` : '';
-  const msg = `🏺 *Mera Gullak Milestone*
+  const msg = `🏺 *Sikka Milestone*
 ✨ ${pct}% complete${goalText}${amtText}
 🔥 ${state.streak || 0} Day Streak!
 Zero AutoPay • Daily Saving Habit`;
