@@ -256,6 +256,14 @@
           </div>
         </div>
       </div>
+
+      <div class="card" style="border:2px solid rgba(192,57,43,0.45); background:#FFF5F5;">
+        <div class="card-title" style="color:var(--danger);"><span>🚨 1-Click Global Fresh Reset (All Users &amp; Cloud)</span></div>
+        <p class="muted" style="margin-bottom:10px; color:#7F1D1D;">
+          Wipes <strong>all customers, orders, and tickets</strong> from Admin + Firebase Cloud, and forces every customer phone to start <strong>100% fresh on the Sign Up screen</strong> (nobody remains an old user). Use whenever you want a brand-new launch!
+        </p>
+        <button class="btn btn-danger btn-block" onclick="oneClickGlobalFactoryReset()">🔄 1-Click Reset Everything to Fresh Start</button>
+      </div>
     </section>
   </main>
 </div>
@@ -322,13 +330,14 @@ const ADMIN_AUTH_KEY = 'mera_gullak_admin_creds_v1';
 const ADMIN_SESSION_KEY = 'mera_gullak_admin_session_v1';
 const TOKEN_SALT = 'MG_HUB_8160303271_V3';
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_FIREBASE_URL = '';
+const DEFAULT_FIREBASE_URL = 'https://mera-gullak-default-rtdb.asia-southeast1.firebasedatabase.app';
 
 const DEFAULT_SETTINGS = {
   appName: 'Mera Gullak', tagline: 'Apna paisa, apne haath mein. Daily surprise bachat + physical gullak habit tracker.',
   trialDays: 10, subPrice: 49, subDurationDays: 30, upiId: 'meragullak@upi', helpline: '8160303271', whatsapp: '918160303271',
   unlockCodes: ['MG49PRO', 'GULLAK49', 'PRO2026'], announcementEnabled: false, announcementText: '',
-  maintenanceMode: false, maintenanceMsg: 'Scheduled update in progress. Please call helpline 8160303271 for urgent help.'
+  maintenanceMode: false, maintenanceMsg: 'Scheduled update in progress. Please call helpline 8160303271 for urgent help.',
+  appResetEpoch: 0
 };
 
 const DEFAULT_PRODUCTS = [
@@ -607,13 +616,56 @@ function saveGlobalSettings() {
     announcementText: document.getElementById('stAnnText').value.trim(),
     announcementEnabled: document.getElementById('stAnnEnabled').checked,
     maintenanceMode: document.getElementById('stMaintMode').checked,
-    maintenanceMsg: document.getElementById('stMaintMsg').value.trim()
+    maintenanceMsg: document.getElementById('stMaintMsg').value.trim(),
+    appResetEpoch: Number(DB.settings.appResetEpoch || 0)
   };
   saveDB(true); renderAll(); showToast('Settings pushed to ALL apps ✅');
 }
 function saveQuickAnnouncement(on) { DB.settings.announcementText = document.getElementById('quickAnnText').value.trim(); DB.settings.announcementEnabled = on && !!DB.settings.announcementText; saveDB(true); renderAll(); showToast(on ? 'Banner LIVE in all apps!' : 'Banner hidden'); }
 function exportFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)], { type: 'application/json' })); a.download = `mera-gullak-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); showToast('Backup downloaded'); }
 function importFullBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { DB = Object.assign({}, DB, JSON.parse(r.result)); saveDB(true); renderAll(); showToast('Restored ✅'); } catch (er) { showToast('Invalid JSON'); } }; r.readAsText(f); }
+
+async function oneClickGlobalFactoryReset() {
+  if (!confirm('🚨 DANGER: This will wipe ALL customers, orders, and tickets from Admin, Firebase Cloud, and every connected phone so everyone starts fresh as a new Sign Up.\n\nContinue?')) return;
+  const epoch = Date.now();
+  DB.users = {};
+  DB.orders = [];
+  DB.tickets = [];
+  DB.settings.appResetEpoch = epoch;
+  DB.settings.announcementEnabled = false;
+  DB.settings.announcementText = '';
+  DB.updatedAt = epoch;
+
+  // Clear local hub + any customer state saved in this same browser
+  try {
+    localStorage.removeItem('mera_gullak_v2_state');
+    localStorage.removeItem('mera_gullak_v2_photos');
+    localStorage.removeItem('mera_gullak_trial_origin_v1');
+    localStorage.setItem('mera_gullak_app_epoch_v1', String(epoch));
+  } catch (e) {}
+
+  saveDB(false);
+
+  if (getFirebaseUrl()) {
+    const cleanPayload = {
+      settings: DB.settings,
+      products: DB.products,
+      users: {},
+      orders: {},
+      tickets: {},
+      updatedAt: epoch
+    };
+    const ok = await fbReq('', 'PUT', cleanPayload);
+    if (ok) {
+      showToast('✅ Global Fresh Reset complete! Admin & Cloud are 100% clean.');
+    } else {
+      showToast('⚠️ Local reset done, but Firebase push failed. Check Rules.');
+    }
+  } else {
+    showToast('✅ Local Fresh Reset complete! Add Firebase URL to wipe cloud.');
+  }
+  renderAll();
+}
 
 if (lsGet(ADMIN_SESSION_KEY) === '1') openAdminApp();
 </script>

@@ -740,7 +740,8 @@ const DEFAULT_SETTINGS = {
   upiId: 'meragullak@upi', helpline: '8160303271', whatsapp: '918160303271',
   unlockCodes: ['MG49PRO', 'GULLAK49', 'PRO2026'],
   announcementEnabled: false, announcementText: '',
-  maintenanceMode: false, maintenanceMsg: 'Scheduled update in progress. Please call helpline 8160303271 for urgent help.'
+  maintenanceMode: false, maintenanceMsg: 'Scheduled update in progress. Please call helpline 8160303271 for urgent help.',
+  appResetEpoch: 0
 };
 
 const DEFAULT_PRODUCTS = [
@@ -824,8 +825,36 @@ function loadHubDBLocal() {
   const db = readHubDB();
   APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, db.settings || {});
   if (Array.isArray(db.products) && db.products.length) PRODUCTS = db.products;
+  if (checkGlobalFactoryReset(APP_SETTINGS)) return;
   applySettingsToDOM();
 }
+const APP_EPOCH_KEY = 'mera_gullak_app_epoch_v1';
+
+function checkGlobalFactoryReset(settingsObj) {
+  if (!settingsObj || !settingsObj.appResetEpoch) return false;
+  const remoteEpoch = Number(settingsObj.appResetEpoch) || 0;
+  const localEpoch = Number(lsGet(APP_EPOCH_KEY) || 0);
+  if (remoteEpoch > 0 && remoteEpoch > localEpoch) {
+    lsSet(APP_EPOCH_KEY, String(remoteEpoch));
+    lsRemove(STORAGE_KEY);
+    lsRemove(PHOTO_KEY);
+    lsRemove(TRIAL_ORIGIN_KEY);
+    state = null;
+    customPhotos = {};
+    // Keep only fresh settings/products in hub cache
+    const freshDb = {
+      settings: Object.assign({}, DEFAULT_SETTINGS, settingsObj),
+      products: PRODUCTS.length ? PRODUCTS : DEFAULT_PRODUCTS.slice(),
+      users: {}, orders: [], tickets: [], updatedAt: Date.now()
+    };
+    lsSet(HUB_DB_KEY, JSON.stringify(freshDb));
+    showAuthScreen('signup');
+    showToast('🔄 App reset to fresh start by Admin. Please Sign Up as a new user.');
+    return true;
+  }
+  return false;
+}
+
 function applySettingsToDOM() {
   const phone = APP_SETTINGS.helpline || '8160303271';
   const wa = APP_SETTINGS.whatsapp || ('91' + normPhone(phone));
@@ -892,7 +921,11 @@ async function syncWithCloud(forcePush = false) {
   try {
     const [rs, rp] = await Promise.all([fbRequest('settings'), fbRequest('products')]);
     const db = readHubDB();
-    if (rs && typeof rs === 'object') { APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, rs); db.settings = APP_SETTINGS; }
+    if (rs && typeof rs === 'object') {
+      APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, rs);
+      db.settings = APP_SETTINGS;
+      if (checkGlobalFactoryReset(APP_SETTINGS)) return;
+    }
     if (rp) {
       const list = Array.isArray(rp) ? rp.filter(Boolean) : Object.values(rp).filter(Boolean);
       if (list.length) { PRODUCTS = list; db.products = list; }
