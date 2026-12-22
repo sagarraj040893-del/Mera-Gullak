@@ -365,6 +365,88 @@
     .boot-word span { color: #FFE07D; }
     .boot-tag { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.72; margin-top: 6px; }
 
+  
+    /* Reference-inspired UI Polish (2794_2.jpg) — UI/CSS only */
+    body {
+      background: radial-gradient(circle at 15% 0%, #EAF9E6 0%, #FFF7EA 38%, #F6EFE6 75%, #FDE9DC 100%) !important;
+      color: #111315 !important;
+    }
+    .topbar {
+      background: rgba(255, 250, 242, 0.88) !important;
+      backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid rgba(17, 19, 21, 0.08) !important;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-radius: 22px !important;
+      border: 1px solid rgba(17, 19, 21, 0.08) !important;
+      box-shadow: 0 10px 28px rgba(17, 19, 21, 0.06) !important;
+    }
+    .card.card-dark {
+      background: linear-gradient(120deg, #FFE49E 0%, #FFF8E7 48%, #DFF6D8 100%) !important;
+      color: #111315 !important;
+      border: 1px solid rgba(17, 19, 21, 0.09) !important;
+      position: relative;
+      overflow: hidden;
+    }
+    .card.card-dark::before {
+      content: "";
+      display: block;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16C64F 0%, #4BE06B 58%, rgba(17,19,21,0.12) 58%, rgba(17,19,21,0.12) 100%);
+      margin-bottom: 12px;
+    }
+    .card.card-dark .muted,
+    .card.card-dark small {
+      color: rgba(17, 19, 21, 0.72) !important;
+    }
+    .progress-wrap {
+      background: rgba(17, 19, 21, 0.12) !important;
+      height: 8px !important;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #16C64F, #FFB800) !important;
+    }
+    .chip-row {
+      background: #111315 !important;
+      padding: 8px !important;
+      border-radius: 18px !important;
+    }
+    .chip {
+      background: #23272B !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 12px !important;
+    }
+    .btn-primary {
+      background: #111315 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 8px 20px rgba(17, 19, 21, 0.18) !important;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #16C64F, #0FA942) !important;
+      color: #FFFFFF !important;
+    }
+    .bottom-nav {
+      background: #111315 !important;
+      border-top: none !important;
+      border-radius: 26px !important;
+      bottom: 10px !important;
+      width: calc(100% - 20px) !important;
+      max-width: 460px !important;
+      padding: 7px 6px !important;
+      box-shadow: 0 16px 36px rgba(17, 19, 21, 0.34) !important;
+    }
+    .nav-btn {
+      color: rgba(255, 255, 255, 0.65) !important;
+      border-radius: 18px !important;
+    }
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #FFFFFF !important;
+    }
+
   </style>
 </head>
 <body>
