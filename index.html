@@ -309,9 +309,79 @@
     .milestone-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
     .ms-badge { font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.72); }
     .ms-badge.done { background:#F7D47A; color:#241E1B; }
-</style>
+
+    .chit-banner {
+      background: linear-gradient(145deg, #0F1713 0%, #1E2E26 62%, #8E3B21 155%);
+      color: #fff; border-radius: 20px; padding: 15px; margin-bottom: 12px;
+      border: 1.5px solid rgba(183,243,77,0.35);
+    }
+    .chit-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .chit-kpi > div { background: rgba(255,255,255,0.09); border-radius: 12px; padding: 9px; text-align: center; }
+    .chit-kpi small { display: block; font-size: 9px; opacity: 0.78; font-weight: 800; text-transform: uppercase; }
+    .chit-kpi strong { font-size: 14px; font-weight: 900; color: #F7D47A; }
+    .chit-member-row {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 11px; margin-bottom: 8px;
+    }
+    .chit-member-row.paid { background: #F0FAF4; border-color: rgba(46,125,79,0.35); }
+    .chit-member-row.late { background: #FFF5F5; border-color: rgba(192,57,43,0.35); }
+    .chit-penalty-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: #FDECEA; color: var(--danger); margin-left: 6px;
+    }
+    .chit-paid-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: #E8F6EE; color: var(--success); margin-left: 6px;
+    }
+    .email-verify-box {
+      background: #FFF9EC; border: 1.5px dashed var(--marigold); border-radius: 12px;
+      padding: 10px; margin: 4px 0 11px; font-size: 12px;
+    }
+    .otp-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+    .otp-row input { margin: 0 !important; flex: 1; text-transform: uppercase; letter-spacing: 2px; font-weight: 900; text-align: center; }
+
+  
+    /* Sikka Opening Splash Screen */
+    #sikkaBootSplash {
+      position: fixed; inset: 0; z-index: 99999;
+      background: radial-gradient(circle at 50% 42%, #23292C 0%, #0F1713 70%);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #sikkaBootSplash.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
+    .boot-ring {
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 9px solid #F2646A; display: grid; place-items: center;
+      font-size: 40px; font-weight: 900; color: #FFE07D;
+      box-shadow: 0 0 0 5px rgba(255,224,125,0.22), 0 18px 40px rgba(0,0,0,0.45);
+      animation: bootPop 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes bootPop {
+      0% { transform: scale(0.4) rotate(-140deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .boot-word { font-size: 32px; font-weight: 900; letter-spacing: 5px; margin-top: 16px; color: #fff; }
+    .boot-word span { color: #FFE07D; }
+    .boot-tag { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.72; margin-top: 6px; }
+
+  </style>
 </head>
 <body>
+<div id="sikkaBootSplash" role="status" aria-label="Opening Sikka">
+  <div class="boot-ring">₹</div>
+  <div class="boot-word">SIKK<span>A</span></div>
+  <div class="boot-tag">Chhote Sikke • Bade Sapne</div>
+</div>
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      var el = document.getElementById('sikkaBootSplash');
+      if (el) el.classList.add('hide');
+    }, 1500);
+  });
+</script>
+
 <noscript><div style="padding:24px;text-align:center;font-family:sans-serif;color:#2C3E35;"><h2>Please enable JavaScript to use Sikka.</h2></div></noscript>
 
 <!-- ==================== SIGN UP / LOGIN / FORGOT PASSWORD ==================== -->
@@ -333,6 +403,9 @@
 
       <!-- LOGIN PANE -->
       <div id="pane-login" class="auth-pane active">
+        <label for="loginEmail">Registered Email Address</label>
+        <input id="loginEmail" type="email" placeholder="e.g. rahul@gmail.com" autocomplete="email" />
+
         <label for="loginPhone">Registered Mobile Number (10 digits)</label>
         <input id="loginPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" autocomplete="tel" />
 
@@ -388,6 +461,20 @@
           <option value="food">What is your favorite food?</option>
         </select>
         <input id="suSecA" type="text" placeholder="Your secret answer (remember this!)" />
+
+        <label for="suEmail">Email Address (Verification Required)</label>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input id="suEmail" type="email" placeholder="e.g. rahul@gmail.com" style="margin:0; flex:1;" />
+          <button type="button" class="btn btn-forest btn-sm" onclick="sendEmailVerificationCode()">Send Code</button>
+        </div>
+        <div id="suEmailVerifyBox" class="email-verify-box" style="display:none;">
+          <div id="suEmailStatus" style="font-weight:700; color:var(--forest);">Enter the 6-digit verification code sent to your email.</div>
+          <div class="otp-row">
+            <input id="suEmailCode" type="text" maxlength="6" placeholder="6-DIGIT CODE" />
+            <button type="button" class="btn btn-gold btn-sm" onclick="confirmEmailCode()">Verify ✓</button>
+          </div>
+          <small id="suDemoOtpHint" style="display:block; margin-top:5px; color:var(--muted); font-size:10px;"></small>
+        </div>
 
         <button class="btn btn-primary btn-block" onclick="handleSignup()">🏺 Create Account &amp; Start Trial</button>
         <p style="text-align:center; margin-top:10px; font-size:11px; color:var(--muted); font-weight:600;" id="signupTrialNote">
@@ -565,6 +652,13 @@
         </div>
         <input id="historySearch" type="text" class="search-input-sm" placeholder="Search drops by note or date..." oninput="renderHistory()" style="margin-bottom:10px !important;" />
         <div id="gullakHistoryList"></div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+          <div class="section-title" style="margin-bottom:6px;">
+            <span>🧩 Everything You Created (Unified Feed)</span>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openFlexCardModal()">✨ Flex Card</button>
+          </div>
+          <div id="allCreatedFeedList"></div>
+        </div>
       </div>
 
       <div class="card" id="smartCoachCard">
@@ -651,21 +745,74 @@
       </div>
     </section>
 
-    <!-- TAB 3: SQUAD -->
+    <!-- TAB 3: CHIT FUND GROUP MODEL -->
     <section id="tab-squad" class="tab-panel">
-      <div class="card card-clay">
-        <div class="section-title"><span>🤝 Squad Gullak Challenge</span><span class="badge badge-green">Goa / Group Goal</span></div>
-        <p class="muted" style="margin-bottom:10px;">Save together with friends or siblings. Transparent &amp; zero pooled-account risk.</p>
-        <div style="display:flex; gap:8px;">
-          <input id="squadMemberName" type="text" placeholder="Friend's name" style="margin:0; flex:1.3;" />
-          <input id="squadMemberAmt" type="number" placeholder="₹ Saved" style="margin:0; flex:0.8;" />
-          <button class="btn btn-forest btn-sm" onclick="addSquadMember()">+ Add</button>
+      <div class="chit-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <span class="badge badge-gold">🔄 SIKKA CHIT COMMITTEE</span>
+            <h2 style="font-size:19px; margin-top:4px;" id="chitGroupTitle">12-Month Fixed Chit Group</h2>
+          </div>
+          <span class="badge" style="background:rgba(255,255,255,0.18); color:#fff;" id="chitRoundBadge">Month 1 / 12</span>
+        </div>
+        <div class="chit-kpi">
+          <div><small>Monthly Pot</small><strong id="chitPotAmt">₹0</strong></div>
+          <div><small>Due Day</small><strong id="chitDueDayLbl">5th</strong></div>
+          <div><small>Late Fee / Day</small><strong id="chitPenaltyLbl">₹50</strong></div>
         </div>
       </div>
+
       <div class="card">
-        <div class="section-title"><span>🏅 Squad Leaderboard</span><strong id="squadTotalDisplay" style="color:var(--terracotta);">₹0</strong></div>
-        <div id="squadList"></div>
-        <button class="btn btn-whatsapp btn-block" style="margin-top:12px;" onclick="shareSquadWhatsApp()">📲 Nudge Squad on WhatsApp</button>
+        <div class="section-title"><span>⚙️ Group Setup &amp; Fixed Start Date</span><span class="badge badge-green">Mandatory Cycle</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label for="chitNameInp">Group Name</label>
+            <input id="chitNameInp" type="text" placeholder="e.g. Friends 12M Chit" onchange="saveChitConfig()" />
+          </div>
+          <div>
+            <label for="chitStartInp">Start Date (Fixed)</label>
+            <input id="chitStartInp" type="date" onchange="saveChitConfig()" />
+          </div>
+          <div>
+            <label for="chitMonthlyAmt">Monthly / Person (₹)</label>
+            <input id="chitMonthlyAmt" type="number" min="100" value="1000" onchange="saveChitConfig()" />
+          </div>
+          <div>
+            <label for="chitPenaltyPerDay">Late Penalty / Day (₹)</label>
+            <input id="chitPenaltyPerDay" type="number" min="0" value="50" onchange="saveChitConfig()" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:-2px;">
+          <button type="button" class="btn btn-forest btn-sm" onclick="saveChitConfig()">💾 Lock Rules</button>
+          <button type="button" class="btn btn-whatsapp btn-sm" onclick="inviteChitGroupWhatsApp()">📲 Invite Members</button>
+        </div>
+      </div>
+
+      <div class="card card-clay">
+        <div class="section-title"><span>➕ Add / Invite Member</span><span class="muted" id="chitMemberCountLbl">0 members</span></div>
+        <p class="muted" style="font-size:12px; margin-bottom:8px;">If there are <strong>N</strong> members, the cycle runs for <strong>N months</strong>. No member can skip a month until the full cycle completes; late days accrue the per-day penalty automatically.</p>
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:8px;">
+          <input id="squadMemberName" type="text" placeholder="Member name" style="margin:0;" />
+          <input id="squadMemberPhone" type="tel" maxlength="10" placeholder="10-digit WhatsApp" style="margin:0;" />
+        </div>
+        <button type="button" class="btn btn-primary btn-block btn-sm" style="margin-top:8px;" onclick="addChitMember()">+ Add Member to Fixed Cycle</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📋 Monthly Payment Ledger</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="changeChitMonth(-1)">◀</button>
+            <strong id="chitActiveMonthText" style="font-size:12px; color:var(--forest);">M1</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="changeChitMonth(1)">▶</button>
+          </div>
+        </div>
+        <div id="chitLedgerList"></div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="assignChitPayoutWinner()">🏆 Pick Month Recipient</button>
+          <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareSquadWhatsApp()">📲 Send Due Reminder</button>
+        </div>
+        <div id="chitWinnerBox" style="margin-top:10px; font-size:12px; color:var(--forest); font-weight:700;"></div>
       </div>
     </section>
 
@@ -732,6 +879,7 @@
         <label for="profGoalName">Goal Title</label><input id="profGoalName" type="text" />
         <label for="profGoalTarget">Goal Target (₹)</label><input id="profGoalTarget" type="number" />
         <button class="btn btn-primary btn-block" onclick="saveProfile()">💾 Save Profile Changes</button>
+        <button type="button" class="btn btn-gold btn-block" style="margin-top:8px;" onclick="openFlexCardModal()">✨ Share Flex Card</button>
       </div>
 
       <div class="card card-clay">
@@ -1134,7 +1282,7 @@ function buildUserSyncRecord() {
     activeGoalTitle: (getPriorityGoal() || {}).title || state.user.goalName, activeGoalDays: Number((getPriorityGoal() || {}).days || 365),
     goals: state.goals || [], priorityGoalId: state.priorityGoalId || 'goal-default',
     expenses: (state.expenses || []).slice(0, 100),
-    monthlyIncome: Number(state.monthlyIncome || 0), fixedBills: Number(state.fixedBills || 0),
+    monthlyIncome: Number(state.monthlyIncome || 0), fixedBills: Number(state.fixedBills || 0), email: state.user.email || '', chit: state.chit || null,
     trialStart: state.trialStart, sub: state.sub || { active: false, paidAt: null, expiresAt: null, code: '' },
     suspended: !!state.suspended, suspendReason: state.suspendReason || '',
     deviceId: getDeviceId(), createdAt: state.createdAt || state.trialStart, lastActive: Date.now()
@@ -1163,7 +1311,7 @@ async function syncWithCloud(forcePush = false) {
     const [rs, rp] = await Promise.all([fbRequest('settings'), fbRequest('products')]);
     const db = readHubDB();
     if (rs && typeof rs === 'object') {
-      APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, rs);
+      APP_SETTINGS = Object.assign({}, DEFAULT_SETTINGS, rs); if (rs.firebaseWebApiKey) localStorage.setItem('sikka_firebase_web_api_key', rs.firebaseWebApiKey);
       db.settings = APP_SETTINGS;
       if (checkGlobalFactoryReset(APP_SETTINGS)) return;
     }
@@ -1314,19 +1462,24 @@ function handleSignup() {
   if (!pw || pw.length < 4) return showAuthMsg('Password must be at least 4 characters.');
   if (pw !== pw2) return showAuthMsg('Passwords do not match.');
   if (!secA) return showAuthMsg('Please enter a secret security answer for password recovery.');
+  const suEmail = (document.getElementById('suEmail')?.value || '').trim().toLowerCase();
+  if (!suEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)) return showAuthMsg('Please enter a valid email address.');
+  if (_verifiedSignupEmail !== suEmail) return showAuthMsg('Please verify your email address with the 6-digit code first.');
   if (readHubDB().users[phone]) {
     switchAuthPane('login'); document.getElementById('loginPhone').value = phone;
     return showAuthMsg('Account already exists for this number. Please Login or tap Forgot Password.');
   }
-  state = defaultState({ name, phone, city, goalName, goalTarget, passHash: makePasswordHash(phone, pw), passUpdatedAt: Date.now(), secQ, secAHash: mgHash(`SEC|${TOKEN_SALT}|${phone}|${secA}`) });
+  state = defaultState({ name, phone, email: suEmail, emailVerified: true, city, goalName, goalTarget, passHash: makePasswordHash(phone, pw), passUpdatedAt: Date.now(), secQ, secAHash: mgHash(`SEC|${TOKEN_SALT}|${phone}|${secA}`) });
   saveState(true); syncWithCloud(true); showApp(); showToast('Welcome to Sikka! 10-day free trial started 🏺');
 }
 async function handleLogin() {
+  const loginEmail = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
   const phone = normPhone(document.getElementById('loginPhone').value), pw = document.getElementById('loginPassword').value;
+  if (!loginEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) return showAuthMsg('Enter your registered email address.');
   if (phone.length !== 10) return showAuthMsg('Enter your registered 10-digit mobile number.');
   if (!pw) return showAuthMsg('Please enter your password.');
   const h = makePasswordHash(phone, pw), db = readHubDB();
-  if (state && normPhone(state.user.phone) === phone && state.user.passHash === h) {
+  if (state && normPhone(state.user.phone) === phone && state.user.passHash === h && (!state.user.email || state.user.email.toLowerCase() === loginEmail)) {
     state.loggedOut = false; saveState(true); syncWithCloud(false); showApp(); return showToast('Welcome back! 🏺');
   }
   let found = db.users[phone] || null;
@@ -1703,8 +1856,17 @@ function addSquadMember() {
   saveState(false); renderSquad(); showToast(`${n} added to Squad!`);
 }
 function shareSquadWhatsApp() {
-  const tot = state.squad.reduce((s, m) => s + Number(m.amount), 0), lines = state.squad.map((m, i) => `${i+1}. ${m.name}: ₹${m.amount}`).join('%0A');
-  window.open(`https://wa.me/?text=🏺 *Sikka Squad Update*%0A${lines}%0A%0ATotal: *₹${tot}*`, '_blank');
+  ensureChitState();
+  const c = state.chit, mKey = String(c.activeMonth);
+  const late = computeLateDays(c.startDate, c.activeMonth);
+  const lines = c.members.map((m, i) => {
+    const rec = m.paidMonths && m.paidMonths[mKey];
+    if (rec) return `${i+1}. ${m.name}: ✅ PAID ₹${rec.total}`;
+    const fee = late * Number(c.penaltyPerDay || 0);
+    return `${i+1}. ${m.name}: ⏳ DUE ₹${c.monthlyAmount}${fee > 0 ? ` + ₹${fee} late fee` : ''}`;
+  }).join('\n');
+  const msg = `🔄 *${c.name} — Month ${c.activeMonth} Due Ledger*\n📅 Start: ${c.startDate} | Penalty: ₹${c.penaltyPerDay}/day\n\n${lines}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 function shareParentWhatsApp() {
   const p = (document.getElementById('parentPhone').value || '').replace(/\D/g, ''); state.parentPhone = p; saveState(false);
@@ -1945,10 +2107,246 @@ function deleteEntryFromModal() {
   deleteGullakEntry(id);
 }
 
+
+let _pendingEmailOtp = null;
+let _verifiedSignupEmail = null;
+
+async function sendEmailVerificationCode() {
+  const email = (document.getElementById('suEmail')?.value || '').trim().toLowerCase();
+  const pw = document.getElementById('suPassword')?.value || '';
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return showAuthMsg('Please enter a valid email address first.');
+  }
+  const fbApiKey = (localStorage.getItem('sikka_firebase_web_api_key') || '').trim();
+  document.getElementById('suEmailVerifyBox').style.display = 'block';
+  if (fbApiKey && pw.length >= 6) {
+    try {
+      const signRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(fbApiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pw, returnSecureToken: true })
+      });
+      const signData = await signRes.json();
+      const idToken = signData.idToken || '';
+      if (idToken) {
+        await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${encodeURIComponent(fbApiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestType: 'VERIFY_EMAIL', idToken })
+        });
+        sessionStorage.setItem('sikka_fb_id_token', idToken);
+        document.getElementById('suEmailStatus').textContent = `📧 Real verification email sent to ${email}! Open your inbox, click the link, then tap Verify ✓.`;
+        document.getElementById('suDemoOtpHint').textContent = 'Powered by Firebase Auth sendOobCode (real inbox verification).';
+        showToast('Verification email sent!');
+        return;
+      }
+    } catch (e) {}
+  }
+  _pendingEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
+  _verifiedSignupEmail = null;
+  document.getElementById('suEmailStatus').textContent = `Connect Firebase Web API Key (sikka_firebase_web_api_key) for live inbox emails.`;
+  document.getElementById('suDemoOtpHint').textContent = `Sandbox fallback code: ${_pendingEmailOtp}`;
+  showToast('Sandbox code generated');
+}
+async function confirmEmailCode() {
+  const email = (document.getElementById('suEmail')?.value || '').trim().toLowerCase();
+  const entered = (document.getElementById('suEmailCode')?.value || '').trim();
+  const fbApiKey = (localStorage.getItem('sikka_firebase_web_api_key') || '').trim();
+  const idToken = sessionStorage.getItem('sikka_fb_id_token') || '';
+  if (fbApiKey && idToken) {
+    try {
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(fbApiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken })
+      });
+      const data = await res.json();
+      const userObj = data && data.users && data.users[0];
+      if (userObj && userObj.emailVerified) {
+        _verifiedSignupEmail = email;
+        document.getElementById('suEmailStatus').textContent = `✅ ${email} verified via Firebase Auth!`;
+        document.getElementById('suDemoOtpHint').textContent = 'Real email verification confirmed.';
+        showAuthMsg('Email verified!', true);
+        return;
+      }
+      return showAuthMsg('Email not verified yet. Click the link in your inbox, then tap Verify ✓.');
+    } catch (e) {}
+  }
+  if (!_pendingEmailOtp) return showAuthMsg('Tap "Send Code" first.');
+  if (entered !== _pendingEmailOtp) return showAuthMsg('Invalid verification code.');
+  _verifiedSignupEmail = email;
+  document.getElementById('suEmailStatus').textContent = `✅ ${email} verified!`;
+  showAuthMsg('Email verified!', true);
+}
+
+function ensureChitState() {
+  if (!state) return;
+  if (!state.chit || typeof state.chit !== 'object') {
+    const startDefault = new Date().toISOString().slice(0, 10);
+    state.chit = {
+      name: 'Sikka 12-Month Chit',
+      startDate: startDefault,
+      monthlyAmount: 1000,
+      penaltyPerDay: 50,
+      activeMonth: 1,
+      members: [
+        { id: 'c-' + Date.now(), name: (state.user?.name || 'You') + ' (Admin)', phone: normPhone(state.user?.phone || ''), paidMonths: {}, receivedMonth: null }
+      ],
+      payouts: {}
+    };
+  }
+  if (!Array.isArray(state.chit.members)) state.chit.members = [];
+  if (!state.chit.payouts || typeof state.chit.payouts !== 'object') state.chit.payouts = {};
+  if (!state.chit.activeMonth || state.chit.activeMonth < 1) state.chit.activeMonth = 1;
+}
+function saveChitConfig() {
+  ensureChitState();
+  state.chit.name = (document.getElementById('chitNameInp')?.value || '').trim() || 'Sikka Chit Group';
+  state.chit.startDate = document.getElementById('chitStartInp')?.value || state.chit.startDate;
+  state.chit.monthlyAmount = Math.max(100, Number(document.getElementById('chitMonthlyAmt')?.value) || 1000);
+  state.chit.penaltyPerDay = Math.max(0, Number(document.getElementById('chitPenaltyPerDay')?.value) || 0);
+  saveState(true);
+  renderSquad();
+  showToast('🔒 Chit fund rules locked!');
+}
+function addChitMember() {
+  ensureChitState();
+  const name = (document.getElementById('squadMemberName')?.value || '').trim();
+  const phone = normPhone(document.getElementById('squadMemberPhone')?.value || '');
+  if (!name) return showToast('Enter member name');
+  state.chit.members.push({
+    id: 'm-' + Date.now(),
+    name,
+    phone,
+    paidMonths: {},
+    receivedMonth: null
+  });
+  document.getElementById('squadMemberName').value = '';
+  document.getElementById('squadMemberPhone').value = '';
+  saveState(true);
+  renderSquad();
+  showToast(`Added ${name} (${state.chit.members.length}-month cycle)`);
+}
+function changeChitMonth(delta) {
+  ensureChitState();
+  const maxM = Math.max(1, state.chit.members.length || 12);
+  state.chit.activeMonth = Math.max(1, Math.min(maxM, (state.chit.activeMonth || 1) + delta));
+  saveState(false);
+  renderSquad();
+}
+function computeLateDays(startDateStr, monthNum) {
+  const base = startDateStr ? new Date(startDateStr + 'T00:00:00') : new Date();
+  if (isNaN(base.getTime())) return 0;
+  const due = new Date(base.getFullYear(), base.getMonth() + (monthNum - 1), base.getDate());
+  const now = new Date();
+  const diff = Math.floor((now.setHours(0,0,0,0) - due.setHours(0,0,0,0)) / 86400000);
+  return Math.max(0, diff);
+}
+function toggleChitPayment(memberId) {
+  ensureChitState();
+  const m = state.chit.members.find(x => x.id === memberId);
+  if (!m) return;
+  const monthKey = String(state.chit.activeMonth);
+  if (!m.paidMonths) m.paidMonths = {};
+  if (m.paidMonths[monthKey]) {
+    delete m.paidMonths[monthKey];
+    showToast(`Marked ${m.name} unpaid for Month ${monthKey}`);
+  } else {
+    const lateDays = computeLateDays(state.chit.startDate, state.chit.activeMonth);
+    const penalty = lateDays * Number(state.chit.penaltyPerDay || 0);
+    m.paidMonths[monthKey] = {
+      paidAt: todayKey(),
+      base: Number(state.chit.monthlyAmount || 1000),
+      lateDays,
+      penalty,
+      total: Number(state.chit.monthlyAmount || 1000) + penalty
+    };
+    showToast(`✅ ${m.name} paid Month ${monthKey}${penalty > 0 ? ` (+₹${penalty} late fee)` : ''}`);
+  }
+  saveState(true);
+  renderSquad();
+}
+function assignChitPayoutWinner() {
+  ensureChitState();
+  const mKey = String(state.chit.activeMonth);
+  if (state.chit.payouts[mKey]) return showToast(`Month ${mKey} payout already assigned to ${state.chit.payouts[mKey].name}`);
+  const eligible = state.chit.members.filter(x => !x.receivedMonth);
+  if (!eligible.length) return showToast('All members have already received their payout!');
+  const unpaid = state.chit.members.filter(x => !(x.paidMonths && x.paidMonths[mKey]));
+  if (unpaid.length) return showToast(`${unpaid.length} member(s) haven't paid Month ${mKey} yet — no skipping allowed!`);
+  const winner = eligible[Math.floor(Math.random() * eligible.length)];
+  const pot = state.chit.members.length * Number(state.chit.monthlyAmount || 1000);
+  winner.receivedMonth = state.chit.activeMonth;
+  state.chit.payouts[mKey] = { id: winner.id, name: winner.name, amount: pot, date: todayKey() };
+  saveState(true);
+  renderSquad();
+  if (typeof launchConfetti === 'function') launchConfetti();
+  showToast(`🏆 Month ${mKey} Pot (₹${pot.toLocaleString('en-IN')}) assigned to ${winner.name}!`);
+}
+function inviteChitGroupWhatsApp() {
+  ensureChitState();
+  const c = state.chit;
+  const totalM = Math.max(1, c.members.length);
+  const pot = totalM * Number(c.monthlyAmount || 1000);
+  const msg = `🔄 *${c.name} — Sikka Chit Group Invite*
+📅 Fixed Start Date: ${c.startDate}
+👥 Members: ${totalM} (${totalM} months cycle)
+💰 Monthly Due: ₹${c.monthlyAmount}/person
+🏆 Monthly Pot: ₹${pot.toLocaleString('en-IN')}
+⚠️ Late Fee: ₹${c.penaltyPerDay}/day (no skipped payments)`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
 function renderSquad() {
-  const s = [...state.squad].sort((a,b) => b.amount - a.amount), tot = s.reduce((a,m) => a + Number(m.amount), 0);
-  document.getElementById('squadTotalDisplay').textContent = '₹' + tot.toLocaleString('en-IN');
-  document.getElementById('squadList').innerHTML = s.map((m,i) => `<div class="list-item"><div class="list-left"><strong>${i===0?'🥇':i===1?'🥈':'🥉'} ${esc(m.name)}</strong><small>Active Squad Saver</small></div><span class="amt-plus">₹${Number(m.amount).toLocaleString('en-IN')}</span></div>`).join('');
+  ensureChitState();
+  const c = state.chit;
+  const totalM = Math.max(1, c.members.length);
+  const activeM = Math.min(totalM, c.activeMonth || 1);
+  c.activeMonth = activeM;
+  const pot = c.members.length * Number(c.monthlyAmount || 1000);
+  const startDayNum = c.startDate ? new Date(c.startDate + 'T00:00:00').getDate() : 1;
+
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+
+  setText('chitGroupTitle', c.name || 'Sikka Chit Group');
+  setText('chitRoundBadge', `Month ${activeM} / ${totalM}`);
+  setText('chitPotAmt', '₹' + pot.toLocaleString('en-IN'));
+  setText('chitDueDayLbl', `${startDayNum}th`);
+  setText('chitPenaltyLbl', `₹${c.penaltyPerDay}`);
+  setText('chitMemberCountLbl', `${c.members.length} members`);
+  setText('chitActiveMonthText', `M${activeM}`);
+
+  setVal('chitNameInp', c.name || '');
+  setVal('chitStartInp', c.startDate || '');
+  setVal('chitMonthlyAmt', c.monthlyAmount || 1000);
+  setVal('chitPenaltyPerDay', c.penaltyPerDay || 0);
+
+  const ledger = document.getElementById('chitLedgerList');
+  if (ledger) {
+    const lateDaysNow = computeLateDays(c.startDate, activeM);
+    const mKey = String(activeM);
+    ledger.innerHTML = c.members.length ? c.members.map(m => {
+      const rec = m.paidMonths && m.paidMonths[mKey];
+      const penaltyDue = (!rec && lateDaysNow > 0) ? (lateDaysNow * Number(c.penaltyPerDay || 0)) : 0;
+      const cls = rec ? 'paid' : (penaltyDue > 0 ? 'late' : '');
+      const statusTag = rec
+        ? `<span class="chit-paid-tag">PAID ₹${Number(rec.total).toLocaleString('en-IN')}</span>`
+        : (penaltyDue > 0 ? `<span class="chit-penalty-tag">${lateDaysNow}d late • +₹${penaltyDue}</span>` : `<span class="badge badge-gold">Due ₹${c.monthlyAmount}</span>`);
+      const recBadge = m.receivedMonth ? `<span class="badge badge-green">Pot M${m.receivedMonth}</span>` : '';
+      return `<div class="chit-member-row ${cls}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong>${esc(m.name)}</strong> ${recBadge}<br/><small class="muted">${m.phone ? esc(m.phone) : 'No phone'} ${statusTag}</small></div>
+          <button type="button" class="btn ${rec ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleChitPayment('${esc(m.id)}')">${rec ? 'Undo' : 'Mark Paid'}</button>
+        </div>
+      </div>`;
+    }).join('') : '<p class="muted">Add members above to start your fixed chit cycle.</p>';
+  }
+
+  const wb = document.getElementById('chitWinnerBox');
+  const p = c.payouts && c.payouts[String(activeM)];
+  if (wb) {
+    wb.textContent = p
+      ? `🏆 Month ${activeM} Pot Recipient: ${p.name} (₹${Number(p.amount).toLocaleString('en-IN')} on ${p.date})`
+      : '';
+  }
 }
 function renderCalendar() {
   const now = new Date(), y = now.getFullYear(), m = now.getMonth(), tn = now.getDate(), tk = todayKey();
@@ -2389,6 +2787,22 @@ Zero AutoPay • Daily Saving Habit`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
+function renderAllCreatedFeed() {
+  const el = document.getElementById('allCreatedFeedList');
+  if (!el || !state) return;
+  const items = [];
+  (state.goals || []).forEach(g => items.push({ ts: g.createdAt || 0, type: 'Goal', title: g.title, meta: `Target ₹${Number(g.target||0).toLocaleString('en-IN')} • ${Number(g.days||365)}d` }));
+  (state.expenses || []).forEach(x => items.push({ ts: x.id || 0, type: 'Expense', title: `${x.category}${x.note ? ' — ' + x.note : ''}`, meta: `−₹${Number(x.amount||0).toLocaleString('en-IN')} • ${x.date||''}` }));
+  (state.bachaya || []).forEach(b => items.push({ ts: b.id || 0, type: 'Bachaya', title: b.reason, meta: `+₹${Number(b.amount||0).toLocaleString('en-IN')} • ${b.date||''}` }));
+  if (state.chit && Array.isArray(state.chit.members)) {
+    state.chit.members.forEach((m, i) => items.push({ ts: i + 1, type: 'Chit Member', title: m.name, meta: `Cycle member • ${m.phone || 'No phone'}` }));
+  }
+  items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  el.innerHTML = items.length ? items.slice(0, 20).map(it =>
+    `<div class="list-item"><div class="list-left"><strong><span class="badge">${esc(it.type)}</span> ${esc(it.title)}</strong><small>${esc(it.meta)}</small></div><button type="button" class="entry-act-btn" onclick="openFlexCardModal()">✨ Flex</button></div>`
+  ).join('') : '<p class="muted" style="font-size:12px;">Create a goal, expense, or chit member to see it here.</p>';
+}
+
 function renderAll() {
   if (!state) return;
   const pg = getPriorityGoal();
@@ -2405,7 +2819,7 @@ function renderAll() {
   document.getElementById('goalDaysDisplay').textContent = `Day ${Object.keys(state.calDays).length} / ${gDays}`;
   document.getElementById('goalTargetDisplay').textContent = `Target: ₹${t.toLocaleString('en-IN')}`;
   try { renderCreatedGoalsList(); } catch (e) {}
-  try { renderHistory(); } catch (e) {}
+  try { renderHistory(); renderAllCreatedFeed(); } catch (e) {}
   document.getElementById('bachayaTotalDisplay').textContent = '₹' + b.toLocaleString('en-IN');
   document.getElementById('bachayaList').innerHTML = state.bachaya.length ? state.bachaya.map(x => `<div class="list-item"><div class="list-left"><strong>🛡️ ${esc(x.reason)}</strong><small>${esc(x.date)}</small></div><span class="amt-plus">+₹${x.amount}</span></div>`).join('') : '<p class="muted">Log your first impulse win to unlock ₹50 OFF in the Store!</p>';
   document.getElementById('parentTotalSaved').textContent = '₹' + tot.toLocaleString('en-IN');

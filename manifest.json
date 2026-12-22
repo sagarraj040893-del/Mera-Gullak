@@ -1,22 +1,20 @@
 {
-  "name": "Mera Gullak \u2014 Daily Surprise Saving App",
-  "short_name": "Mera Gullak",
-  "description": "Fun, Zero-AutoPay daily surprise Gullak saving app for India with Bachaya!, Squad Gullak, Monthly Calendar, Ghar Wale Connect, and Gullak Store.",
+  "name": "Sikka \u2014 Daily Saving & Potli Mandali",
+  "short_name": "Sikka",
+  "description": "Zero-AutoPay Indian daily saving app with 365 Sikka, Occasion Goals, Potli Mandali, Kharcha Coach, and Sikka Store.",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#F5EFE6",
-  "theme_color": "#C65D3B",
+  "background_color": "#0F1713",
+  "theme_color": "#23292C",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

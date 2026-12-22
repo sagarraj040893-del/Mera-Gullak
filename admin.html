@@ -229,7 +229,7 @@
         <p class="muted" style="margin-bottom:10px;">
           To manage customers across <strong>all phones live</strong>: create a free database at <strong>console.firebase.google.com</strong> → Realtime Database → paste URL below, and put the same URL in <code>DEFAULT_FIREBASE_URL</code> inside <code>index.html</code>.
         </p>
-        <label for="stFbUrl">Firebase Realtime Database URL</label>
+        <label for="stFbApiKey">Firebase Web API Key (for Real Email Verification)</label><input id="stFbApiKey" type="text" placeholder="AIzaSy..." /><label for="stFbUrl">Firebase Realtime Database URL</label>
         <input id="stFbUrl" type="url" placeholder="https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app" />
         <div class="action-row">
           <button class="btn btn-forest btn-sm" onclick="saveFirebaseUrl()">💾 Save URL</button>
@@ -427,6 +427,11 @@ async function pushAllToCloud(silent = false) {
 }
 function saveFirebaseUrl() {
   const url = document.getElementById('stFbUrl').value.trim().replace(/\/+$/, '');
+  const apiKey = (document.getElementById('stFbApiKey')?.value || '').trim();
+  if (apiKey) {
+    localStorage.setItem('sikka_firebase_web_api_key', apiKey);
+    if (DB && DB.settings) { DB.settings.firebaseWebApiKey = apiKey; saveDB(true); }
+  }
   if (url && !url.startsWith('https://')) return showToast('URL must start with https://');
   lsSet(CLOUD_URL_KEY, url); updateSyncHint(); showToast(url ? 'Firebase URL saved!' : 'Switched to Local Hub mode.');
 }
