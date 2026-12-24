@@ -485,7 +485,7 @@
 
       <!-- LOGIN PANE -->
       <div id="pane-login" class="auth-pane active">
-        <label for="loginEmail">Registered Email Address</label>
+        <label for="loginEmail">Email Address (Optional)</label>
         <input id="loginEmail" type="email" placeholder="e.g. rahul@gmail.com" autocomplete="email" />
 
         <label for="loginPhone">Registered Mobile Number (10 digits)</label>
@@ -544,19 +544,8 @@
         </select>
         <input id="suSecA" type="text" placeholder="Your secret answer (remember this!)" />
 
-        <label for="suEmail">Email Address (Verification Required)</label>
-        <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <input id="suEmail" type="email" placeholder="e.g. rahul@gmail.com" style="margin:0; flex:1;" />
-          <button type="button" class="btn btn-forest btn-sm" onclick="sendEmailVerificationCode()">Send Code</button>
-        </div>
-        <div id="suEmailVerifyBox" class="email-verify-box" style="display:none;">
-          <div id="suEmailStatus" style="font-weight:700; color:var(--forest);">Enter the 6-digit verification code sent to your email.</div>
-          <div class="otp-row">
-            <input id="suEmailCode" type="text" maxlength="6" placeholder="6-DIGIT CODE" />
-            <button type="button" class="btn btn-gold btn-sm" onclick="confirmEmailCode()">Verify ✓</button>
-          </div>
-          <small id="suDemoOtpHint" style="display:block; margin-top:5px; color:var(--muted); font-size:10px;"></small>
-        </div>
+        <label for="suEmail">Email Address (Optional)</label>
+        <input id="suEmail" type="email" placeholder="e.g. rahul@gmail.com (optional)" autocomplete="email" />
 
         <button class="btn btn-primary btn-block" onclick="handleSignup()">🏺 Create Account &amp; Start Trial</button>
         <p style="text-align:center; margin-top:10px; font-size:11px; color:var(--muted); font-weight:600;" id="signupTrialNote">
@@ -1545,23 +1534,22 @@ function handleSignup() {
   if (pw !== pw2) return showAuthMsg('Passwords do not match.');
   if (!secA) return showAuthMsg('Please enter a secret security answer for password recovery.');
   const suEmail = (document.getElementById('suEmail')?.value || '').trim().toLowerCase();
-  if (!suEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)) return showAuthMsg('Please enter a valid email address.');
-  if (_verifiedSignupEmail !== suEmail) return showAuthMsg('Please verify your email address with the 6-digit code first.');
+  if (suEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)) return showAuthMsg('Please enter a valid email address.');
   if (readHubDB().users[phone]) {
     switchAuthPane('login'); document.getElementById('loginPhone').value = phone;
     return showAuthMsg('Account already exists for this number. Please Login or tap Forgot Password.');
   }
-  state = defaultState({ name, phone, email: suEmail, emailVerified: true, city, goalName, goalTarget, passHash: makePasswordHash(phone, pw), passUpdatedAt: Date.now(), secQ, secAHash: mgHash(`SEC|${TOKEN_SALT}|${phone}|${secA}`) });
+  state = defaultState({ name, phone, email: suEmail, emailVerified: false, city, goalName, goalTarget, passHash: makePasswordHash(phone, pw), passUpdatedAt: Date.now(), secQ, secAHash: mgHash(`SEC|${TOKEN_SALT}|${phone}|${secA}`) });
   saveState(true); syncWithCloud(true); showApp(); showToast('Welcome to Sikka! 10-day free trial started 🏺');
 }
 async function handleLogin() {
   const loginEmail = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
   const phone = normPhone(document.getElementById('loginPhone').value), pw = document.getElementById('loginPassword').value;
-  if (!loginEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) return showAuthMsg('Enter your registered email address.');
+  // Email verification disabled — login works with mobile number + password
   if (phone.length !== 10) return showAuthMsg('Enter your registered 10-digit mobile number.');
   if (!pw) return showAuthMsg('Please enter your password.');
   const h = makePasswordHash(phone, pw), db = readHubDB();
-  if (state && normPhone(state.user.phone) === phone && state.user.passHash === h && (!state.user.email || state.user.email.toLowerCase() === loginEmail)) {
+  if (state && normPhone(state.user.phone) === phone && state.user.passHash === h) {
     state.loggedOut = false; saveState(true); syncWithCloud(false); showApp(); return showToast('Welcome back! 🏺');
   }
   let found = db.users[phone] || null;
